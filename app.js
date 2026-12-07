@@ -1410,7 +1410,7 @@ function showHarvest(hits, total){
       });
       n++;
     }
-    closeSheet(); render(true);
+    closeSheet(); render();
     toast(n+" か所 入れました");
     if(n) celebrate(n+" か所 入れました", "写真から");
   };
@@ -1439,6 +1439,14 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
     history.replaceState(null,"",location.pathname);
   });
 })();
+
+// 新しい版が入って読み直したとき
+try{
+  if(sessionStorage.getItem("tabilog.updated")){
+    sessionStorage.removeItem("tabilog.updated");
+    setTimeout(()=>toast("新しくなりました"), 500);
+  }
+}catch(e){}
 
 render();
 boot();
