@@ -212,9 +212,9 @@ const WORDS = {
 };
 const W = WORDS[APP] || WORDS.index;
 (function(){
-  const g=document.getElementById("btnGps"), a=document.getElementById("btnAdd");
-  if(g) g.lastChild.textContent = "\n    "+W.gps+"\n  ";
-  if(a) a.lastChild.textContent = "\n    "+W.add+"\n  ";
+  const g=document.getElementById("lblGps"), a=document.getElementById("lblAdd");
+  if(g) g.textContent=W.gps;
+  if(a) a.textContent=W.add;
 })();
 
 /* ---------- 季節（夏は涼やかに、冬は暖かく） ---------- */
@@ -239,6 +239,84 @@ const ALL_PLACES_RAW = [].concat(
   PORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"port", kindLabel:"港"}))
 );
 const ALL_PLACES = ONLY.length ? ALL_PLACES_RAW.filter(p=>ONLY.indexOf(p.kind)>=0) : ALL_PLACES_RAW;
+
+
+/* ---------- 写真から読む（撮った日と、撮った場所） ----------
+   JPEG の中の EXIF を自分で読む。ライブラリは使わない。
+   取るのは2つだけ＝ DateTimeOriginal と GPS。
+   ---------------------------------------------------------- */
+function readExif(file){
+  return new Promise(res=>{
+    const fr=new FileReader();
+    fr.onerror=()=>res(null);
+    fr.onload=()=>{
+      try{ res(parseExif(new DataView(fr.result))); }catch(e){ res(null); }
+    };
+    fr.readAsArrayBuffer(file.slice(0, 256*1024));   // 頭だけで足りる
+  });
+}
+function parseExif(v){
+  if(v.getUint16(0)!==0xFFD8) return null;           // JPEG でない
+  let off=2;
+  while(off < v.byteLength-4){
+    if(v.getUint8(off)!==0xFF) break;
+    const mk=v.getUint8(off+1), len=v.getUint16(off+2);
+    if(mk===0xE1){                                    // APP1
+      const t=off+4;
+      if(v.getUint32(t)!==0x45786966) return null;    // "Exif"
+      return readTiff(v, t+6);
+    }
+    off += 2+len;
+  }
+  return null;
+}
+function readTiff(v, base){
+  const le = v.getUint16(base)===0x4949;
+  const u16=o=>v.getUint16(o,le), u32=o=>v.getUint32(o,le);
+  if(u16(base+2)!==42) return null;
+  const out={};
+  let gpsOff=null, exifOff=null;
+
+  function walk(dir, want){
+    const n=u16(dir);
+    for(let i=0;i<n;i++){
+      const e=dir+2+i*12, tag=u16(e), type=u16(e+2), cnt=u32(e+4);
+      const valOff = (sizeOf(type)*cnt<=4) ? e+8 : base+u32(e+8);
+      if(want==="ifd0"){
+        if(tag===0x8769) exifOff=base+u32(e+8);
+        if(tag===0x8825) gpsOff=base+u32(e+8);
+      }else if(want==="exif"){
+        if(tag===0x9003||tag===0x9004) out.date=str(valOff,cnt);   // 撮った日
+      }else if(want==="gps"){
+        if(tag===1) out.latRef=str(valOff,cnt);
+        if(tag===2) out.lat=rational3(valOff);
+        if(tag===3) out.lngRef=str(valOff,cnt);
+        if(tag===4) out.lng=rational3(valOff);
+      }
+    }
+  }
+  function sizeOf(t){ return [0,1,1,2,4,8,1,1,2,4,8,4,8][t]||1; }
+  function str(o,c){ let s=""; for(let i=0;i<c;i++){ const ch=v.getUint8(o+i); if(ch===0) break; s+=String.fromCharCode(ch);} return s; }
+  function rational3(o){
+    const r=i=>u32(o+i*8)/u32(o+i*8+4);
+    return r(0)+r(1)/60+r(2)/3600;
+  }
+
+  walk(base+u32(base+4), "ifd0");
+  if(exifOff) walk(exifOff, "exif");
+  if(gpsOff)  walk(gpsOff,  "gps");
+
+  const r={};
+  if(out.date){
+    const m=out.date.match(/^(\d{4})[:\-](\d{2})[:\-](\d{2})/);
+    if(m) r.date = m[1]+"-"+m[2]+"-"+m[3];
+  }
+  if(out.lat!=null && out.lng!=null){
+    r.lat = out.latRef==="S" ? -out.lat : out.lat;
+    r.lng = out.lngRef==="W" ? -out.lng : out.lng;
+  }
+  return (r.date||r.lat!=null) ? r : null;
+}
 
 /* ---------- 端末の中の写真置き場（assets が使えないとき） ---------- */
 const PHOTO_URLS={};
@@ -327,6 +405,40 @@ async function boot(){
 }
 function setStatus(t){ document.getElementById("status").textContent=t; }
 
+/* ---------- 手応え ---------- */
+let sealT=null;
+function sealPop(){
+  const el=document.getElementById("sealPop"); if(!el) return;
+  el.hidden=false; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  clearTimeout(sealT);
+  sealT=setTimeout(()=>{ el.classList.remove("on"); el.hidden=true; }, 560);
+}
+let celT=null;
+function celebrate(title, sub){
+  const el=document.getElementById("celebrate"); if(!el) return;
+  document.getElementById("celTitle").textContent=title;
+  document.getElementById("celSub").textContent=sub||"";
+  el.hidden=false; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+  clearTimeout(celT);
+  celT=setTimeout(()=>{ el.classList.remove("on"); el.hidden=true; }, 2700);
+}
+
+// 節目に乗ったか（1・5・10・25・50・100・分母ぜんぶ）
+const MARKS=[1,5,10,25,50,100,200];
+function checkMilestone(kindId){
+  const k=kind(kindId); if(!k) return;
+  const names=new Set(records.filter(r=>r.kind===kindId && r.name).map(r=>r.name));
+  const n=k.master ? k.master.filter(m=>names.has(m.name)).length : names.size;
+  if(k.master && n===k.master.length && n>0){
+    celebrate(k.label+" ぜんぶ", "分母 "+n+" "+k.unit+" を踏破"); return;
+  }
+  if(MARKS.indexOf(n)>=0) celebrate(k.label+" "+n+" "+k.unit, "達成");
+  if(kindId==="pref"){
+    const p=keikenchi();
+    [50,100,150,200,235].forEach(t=>{ if(p===t) celebrate("経県値 "+t, "満点は 235"); });
+  }
+}
+
 let toastT=null;
 function toast(msg){
   const el=document.getElementById("toast"); if(!el) return;
@@ -410,13 +522,27 @@ function keikenchi(){
   return sum;
 }
 
+function countUp(el, to){
+  const from=parseInt(String(el.textContent).replace(/[^0-9]/g,""))||0;
+  if(from===to || Math.abs(to-from)>400 ||
+     window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    el.textContent=to.toLocaleString(); return;
+  }
+  const t0=performance.now(), dur=420;
+  (function step(t){
+    const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(from+(to-from)*e).toLocaleString();
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+
 function render(swap){
   const k=kind(cur);
   document.getElementById("kindLabel").textContent=k.label;
   const hasPref = KINDS.some(x=>x.id==="pref");
   const hs=document.querySelector(".head-score");
   if(hs) hs.style.display = hasPref ? "" : "none";
-  document.getElementById("score").textContent=String(keikenchi());
+  countUp(document.getElementById("score"), keikenchi());
   const t=document.querySelector("h1 button");
   if(t && t.textContent!==APP_TITLE) t.textContent=APP_TITLE;
   buildNav();
@@ -425,7 +551,7 @@ function render(swap){
   const doneNames=new Set(mine.map(r=>r.name));
   const all = k.master ? k.master.length : doneNames.size;
   const done = k.master ? k.master.filter(m=>doneNames.has(m.name)).length : doneNames.size;
-  document.getElementById("cntDone").textContent=String(done);
+  countUp(document.getElementById("cntDone"), done);
   document.getElementById("cntAll").textContent=String(all);
   document.getElementById("cntUnit").textContent=k.unit;
   document.getElementById("bar").style.width = all? Math.round(done/all*100)+"%" : "0%";
@@ -447,6 +573,12 @@ function render(swap){
 
   const main=document.getElementById("list"); main.textContent="";
   if(swap){ main.classList.remove("swap"); void main.offsetWidth; main.classList.add("swap"); }
+  setTimeout(()=>{
+    if(!swap) return;
+    [...main.querySelectorAll("li")].slice(0,14).forEach((li,i)=>{
+      li.style.animationDelay=(i*22)+"ms";
+    });
+  },0);
 
   if(k.isSpot){
     const sec=document.createElement("div"); sec.className="group";
@@ -540,6 +672,10 @@ function rowFor(name, rs, master){
   const fresh = rs.length && justStamped === (cur+"\u0000"+name);
   const b=document.createElement("button"); b.className="row"+(rs.length?"":" pend")+(fresh?" just":"");
   const mk=document.createElement("span"); mk.className="mark"+(rs.length?" done":"");
+  if(cur==="pref"){
+    const ji=document.createElement("span"); ji.className="ji";
+    ji.textContent=name.charAt(0); mk.appendChild(ji);
+  }
   b.appendChild(mk);
   const body=document.createElement("span"); body.className="body";
   if(master && master.code){
@@ -786,6 +922,18 @@ function drawSheet(opt){
     inp.onchange=async e=>{
       const file=e.target.files&&e.target.files[0]; if(!file) return;
       try{
+        // 写真から 撮った日と場所を読む
+        const ex=await readExif(file);
+        if(ex){
+          const bits=[];
+          if(ex.date && (S._isNew || !S.date)){ S.date=ex.date; bits.push(ex.date); }
+          else if(ex.date){ S.date=ex.date; bits.push(ex.date); }
+          if(ex.lat!=null){
+            S.lat=ex.lat; S.lng=ex.lng; S.proof="gps";
+            bits.push(nearestPref(ex.lat,ex.lng).name);
+          }
+          if(bits.length) toast("写真から読みました　"+bits.join("　"));
+        }
         if(assets){ const r=await assets.upload(file); S.photoId=r.id; }
         else{
           const small=await shrink(file,1400);
@@ -810,7 +958,8 @@ function drawSheet(opt){
     };
     if(await save(rec)){
       if(cur!==rec.kind){ cur=rec.kind; render(true); window.scrollTo({top:0}); }
-      toast(S._isNew ? W.done+"　"+rec.name : "直しました");
+      if(S._isNew){ sealPop(); toast(W.done+"　"+rec.name); checkMilestone(rec.kind); }
+      else toast("直しました");
       closeSheet();
     }
   };
@@ -957,6 +1106,31 @@ document.getElementById("btnTools").onclick=()=>{
                      : "この端末の中に置いています。ときどき書き出して、Mac に渡してください。";
   f2.appendChild(g); body.appendChild(f2);
 
+  // ★写真からまとめて読む（旅のあとで、一気に埋める）
+  const f0=field("写真からまとめて読む");
+  const inp0=document.createElement("input");
+  inp0.type="file"; inp0.accept="image/*"; inp0.multiple=true;
+  inp0.onchange=async e=>{
+    const files=[...(e.target.files||[])];
+    if(!files.length) return;
+    toast(files.length+" 枚を読んでいます…");
+    const hits=[];
+    for(const f of files){
+      const ex=await readExif(f);
+      if(!ex || ex.lat==null) continue;
+      const near=ALL_PLACES_RAW.map(m=>({m,d:hav(ex.lat,ex.lng,m.lat,m.lng)}))
+                               .sort((a,b)=>a.d-b.d)[0];
+      const pr=nearestPref(ex.lat,ex.lng);
+      hits.push({date:ex.date||today(), lat:ex.lat, lng:ex.lng, pref:pr.name,
+                 near:(near && near.d<2.5)? near.m : null, d:near?near.d:null});
+    }
+    showHarvest(hits, files.length);
+  };
+  f0.appendChild(inp0);
+  const h0=document.createElement("small"); h0.className="hint";
+  h0.textContent="旅のあとで、撮った写真をまとめて選ぶだけ。撮った日と場所を読んで、行った先の候補を出します。写真そのものは取り込みません。";
+  f0.appendChild(h0); body.appendChild(f0);
+
   // 書き出す
   const f3=field("書き出す（Mac に渡す・控えを取る）");
   const bExp=document.createElement("button"); bExp.className="save"; bExp.textContent="JSON で書き出す";
@@ -1000,6 +1174,84 @@ document.getElementById("btnTools").onclick=()=>{
   document.getElementById("sheetBg").hidden=false;
 };
 
+/* ---------- 写真から読んだものを、まとめて押す ---------- */
+function showHarvest(hits, total){
+  const body=document.getElementById("sheetBody"); body.textContent="";
+  document.getElementById("sheetTitle").textContent="写真から読んだもの";
+
+  if(!hits.length){
+    const g=document.createElement("div"); g.className="gps";
+    g.textContent=total+" 枚を見ましたが、場所の入った写真がありませんでした。"+
+      "（iPhone の 設定 ＞ プライバシー ＞ 位置情報サービス ＞ カメラ が「オフ」だと入りません）";
+    body.appendChild(g);
+    document.getElementById("sheetBg").hidden=false; return;
+  }
+
+  // 同じ行き先は1つにまとめる（いちばん古い日を使う）
+  const map={};
+  hits.forEach(h=>{
+    const key = h.near ? ("P"+h.near.kind+"/"+h.near.name) : ("K/"+h.pref);
+    if(!map[key]) map[key]={...h, n:0, key};
+    map[key].n++;
+    if(h.date < map[key].date) map[key].date=h.date;
+  });
+  const rows=Object.values(map).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+
+  const g=document.createElement("div"); g.className="gps";
+  g.textContent=total+" 枚のうち "+hits.length+" 枚に場所が入っていました。行き先 "+rows.length+" か所。";
+  body.appendChild(g);
+
+  const f=field("入れるものを選ぶ");
+  const wrap=document.createElement("div"); wrap.className="near";
+  const picks={};
+  rows.forEach(r=>{
+    const b=document.createElement("button");
+    b.setAttribute("aria-pressed","true"); picks[r.key]=true;
+    const left=document.createElement("span");
+    const nm=document.createElement("strong");
+    nm.textContent = r.near ? r.near.name : r.pref;
+    left.appendChild(nm);
+    const kl=document.createElement("small"); kl.className="kl";
+    kl.textContent = (r.near? r.near.kindLabel : "都道府県")+"　"+r.date.replace(/-/g,".")+"　写真"+r.n+"枚";
+    left.appendChild(kl);
+    b.appendChild(left);
+    const mk=document.createElement("span"); mk.className="km"; mk.textContent="入れる";
+    b.appendChild(mk);
+    b.onclick=()=>{
+      const on = b.getAttribute("aria-pressed")!=="true";
+      b.setAttribute("aria-pressed", String(on));
+      picks[r.key]=on; mk.textContent = on? "入れる" : "入れない";
+      b.style.opacity = on? "1" : ".45";
+    };
+    wrap.appendChild(b);
+  });
+  f.appendChild(wrap); body.appendChild(f);
+
+  const go=document.createElement("button"); go.className="save";
+  go.textContent="まとめて押す";
+  go.onclick=async()=>{
+    let n=0;
+    for(const r of rows){
+      if(!picks[r.key]) continue;
+      const already = records.some(x=> x.name===(r.near? r.near.name : r.pref) && x.date===r.date);
+      if(already) continue;
+      await save({
+        kind: r.near? r.near.kind : "pref",
+        name: r.near? r.near.name : r.pref,
+        date: r.date, level: r.near? null : 3,
+        proof:"gps", lat:r.lat, lng:r.lng, extra:{}, photoId:null, yukari:null,
+        _id:null, savedAt:new Date().toISOString()
+      });
+      n++;
+    }
+    closeSheet(); render(true);
+    toast(n+" か所 入れました");
+    if(n) celebrate(n+" か所 入れました", "写真から");
+  };
+  body.appendChild(go);
+  document.getElementById("sheetBg").hidden=false;
+}
+
 document.getElementById("sheetX").onclick=closeSheet;
 document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
@@ -1010,6 +1262,16 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
   if(!h) return;
   const on=()=>{ h.classList.toggle("stuck", window.scrollY>4); };
   window.addEventListener("scroll", on, {passive:true}); on();
+})();
+
+// ショートカットから ?pin=1 で開いたら、すぐピンを打つ
+(function(){
+  if(!/[?&]pin=1/.test(location.search)) return;
+  window.addEventListener("load",()=>{
+    const b=document.getElementById("btnSpot");
+    if(b) setTimeout(()=>b.click(), 150);
+    history.replaceState(null,"",location.pathname);
+  });
 })();
 
 render();

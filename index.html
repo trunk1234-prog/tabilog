@@ -44,17 +44,23 @@
 </div>
 
 <div class="dock">
-  <button class="primary" id="btnGps">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>
-    ここで押す
-  </button>
   <button id="btnSpot">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.4"/></svg>
-    スポット
+    <span class="btn-circle">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.4"/></svg>
+    </span>
+    <span class="btn-label">スポット</span>
+  </button>
+  <button class="primary" id="btnGps">
+    <span class="btn-circle">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>
+    </span>
+    <span class="btn-label" id="lblGps">ここで押す</span>
   </button>
   <button id="btnAdd">
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-    手で
+    <span class="btn-circle">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </span>
+    <span class="btn-label" id="lblAdd">手で</span>
   </button>
 </div>
 
@@ -70,6 +76,13 @@
   </div>
 </div>
 
+<div class="seal-pop" id="sealPop" hidden><i></i></div>
+<div class="celebrate" id="celebrate" hidden>
+  <div class="cel-card">
+    <span class="cel-seal"></span>
+    <span class="cel-txt"><b id="celTitle"></b><span id="celSub"></span></span>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
 <p class="status" id="status">読み込み中</p>
 
