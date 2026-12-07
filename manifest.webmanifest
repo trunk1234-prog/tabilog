@@ -1,0 +1,17 @@
+{
+  "name": "タビログ",
+  "short_name": "タビログ",
+  "description": "行った・乗った・参拝した を1つに溜める記録帳",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15202a",
+  "theme_color": "#15202a",
+  "lang": "ja",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icon-1024.png","sizes":"1024x1024","type":"image/png","purpose":"any"}
+  ]
+}

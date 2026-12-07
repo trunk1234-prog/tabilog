@@ -1,0 +1,893 @@
+/* ============================================================
+   タビログ ── 行った・乗ったを1つのデータベースに溜める
+   データベースは1個（records）。モードは見せ方だけ。
+   証拠は2種類＝GPSで押した／自分で押した（過去のぶん）
+   ============================================================ */
+
+/* ---------- 分母（マスタ）。コード側に持つ。増やすときはここ ---------- */
+const PREFS = [
+ ["北海道",43.06,141.35,"北海道"],["青森",40.82,140.74,"東北"],["岩手",39.70,141.15,"東北"],
+ ["宮城",38.27,140.87,"東北"],["秋田",39.72,140.10,"東北"],["山形",38.24,140.36,"東北"],
+ ["福島",37.75,140.47,"東北"],["茨城",36.34,140.45,"関東"],["栃木",36.57,139.88,"関東"],
+ ["群馬",36.39,139.06,"関東"],["埼玉",35.86,139.65,"関東"],["千葉",35.61,140.12,"関東"],
+ ["東京",35.69,139.69,"関東"],["神奈川",35.45,139.64,"関東"],["新潟",37.90,139.02,"中部"],
+ ["富山",36.70,137.21,"中部"],["石川",36.59,136.63,"中部"],["福井",36.07,136.22,"中部"],
+ ["山梨",35.66,138.57,"中部"],["長野",36.65,138.18,"中部"],["岐阜",35.39,136.72,"中部"],
+ ["静岡",34.98,138.38,"中部"],["愛知",35.18,136.91,"中部"],["三重",34.73,136.51,"近畿"],
+ ["滋賀",35.00,135.87,"近畿"],["京都",35.02,135.76,"近畿"],["大阪",34.69,135.52,"近畿"],
+ ["兵庫",34.69,135.18,"近畿"],["奈良",34.69,135.83,"近畿"],["和歌山",34.23,135.17,"近畿"],
+ ["鳥取",35.50,134.24,"中国"],["島根",35.47,133.05,"中国"],["岡山",34.66,133.93,"中国"],
+ ["広島",34.40,132.46,"中国"],["山口",34.19,131.47,"中国"],["徳島",34.07,134.56,"四国"],
+ ["香川",34.34,134.04,"四国"],["愛媛",33.84,132.77,"四国"],["高知",33.56,133.53,"四国"],
+ ["福岡",33.61,130.42,"九州"],["佐賀",33.25,130.30,"九州"],["長崎",32.74,129.87,"九州"],
+ ["熊本",32.79,130.74,"九州"],["大分",33.24,131.61,"九州"],["宮崎",31.91,131.42,"九州"],
+ ["鹿児島",31.56,130.56,"九州"],["沖縄",26.21,127.68,"沖縄"]
+].map(([name,lat,lng,area])=>({name,lat,lng,group:area}));
+
+const AIRPORTS = [
+ ["新千歳",42.78,141.69,"北海道"],["函館",41.77,140.82,"北海道"],["旭川",43.67,142.45,"北海道"],
+ ["釧路",43.04,144.19,"北海道"],["女満別",43.88,144.16,"北海道"],["帯広",42.73,143.22,"北海道"],
+ ["稚内",45.40,141.80,"北海道"],["青森",40.73,140.69,"東北"],["三沢",40.70,141.38,"東北"],
+ ["秋田",39.62,140.22,"東北"],["庄内",38.81,139.79,"東北"],["仙台",38.14,140.92,"東北"],
+ ["花巻",39.43,141.14,"東北"],["山形",38.41,140.37,"東北"],["福島",37.23,140.43,"東北"],
+ ["茨城",36.18,140.42,"関東"],["成田",35.77,140.39,"関東"],["羽田",35.55,139.78,"関東"],
+ ["大島",34.78,139.36,"関東"],["八丈島",33.12,139.79,"関東"],["新潟",37.96,139.11,"中部"],
+ ["富山",36.65,137.19,"中部"],["小松",36.39,136.41,"中部"],["能登",37.29,136.96,"中部"],
+ ["静岡",34.80,138.19,"中部"],["中部",34.86,136.81,"中部"],["佐渡",38.06,138.41,"中部"],
+ ["伊丹",34.79,135.44,"近畿"],["関西",34.43,135.24,"近畿"],["神戸",34.63,135.22,"近畿"],
+ ["南紀白浜",33.66,135.36,"近畿"],["鳥取",35.53,134.17,"中国"],["米子",35.49,133.24,"中国"],
+ ["出雲",35.41,132.89,"中国"],["石見",34.68,131.79,"中国"],["隠岐",36.18,133.32,"中国"],
+ ["岡山",34.76,133.86,"中国"],["広島",34.44,132.92,"中国"],["岩国",34.14,132.24,"中国"],
+ ["山口宇部",33.93,131.28,"中国"],["高松",34.21,134.02,"四国"],["徳島",34.13,134.61,"四国"],
+ ["松山",33.83,132.70,"四国"],["高知",33.55,133.67,"四国"],["福岡",33.58,130.45,"九州"],
+ ["北九州",33.84,131.03,"九州"],["佐賀",33.15,130.30,"九州"],["長崎",32.92,129.91,"九州"],
+ ["対馬",34.28,129.33,"九州"],["壱岐",33.75,129.78,"九州"],["五島福江",32.67,128.83,"九州"],
+ ["熊本",32.84,130.86,"九州"],["大分",33.48,131.74,"九州"],["宮崎",31.88,131.45,"九州"],
+ ["鹿児島",31.80,130.72,"九州"],["屋久島",30.39,130.66,"九州"],["種子島",30.61,130.96,"九州"],
+ ["奄美",28.43,129.71,"九州"],["那覇",26.20,127.65,"沖縄"],["石垣",24.40,124.25,"沖縄"],
+ ["宮古",24.78,125.30,"沖縄"],["久米島",26.36,126.71,"沖縄"],["与那国",24.47,122.98,"沖縄"]
+].map(([name,lat,lng,g])=>({name:name+"空港",lat,lng,group:g}));
+
+const PORTS = [
+ ["苫小牧",42.63,141.62,"北海道"],["小樽",43.20,141.01,"北海道"],["函館",41.78,140.72,"北海道"],
+ ["稚内",45.41,141.68,"北海道"],["青森",40.84,140.73,"東北"],["大間",41.53,140.91,"東北"],
+ ["八戸",40.54,141.52,"東北"],["仙台",38.26,141.02,"東北"],["酒田",38.93,139.82,"東北"],
+ ["大洗",36.31,140.58,"関東"],["東京（竹芝）",35.65,139.76,"関東"],["横浜（大さん橋）",35.45,139.65,"関東"],
+ ["久里浜",35.22,139.71,"関東"],["金谷",35.13,139.82,"関東"],["新潟",37.94,139.06,"中部"],
+ ["直江津",37.18,138.25,"中部"],["伏木富山",36.79,137.09,"中部"],["敦賀",35.65,136.07,"中部"],
+ ["清水",35.01,138.50,"中部"],["名古屋",35.09,136.85,"中部"],["伊良湖",34.58,137.09,"中部"],
+ ["鳥羽",34.48,136.84,"近畿"],["舞鶴",35.47,135.38,"近畿"],["大阪（南港）",34.63,135.43,"近畿"],
+ ["神戸",34.68,135.19,"近畿"],["和歌山",34.21,135.14,"近畿"],["境港",35.54,133.23,"中国"],
+ ["七類",35.57,133.21,"中国"],["宇野",34.49,133.95,"中国"],["広島（宇品）",34.35,132.46,"中国"],
+ ["宮島口",34.31,132.30,"中国"],["三原",34.40,133.08,"中国"],["尾道",34.40,133.20,"中国"],
+ ["高松",34.35,134.05,"四国"],["徳島",34.07,134.59,"四国"],["東予",33.93,133.21,"四国"],
+ ["松山（三津浜）",33.86,132.71,"四国"],["今治",34.06,132.99,"四国"],["八幡浜",33.46,132.42,"四国"],
+ ["宿毛",32.93,132.70,"四国"],["新門司",33.92,130.98,"九州"],["小倉",33.89,130.88,"九州"],
+ ["博多",33.60,130.40,"九州"],["唐津（東唐津）",33.46,129.98,"九州"],["長崎",32.74,129.87,"九州"],
+ ["佐世保",33.16,129.72,"九州"],["熊本（熊本港）",32.76,130.56,"九州"],["島原",32.79,130.37,"九州"],
+ ["別府",33.29,131.51,"九州"],["大分",33.25,131.70,"九州"],["宮崎",31.93,131.44,"九州"],
+ ["志布志",31.48,131.11,"九州"],["鹿児島（新港）",31.58,130.57,"九州"],["本部",26.65,127.88,"沖縄"],
+ ["那覇（泊）",26.22,127.68,"沖縄"],["石垣",24.34,124.16,"沖縄"]
+].map(([name,lat,lng,g])=>({name:name+"港",lat,lng,group:g}));
+
+const SHINKANSEN = [
+ ["東海道新幹線","東京〜新大阪"],["山陽新幹線","新大阪〜博多"],["九州新幹線","博多〜鹿児島中央"],
+ ["西九州新幹線","武雄温泉〜長崎"],["東北新幹線","東京〜新青森"],["北海道新幹線","新青森〜新函館北斗"],
+ ["上越新幹線","大宮〜新潟"],["北陸新幹線","高崎〜敦賀"],["秋田新幹線","盛岡〜秋田"],
+ ["山形新幹線","福島〜新庄"]
+].map(([name,seg])=>({name,group:"新幹線",memo:seg}));
+
+const EXPRESSWAYS = [
+ ["道央自動車道","北海道"],["道東自動車道","北海道"],["札樽自動車道","北海道"],["日高自動車道","北海道"],
+ ["東北自動車道","東北"],["八戸自動車道","東北"],["秋田自動車道","東北"],["山形自動車道","東北"],
+ ["磐越自動車道","東北"],["日本海東北自動車道","東北"],["常磐自動車道","関東"],["東関東自動車道","関東"],
+ ["館山自動車道","関東"],["京葉道路","関東"],["東京外環自動車道","関東"],["首都高速道路","関東"],
+ ["圏央道（首都圏中央連絡）","関東"],["関越自動車道","関東"],["上信越自動車道","関東"],["北関東自動車道","関東"],
+ ["東北中央自動車道","東北"],["東名高速道路","中部"],["新東名高速道路","中部"],["中央自動車道","中部"],
+ ["小田原厚木道路","中部"],["東富士五湖道路","中部"],["中部横断自動車道","中部"],["東海環状自動車道","中部"],
+ ["東海北陸自動車道","中部"],["北陸自動車道","中部"],["伊勢湾岸自動車道","中部"],["名神高速道路","近畿"],
+ ["新名神高速道路","近畿"],["名古屋高速道路","中部"],["阪神高速道路","近畿"],["近畿自動車道","近畿"],
+ ["西名阪自動車道","近畿"],["東名阪自動車道","近畿"],["京滋バイパス","近畿"],["第二京阪道路","近畿"],
+ ["舞鶴若狭自動車道","近畿"],["阪和自動車道","近畿"],["紀勢自動車道","近畿"],["中国自動車道","中国"],
+ ["山陽自動車道","中国"],["米子自動車道","中国"],["岡山自動車道","中国"],["松江自動車道","中国"],
+ ["浜田自動車道","中国"],["広島自動車道","中国"],["山陰自動車道","中国"],["瀬戸中央自動車道","中国"],
+ ["神戸淡路鳴門自動車道","四国"],["西瀬戸自動車道（しまなみ海道）","四国"],["徳島自動車道","四国"],
+ ["高松自動車道","四国"],["松山自動車道","四国"],["高知自動車道","四国"],["九州自動車道","九州"],
+ ["東九州自動車道","九州"],["長崎自動車道","九州"],["大分自動車道","九州"],["宮崎自動車道","九州"],
+ ["沖縄自動車道","沖縄"]
+].map(([name,g])=>({name,group:g}));
+
+const SHRINES = [
+ ["伊勢神宮（内宮）",34.46,136.73,"二十二社ほか"],["伊勢神宮（外宮）",34.49,136.70,"二十二社ほか"],
+ ["出雲大社",35.40,132.69,"一の宮"],["明治神宮",35.68,139.70,"勅祭社"],["靖國神社",35.69,139.74,"勅祭社"],
+ ["熱田神宮",35.13,136.91,"勅祭社"],["氷川神社",35.92,139.63,"一の宮"],["鹿島神宮",35.97,140.63,"勅祭社"],
+ ["香取神宮",35.88,140.53,"勅祭社"],["諏訪大社（上社本宮）",35.99,138.12,"一の宮"],
+ ["住吉大社",34.61,135.49,"一の宮"],["石清水八幡宮",34.88,135.70,"二十二社"],["賀茂別雷神社（上賀茂）",35.06,135.75,"二十二社"],
+ ["賀茂御祖神社（下鴨）",35.04,135.77,"二十二社"],["松尾大社",34.99,135.68,"二十二社"],
+ ["平野神社",35.03,135.73,"二十二社"],["伏見稲荷大社",34.97,135.77,"二十二社"],
+ ["春日大社",34.68,135.85,"二十二社"],["大神神社",34.53,135.85,"一の宮"],["石上神宮",34.60,135.85,"二十二社"],
+ ["大和神社",34.56,135.84,"二十二社"],["広瀬大社",34.58,135.76,"二十二社"],["龍田大社",34.59,135.71,"二十二社"],
+ ["住吉大社（摂津一の宮）",34.61,135.49,"一の宮"],["日吉大社",35.07,135.86,"二十二社"],
+ ["梅宮大社",34.99,135.70,"二十二社"],["吉田神社",35.02,135.79,"二十二社"],["廣田神社",34.75,135.33,"二十二社"],
+ ["祇園社（八坂神社）",35.00,135.78,"二十二社"],["北野天満宮",35.03,135.73,"二十二社"],
+ ["丹生川上神社",34.37,135.96,"二十二社"],["貴船神社（貴船）",35.12,135.76,"二十二社"],
+ ["宇佐神宮",33.53,131.37,"勅祭社"],["香椎宮",33.65,130.43,"勅祭社"],["太宰府天満宮",33.52,130.53,"名社"],
+ ["宗像大社",33.83,130.51,"一の宮"],["日光東照宮",36.76,139.60,"名社"],["久能山東照宮",34.97,138.47,"名社"],
+ ["富士山本宮浅間大社",35.23,138.61,"一の宮"],["三嶋大社",35.12,138.92,"一の宮"],
+ ["鶴岡八幡宮",35.33,139.56,"名社"],["寒川神社",35.38,139.39,"一の宮"],["日光二荒山神社",36.75,139.60,"一の宮"],
+ ["榛名神社",36.46,138.86,"名社"],["戸隠神社（奥社）",36.76,138.08,"名社"],["白山比咩神社",36.47,136.65,"一の宮"],
+ ["気多大社",36.92,136.78,"一の宮"],["熊野本宮大社",33.84,135.77,"熊野三山"],["熊野速玉大社",33.73,135.99,"熊野三山"],
+ ["熊野那智大社",33.67,135.89,"熊野三山"],["金刀比羅宮",34.18,133.81,"名社"],["大山祇神社",34.25,133.00,"一の宮"],
+ ["厳島神社",34.30,132.32,"一の宮"],["吉備津神社",34.67,133.85,"一の宮"],["出雲大神宮",35.07,135.55,"一の宮"],
+ ["霧島神宮",31.86,130.87,"名社"],["鹿児島神宮",31.74,130.76,"一の宮"],["青島神社",31.80,131.47,"名社"],
+ ["鵜戸神宮",31.64,131.47,"名社"],["高千穂神社",32.71,131.31,"名社"],["天岩戸神社",32.72,131.27,"名社"],
+ ["波上宮",26.22,127.67,"一の宮"],["塩竈神社",38.32,141.02,"一の宮"],["志波彦神社",38.32,141.02,"名社"],
+ ["中尊寺",39.00,141.10,"寺"],["善光寺",36.66,138.19,"寺"],["永平寺",36.05,136.36,"寺"],
+ ["比叡山延暦寺",35.07,135.84,"寺"],["高野山金剛峯寺",34.21,135.58,"寺"],["東大寺",34.69,135.84,"寺"],
+ ["法隆寺",34.61,135.73,"寺"],["清水寺",34.99,135.78,"寺"],["金閣寺（鹿苑寺）",35.04,135.73,"寺"],
+ ["銀閣寺（慈照寺）",35.03,135.80,"寺"],["三十三間堂",34.99,135.77,"寺"],["浅草寺",35.71,139.80,"寺"],
+ ["川崎大師",35.53,139.73,"寺"],["成田山新勝寺",35.79,140.32,"寺"],["瑞巌寺",38.37,141.06,"寺"],
+ ["恐山菩提寺",41.32,141.09,"寺"],["立石寺（山寺）",38.31,140.44,"寺"],["羽黒山出羽神社",38.70,139.98,"出羽三山"],
+ ["月山神社",38.55,140.03,"出羽三山"],["湯殿山神社",38.56,139.95,"出羽三山"]
+].map(([name,lat,lng,g])=>({name,lat,lng,group:g}));
+
+/* ---------- 種類（モード）。データベースは1個、ここは見せ方 ---------- */
+const LEVELS = [
+  {v:5,label:"住んだ"},{v:4,label:"泊まった"},{v:3,label:"歩いた"},
+  {v:2,label:"降り立った"},{v:1,label:"通過した"}
+];
+
+const KINDS = [
+ {id:"spot", label:"ピン", unit:"件", master:null, isSpot:true,
+  note:"いまいる場所を1おしで残したピン。名前はあとで。写真のGPSの代わりに使えます。",
+  fields:[{k:"memo",l:"ひとこと"}]},
+
+ {id:"station", label:"降り立った駅", unit:"駅", master:null,
+  note:"全国9,706駅の分母は、あとで国のデータから流し込みます。いまは押したぶんが溜まります。",
+  fields:[{k:"line",l:"路線"},{k:"company",l:"会社"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"line", label:"乗った路線", unit:"路線", master:SHINKANSEN,
+  note:"いまの分母は新幹線10路線だけ。JR在来線と私鉄は、あとで流し込みます。",
+  fields:[{k:"from",l:"乗った駅"},{k:"to",l:"降りた駅"},{k:"train",l:"列車名"},
+          {k:"car",l:"号車"},{k:"seat",l:"座席"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"pref", label:"都道府県", unit:"県", master:PREFS, graded:true,
+  fields:[{k:"memo",l:"ひとこと"}]},
+
+ {id:"city", label:"市町村", unit:"市町村", master:null, graded:true,
+  note:"全国1,718市町村の分母は、あとで流し込みます。",
+  fields:[{k:"pref",l:"都道府県"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"shrine", label:"神社・お寺", unit:"社", master:SHRINES,
+  note:"分母は主要な社寺だけ（二十二社・一の宮・勅祭社・熊野三山・出羽三山・有名な寺）。御朱印をもらっていなくても押せます。",
+  fields:[{k:"goshuin",l:"御朱印をもらった（はい／いいえ）"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"flight", label:"飛行機", unit:"便", master:null,
+  fields:[{k:"airline",l:"航空会社"},{k:"flight",l:"便名"},{k:"model",l:"機種"},
+          {k:"reg",l:"機体番号"},{k:"from",l:"出発"},{k:"to",l:"到着"},
+          {k:"seat",l:"座席"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"airport", label:"空港", unit:"空港", master:AIRPORTS,
+  fields:[{k:"memo",l:"ひとこと"}]},
+
+ {id:"michinoeki", label:"道の駅", unit:"駅", master:null,
+  note:"全国1,234駅の分母は、あとで流し込みます。",
+  fields:[{k:"pref",l:"都道府県"},{k:"stamp",l:"スタンプを押した（はい／いいえ）"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"sapa", label:"SA・PA", unit:"か所", master:null,
+  fields:[{k:"road",l:"路線"},{k:"dir",l:"方向"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"port", label:"港", unit:"港", master:PORTS,
+  note:"港の記録アプリは世に無かったので、ここが初めてです。",
+  fields:[{k:"route",l:"航路"},{k:"ship",l:"船名"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"expressway", label:"高速道路", unit:"路線", master:EXPRESSWAYS,
+  note:"高速道路そのものの記録アプリも世に無かったので、ここが初めてです。",
+  fields:[{k:"in",l:"入口IC"},{k:"out",l:"出口IC"},{k:"memo",l:"ひとこと"}]}
+];
+
+/* ---------- すり合わせ用。座標を持っている分母を全部つなげたもの ---------- */
+const ALL_PLACES = [].concat(
+  SHRINES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"shrine", kindLabel:"神社・お寺"})),
+  AIRPORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"airport", kindLabel:"空港"})),
+  PORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"port", kindLabel:"港"}))
+);
+
+/* ---------- 端末の中の写真置き場（assets が使えないとき） ---------- */
+const PHOTO_URLS={};
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB) return rej(new Error("no idb"));
+    const r=indexedDB.open("keikencho",1);
+    r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains("photos")) r.result.createObjectStore("photos"); };
+    r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+  });
+}
+async function photoPut(id,blob){
+  const d=await idbOpen();
+  return new Promise((res,rej)=>{
+    const t=d.transaction("photos","readwrite");
+    t.objectStore("photos").put(blob,id);
+    t.oncomplete=()=>res(id); t.onerror=()=>rej(t.error);
+  });
+}
+async function photoGet(id){
+  const d=await idbOpen();
+  return new Promise((res,rej)=>{
+    const t=d.transaction("photos","readonly");
+    const q=t.objectStore("photos").get(id);
+    q.onsuccess=()=>res(q.result||null); q.onerror=()=>rej(q.error);
+  });
+}
+async function photoURL(id){
+  if(PHOTO_URLS[id]) return PHOTO_URLS[id];
+  const b=await photoGet(id); if(!b) return null;
+  const u=URL.createObjectURL(b); PHOTO_URLS[id]=u; return u;
+}
+// 大きい写真は小さくしてから置く（端末の置き場を食いつぶさないため）
+function shrink(file,max){
+  return new Promise(res=>{
+    const img=new Image(), fr=new FileReader();
+    fr.onload=()=>{ img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(Math.max(w,h)>max){ const r=max/Math.max(w,h); w=Math.round(w*r); h=Math.round(h*r); }
+      const c=document.createElement("canvas"); c.width=w; c.height=h;
+      c.getContext("2d").drawImage(img,0,0,w,h);
+      c.toBlob(b=>res(b||file),"image/jpeg",0.78);
+    }; img.onerror=()=>res(file); img.src=fr.result; };
+    fr.onerror=()=>res(file); fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- 置き場。db があれば db、無ければこの端末の中 ---------- */
+let db=null, assets=null, sample=null, cur=KINDS[0].id, records=[], ready=false;
+const LS="keikencho.records.v1";
+const YUKARI_ASK={
+  shrine:"この社寺について、祀られているもの（祭神・本尊）／由緒と歴史／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
+  station:"この駅について、どの路線が通るか／いつ開業したか／駅のまわりの見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
+  airport:"この空港について、どこにあるか／主な行き先／空港のまわりの見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
+  port:"この港について、どこにあるか／主な航路／港のまわりの見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
+  line:"この路線について、どこからどこまで／いつ開業したか／車窓の見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
+  expressway:"この高速道路について、どこからどこまで／いつ開通したか／車窓とSAの見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
+  michinoeki:"この道の駅について、どこにあるか／名物／まわりの見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
+  pref:"この都道府県について、見どころを3つ、1行ずつ。全部で4行以内。前置きと結びは書かない。",
+  city:"この市町村について、どこにあるか／名物／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。"
+};
+
+function lsRead(){ try{ return JSON.parse(localStorage.getItem(LS)||"[]"); }catch(e){ return []; } }
+function lsWrite(rows){ try{ localStorage.setItem(LS,JSON.stringify(rows)); }catch(e){} }
+
+async function boot(){
+  try{ db = await window.claude?.use?.("db") ?? null; }catch(e){ db=null; }
+  try{ assets = await window.claude?.use?.("assets") ?? null; }catch(e){ assets=null; }
+  try{ sample = await window.claude?.use?.("sample") ?? null; }catch(e){ sample=null; }
+  if(db){
+    try{
+      const snap = await db.collection("records").orderBy("date","desc").limit(1000).get();
+      records = snap.map(d=>({...d.data, _id:d.id}));
+      setStatus("この帳面は claude.ai に保存されます。どの端末からでも同じものが開きます。");
+    }catch(e){
+      db=null; records=lsRead();
+      setStatus("保存先につながらないので、この端末の中に溜めています。");
+    }
+  }else{
+    records=lsRead();
+    setStatus("この端末の中に溜めています（ブラウザのデータを消すと消えます）。");
+  }
+  ready=true; render();
+}
+function setStatus(t){ document.getElementById("status").textContent=t; }
+
+async function save(rec){
+  const id = rec._id || (rec.kind+"__"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  rec._id=id;
+  const body={...rec}; delete body._id;
+  if(db){
+    try{ await db.doc("records/"+id).set(body); }
+    catch(e){ alert("保存できませんでした。もう一度押してください。"); return false; }
+  }
+  const i=records.findIndex(r=>r._id===id);
+  if(i>=0) records[i]=rec; else records.unshift(rec);
+  if(!db) lsWrite(records);
+  render(); return true;
+}
+async function remove(rec){
+  if(db){ try{ await db.doc("records/"+rec._id).delete(); }catch(e){} }
+  records=records.filter(r=>r._id!==rec._id);
+  if(!db) lsWrite(records);
+  render();
+}
+
+/* ---------- 画面 ---------- */
+function kind(id){ return KINDS.find(k=>k.id===id); }
+function esc(s){ return String(s==null?"":s); }
+function today(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function hav(a,b,c,d){
+  const R=6371,p=Math.PI/180;
+  const x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+
+function buildNav(){
+  const nav=document.getElementById("nav"); nav.textContent="";
+  KINDS.forEach(k=>{
+    const n=records.filter(r=>r.kind===k.id).length;
+    const b=document.createElement("button");
+    b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", k.id===cur ? "true":"false");
+    b.appendChild(document.createTextNode(k.label));
+    const s=document.createElement("span"); s.className="n num"; s.textContent=String(n);
+    b.appendChild(s);
+    b.onclick=()=>{ cur=k.id; render(); window.scrollTo({top:0}); };
+    nav.appendChild(b);
+  });
+}
+
+function keikenchi(){
+  let sum=0;
+  PREFS.forEach(p=>{
+    const rs=records.filter(r=>r.kind==="pref" && r.name===p.name);
+    if(rs.length) sum += Math.max(...rs.map(r=>Number(r.level)||1));
+  });
+  return sum;
+}
+
+function render(){
+  const k=kind(cur);
+  document.getElementById("kindLabel").textContent=k.label;
+  document.getElementById("score").textContent=String(keikenchi());
+  buildNav();
+
+  const mine=records.filter(r=>r.kind===cur);
+  const doneNames=new Set(mine.map(r=>r.name));
+  const all = k.master ? k.master.length : doneNames.size;
+  const done = k.master ? k.master.filter(m=>doneNames.has(m.name)).length : doneNames.size;
+  document.getElementById("cntDone").textContent=String(done);
+  document.getElementById("cntAll").textContent=String(all);
+  document.getElementById("cntUnit").textContent=k.unit;
+  document.getElementById("bar").style.width = all? Math.round(done/all*100)+"%" : "0%";
+  document.querySelector(".progress").style.display = k.isSpot ? "none" : "flex";
+
+  const note=document.getElementById("note");
+  if(k.note){ note.hidden=false; note.textContent=k.note; } else { note.hidden=true; }
+
+  const main=document.getElementById("list"); main.textContent="";
+
+  if(k.isSpot){
+    const sec=document.createElement("div"); sec.className="group";
+    const h=document.createElement("h2");
+    const un=mine.filter(r=>!r.name).length;
+    h.textContent = un? ("名前がまだのピン "+un+" 件") : "打ったピン";
+    sec.appendChild(h);
+    const ul=document.createElement("ul");
+    if(!mine.length){
+      const li=document.createElement("li"); const p=document.createElement("p");
+      p.className="empty";
+      p.textContent="まだありません。下の「スポット」を1おしすると、いまいる場所が残ります。";
+      li.appendChild(p); ul.appendChild(li);
+    }
+    mine.slice().sort((a,b)=>String(b.savedAt||b.date).localeCompare(String(a.savedAt||a.date)))
+        .forEach(r=>ul.appendChild(spotRow(r)));
+    sec.appendChild(ul); main.appendChild(sec);
+    return;
+  }
+
+  if(k.master){
+    const groups=[...new Set(k.master.map(m=>m.group))];
+    groups.forEach(g=>{
+      const items=k.master.filter(m=>m.group===g);
+      const sec=document.createElement("div"); sec.className="group";
+      const h=document.createElement("h2");
+      const gd=items.filter(m=>doneNames.has(m.name)).length;
+      h.textContent=g+"　"+gd+" / "+items.length;
+      sec.appendChild(h);
+      const ul=document.createElement("ul");
+      items.forEach(m=>{
+        const rs=mine.filter(r=>r.name===m.name);
+        ul.appendChild(rowFor(m.name, rs, m));
+      });
+      sec.appendChild(ul); main.appendChild(sec);
+    });
+  }else{
+    const sec=document.createElement("div"); sec.className="group";
+    const h=document.createElement("h2"); h.textContent="押したもの"; sec.appendChild(h);
+    const ul=document.createElement("ul");
+    const names=[...doneNames];
+    if(!names.length){
+      const li=document.createElement("li"); const p=document.createElement("p");
+      p.className="empty"; p.textContent="まだ1つもありません。下の「いまここで押す」か「手で足す」から。";
+      li.appendChild(p); ul.appendChild(li);
+    }
+    names.forEach(nm=>ul.appendChild(rowFor(nm, mine.filter(r=>r.name===nm), null)));
+    sec.appendChild(ul); main.appendChild(sec);
+  }
+}
+
+function spotRow(r){
+  const li=document.createElement("li");
+  const b=document.createElement("button"); b.className="row"+(r.name?"":" pend");
+  const mk=document.createElement("span"); mk.className="mark"+(r.name?" done":"");
+  b.appendChild(mk);
+  const body=document.createElement("span"); body.className="body";
+  const nm=document.createElement("span"); nm.className="name";
+  nm.textContent = r.name || "名前がまだ";
+  body.appendChild(nm);
+  const meta=document.createElement("span"); meta.className="meta";
+  const bits=[];
+  if(r.lat!=null){
+    bits.push("たぶん "+nearestPref(r.lat,r.lng).name);
+    const near=ALL_PLACES.map(m=>({m,d:hav(r.lat,r.lng,m.lat,m.lng)})).sort((a,b)=>a.d-b.d)[0];
+    if(near && near.d<3) bits.push("近く＝"+near.m.name+"（"+(near.d<1?Math.round(near.d*1000)+"m":near.d.toFixed(1)+"km")+"）");
+  }
+  if(r.extra && r.extra.memo) bits.push(r.extra.memo);
+  meta.textContent=bits.join("　");
+  if(meta.textContent) body.appendChild(meta);
+  b.appendChild(body);
+  const right=document.createElement("span"); right.className="right";
+  const d=document.createElement("b"); d.className="num";
+  d.textContent=(r.date||"").replace(/-/g,".");
+  right.appendChild(d);
+  const t=document.createElement("span");
+  t.textContent=(r.savedAt||"").slice(11,16)||"GPS";
+  right.appendChild(t);
+  b.appendChild(right);
+  b.onclick=()=>openSheet({name:r.name||"", master:null, existing:r});
+  li.appendChild(b); return li;
+}
+
+function rowFor(name, rs, master){
+  const k=kind(cur);
+  const li=document.createElement("li");
+  const b=document.createElement("button"); b.className="row"+(rs.length?"":" pend");
+  const mk=document.createElement("span"); mk.className="mark"+(rs.length?" done":"");
+  b.appendChild(mk);
+  const body=document.createElement("span"); body.className="body";
+  const nm=document.createElement("span"); nm.className="name"; nm.textContent=name;
+  if(rs.length>1){ const t=document.createElement("span"); t.className="times num"; t.textContent=rs.length+"回"; nm.appendChild(t); }
+  if(k.graded && rs.length){
+    const top=Math.max(...rs.map(r=>Number(r.level)||1));
+    const lv=document.createElement("span"); lv.className="lv";
+    lv.textContent=(LEVELS.find(l=>l.v===top)||{}).label||"";
+    nm.appendChild(lv);
+  }
+  body.appendChild(nm);
+  const meta=document.createElement("span"); meta.className="meta";
+  if(master && master.memo) meta.textContent=master.memo;
+  else if(rs.length && rs[0].extra){
+    const bits=Object.values(rs[0].extra).filter(Boolean).slice(0,3);
+    meta.textContent=bits.join("　");
+  }
+  if(meta.textContent) body.appendChild(meta);
+  b.appendChild(body);
+  const right=document.createElement("span"); right.className="right";
+  if(rs.length){
+    const d=document.createElement("b"); d.className="num";
+    d.textContent=(rs.map(r=>r.date).sort().reverse()[0]||"").replace(/-/g,".");
+    right.appendChild(d);
+    const p=document.createElement("span");
+    p.textContent = rs.some(r=>r.proof==="gps") ? "GPS" : "手で";
+    right.appendChild(p);
+  }else{
+    const p=document.createElement("span"); p.textContent="まだ"; right.appendChild(p);
+  }
+  b.appendChild(right);
+  b.onclick=()=> openSheet({name, master, existing: rs.length? rs[0]: null});
+  li.appendChild(b); return li;
+}
+
+/* ---------- 入力のシート ---------- */
+let gpsPos=null, sheetState=null;
+
+function openSheet(opt){
+  const k=kind(cur);
+  const theKind=(opt.existing&&opt.existing.kind)||cur;
+  const kk=kind(theKind)||k;
+  sheetState={
+    kind:theKind, name:opt.name||"", date:(opt.existing&&opt.existing.date)||today(),
+    level:(opt.existing&&opt.existing.level)|| (kk.graded?3:null),
+    proof:(opt.existing&&opt.existing.proof)|| (gpsPos?"gps":"hand"),
+    lat:(opt.existing&&opt.existing.lat)??(gpsPos?gpsPos.lat:null),
+    lng:(opt.existing&&opt.existing.lng)??(gpsPos?gpsPos.lng:null),
+    extra:Object.assign({}, (opt.existing&&opt.existing.extra)||{}),
+    photoId:(opt.existing&&opt.existing.photoId)||null,
+    yukari:(opt.existing&&opt.existing.yukari)||null,
+    _id:(opt.existing&&opt.existing._id)||null,
+    _isNew: !opt.existing,
+    _loading:false
+  };
+  document.getElementById("sheetTitle").textContent = opt.existing? "記録を直す" : (opt.name? opt.name : k.label+"を押す");
+  drawSheet(opt);
+  document.getElementById("sheetBg").hidden=false;
+}
+function S_yukariNeeded(){
+  const S=sheetState;
+  return !!(S && sample && S.name && !S.yukari && YUKARI_ASK[S.kind]);
+}
+async function fetchYukari(opt){
+  const S=sheetState, name=S.name, k=S.kind;
+  S._loading=true; drawSheet(opt);
+  try{
+    const r=await sample(
+      YUKARI_ASK[k]+"\n\n場所の名前：「"+name+"」（日本）",
+      {modelTier:"quick", cache:true}
+    );
+    if(sheetState===S && S.name===name){ S.yukari=(r.text||"").trim(); }
+  }catch(e){
+    if(sheetState===S) S.yukari=null;
+  }finally{
+    if(sheetState===S){ S._loading=false; drawSheet(opt); }
+  }
+}
+function closeSheet(){ document.getElementById("sheetBg").hidden=true; sheetState=null; }
+
+function drawSheet(opt){
+  const S=sheetState, k=kind(S.kind), body=document.getElementById("sheetBody");
+  body.textContent="";
+
+  // 名前
+  const fName=field("なまえ");
+  const inName=document.createElement("input");
+  inName.value=S.name; inName.placeholder=k.label+"のなまえ";
+  inName.oninput=e=>S.name=e.target.value;
+  if(k.master && !opt.name){
+    const sel=document.createElement("select");
+    const o0=document.createElement("option"); o0.value=""; o0.textContent="分母から選ぶ"; sel.appendChild(o0);
+    k.master.forEach(m=>{ const o=document.createElement("option"); o.value=m.name; o.textContent=m.name; sel.appendChild(o); });
+    sel.onchange=e=>{
+      if(e.target.value){
+        S.name=e.target.value; inName.value=e.target.value; S.yukari=null;
+        drawSheet(opt);
+      }
+    };
+    fName.appendChild(sel);
+  }
+  fName.appendChild(inName); body.appendChild(fName);
+
+  // すり合わせ ── ピンを何に振り分けるか
+  if(S.lat!=null){
+    const near=ALL_PLACES.map(m=>({m,d:hav(S.lat,S.lng,m.lat,m.lng)}))
+                         .sort((a,b)=>a.d-b.d).slice(0,5);
+    const pr=nearestPref(S.lat,S.lng);
+    const f=field(k.isSpot? "これはどれ？（すり合わせ）":"近いもの");
+    const wrap=document.createElement("div"); wrap.className="near";
+    near.forEach(({m,d})=>{
+      const b=document.createElement("button");
+      const nm=document.createElement("span");
+      nm.textContent=m.name;
+      const kl=document.createElement("small"); kl.className="kl";
+      kl.textContent=m.kindLabel; nm.appendChild(kl);
+      b.appendChild(nm);
+      const km=document.createElement("span"); km.className="km num";
+      km.textContent=(d<1? Math.round(d*1000)+" m" : d.toFixed(1)+" km"); b.appendChild(km);
+      b.onclick=()=>{
+        S.kind=m.kind; S.name=m.name; S.yukari=null;
+        document.getElementById("sheetTitle").textContent=m.name;
+        drawSheet(opt);
+      };
+      wrap.appendChild(b);
+    });
+    // 都道府県として押す
+    const bp=document.createElement("button");
+    const nm2=document.createElement("span"); nm2.textContent=pr.name;
+    const kl2=document.createElement("small"); kl2.className="kl"; kl2.textContent="都道府県";
+    nm2.appendChild(kl2); bp.appendChild(nm2);
+    bp.onclick=()=>{ S.kind="pref"; S.name=pr.name; S.level=S.level||3; S.yukari=null; drawSheet(opt); };
+    wrap.appendChild(bp);
+    f.appendChild(wrap);
+    if(k.isSpot){
+      const hint=document.createElement("small"); hint.className="hint";
+      hint.textContent="押すと、そのモードの記録に移ります。名前を打ってもいいです。";
+      f.appendChild(hint);
+    }
+    body.appendChild(f);
+  }
+
+  // ゆかり（Claude が出す。保存すると記録に残る）
+  if(S.name && (S.yukari || S._loading)){
+    const f=field("ゆかり");
+    const d=document.createElement("div");
+    d.className="yukari"+(S._loading?" loading":"");
+    d.textContent = S._loading ? "調べています…" : S.yukari;
+    if(!S._loading){
+      const s=document.createElement("span"); s.className="yukari-src";
+      s.textContent="Claude が出した文です。あやまりが混じることがあります。";
+      d.appendChild(s);
+    }
+    f.appendChild(d); body.appendChild(f);
+  }else if(S.name && sample && YUKARI_ASK[S.kind]){
+    const f=field("ゆかり");
+    const b=document.createElement("button"); b.className="del";
+    b.textContent="この場所のゆかりを出す";
+    b.onclick=()=>{ S.yukari=null; fetchYukari(opt); };
+    f.appendChild(b); body.appendChild(f);
+  }
+
+  // いまどのモードに入るか
+  if(!k.isSpot){
+    const fk=field("どのモード");
+    const sel=document.createElement("select");
+    KINDS.filter(x=>!x.isSpot).forEach(x=>{
+      const o=document.createElement("option"); o.value=x.id; o.textContent=x.label;
+      if(x.id===S.kind) o.selected=true; sel.appendChild(o);
+    });
+    sel.onchange=e=>{ S.kind=e.target.value; S.yukari=null; drawSheet(opt); };
+    fk.appendChild(sel); body.appendChild(fk);
+  }
+
+  // 日付
+  const fd=field("いつ");
+  const ind=document.createElement("input"); ind.type="date"; ind.value=S.date;
+  ind.oninput=e=>S.date=e.target.value; fd.appendChild(ind); body.appendChild(fd);
+
+  // 段階（都道府県・市町村）
+  if(k.graded){
+    const f=field("どれくらい");
+    const chips=document.createElement("div"); chips.className="chips";
+    LEVELS.forEach(l=>{
+      const b=document.createElement("button");
+      b.textContent=l.label+"（"+l.v+"）";
+      b.setAttribute("aria-pressed", String(Number(S.level)===l.v));
+      b.onclick=()=>{ S.level=l.v; drawSheet(opt); };
+      chips.appendChild(b);
+    });
+    f.appendChild(chips); body.appendChild(f);
+  }
+
+  // 証拠
+  const fp=field("しるし");
+  const chips2=document.createElement("div"); chips2.className="chips";
+  [["gps","GPSで押した"],["hand","自分で押した（過去のぶん）"]].forEach(([v,l])=>{
+    const b=document.createElement("button"); b.textContent=l;
+    b.setAttribute("aria-pressed", String(S.proof===v));
+    b.onclick=()=>{ S.proof=v; drawSheet(opt); };
+    chips2.appendChild(b);
+  });
+  fp.appendChild(chips2);
+  if(S.lat!=null){
+    const g=document.createElement("div"); g.className="gps";
+    const near=nearestPref(S.lat,S.lng);
+    g.textContent="押した場所 "+S.lat.toFixed(4)+", "+S.lng.toFixed(4)+"　たぶん "+near.name;
+    fp.appendChild(g);
+  }
+  body.appendChild(fp);
+
+  // 種類ごとの欄
+  const grid=document.createElement("div"); grid.className="f2";
+  k.fields.forEach(fl=>{
+    const f=field(fl.l);
+    const i=document.createElement("input");
+    i.value=S.extra[fl.k]||""; i.oninput=e=>S.extra[fl.k]=e.target.value;
+    f.appendChild(i);
+    if(fl.k==="memo"){ f.style.gridColumn="1 / -1"; }
+    grid.appendChild(f);
+  });
+  body.appendChild(grid);
+
+  // 写真
+  {
+    const f=field("写真（車窓・社殿・切符）");
+    const wrap=document.createElement("div"); wrap.className="photo";
+    if(S.photoId){
+      const img=document.createElement("img"); img.alt="";
+      if(String(S.photoId).indexOf("local:")===0){
+        photoURL(S.photoId).then(u=>{ if(u) img.src=u; });
+      }else{ img.src="/_blob/"+S.photoId; }
+      wrap.appendChild(img);
+      const x=document.createElement("button"); x.className="del"; x.textContent="写真を外す";
+      x.onclick=()=>{ S.photoId=null; drawSheet(opt); };
+      wrap.appendChild(x);
+    }
+    const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.setAttribute("capture","environment");
+    inp.onchange=async e=>{
+      const file=e.target.files&&e.target.files[0]; if(!file) return;
+      try{
+        if(assets){ const r=await assets.upload(file); S.photoId=r.id; }
+        else{
+          const small=await shrink(file,1400);
+          const id="local:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+          await photoPut(id,small); S.photoId=id;
+        }
+        drawSheet(opt);
+      }catch(err){ alert("写真を入れられませんでした。"); }
+    };
+    wrap.appendChild(inp); f.appendChild(wrap); body.appendChild(f);
+  }
+
+  // 押す
+  const btn=document.createElement("button"); btn.className="save";
+  btn.textContent = S._isNew ? "押す" : "直す";
+  btn.onclick=async()=>{
+    if(!S.name.trim()){ alert("なまえを入れてください。"); return; }
+    const rec={
+      kind:S.kind, name:S.name.trim(), date:S.date, level:S.level,
+      proof:S.proof, lat:S.lat, lng:S.lng, extra:S.extra, photoId:S.photoId,
+      yukari:S.yukari||null, _id:S._id, savedAt:new Date().toISOString()
+    };
+    if(await save(rec)){
+      if(cur!==rec.kind){ cur=rec.kind; render(); window.scrollTo({top:0}); }
+      closeSheet();
+    }
+  };
+  body.appendChild(btn);
+
+  if(!S._isNew){
+    const d=document.createElement("button"); d.className="del"; d.textContent="この記録を消す";
+    d.onclick=async()=>{ if(confirm("この1件を消します。戻せません。")){ await remove({_id:S._id}); closeSheet(); } };
+    body.appendChild(d);
+  }
+}
+function field(label){
+  const f=document.createElement("div"); f.className="f";
+  const l=document.createElement("label"); l.textContent=label; f.appendChild(l); return f;
+}
+function nearestPref(lat,lng){
+  let best=PREFS[0], bd=1e9;
+  PREFS.forEach(p=>{ const d=hav(lat,lng,p.lat,p.lng); if(d<bd){bd=d;best=p;} });
+  return best;
+}
+
+/* ---------- いまここで押す ---------- */
+document.getElementById("btnGps").onclick=()=>{
+  const k=kind(cur);
+  if(!navigator.geolocation){ alert("この端末では位置が取れません。「手で足す」から入れてください。"); return; }
+  setStatus("位置を取っています…");
+  navigator.geolocation.getCurrentPosition(pos=>{
+    gpsPos={lat:pos.coords.latitude, lng:pos.coords.longitude};
+    setStatus("位置が取れました。");
+    showNear();
+  },err=>{
+    setStatus("位置が取れませんでした（許可されていないか、電波が届いていません）。");
+    alert("位置が取れませんでした。「手で足す」から入れてください。");
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+};
+
+function showNear(){
+  const k=kind(cur);
+  if(!k.master || !k.master[0] || k.master[0].lat==null){
+    // 分母に座標が無い種類は、県だけ当てて名前は打つ
+    openSheet({name:"", master:null});
+    return;
+  }
+  const list=k.master.map(m=>({m, d:hav(gpsPos.lat,gpsPos.lng,m.lat,m.lng)}))
+                     .sort((a,b)=>a.d-b.d).slice(0,7);
+  const top=list[0], rest=list.slice(1);
+  const body=document.getElementById("sheetBody"); body.textContent="";
+  document.getElementById("sheetTitle").textContent="ここですか";
+
+  // いちばん近い1つを主役に（本人の言い方＝クオンタイズ）
+  const hero=document.createElement("div"); hero.className="hero";
+  const hl=document.createElement("span"); hl.className="hero-l";
+  hl.textContent="いまいるのは"; hero.appendChild(hl);
+  const hn=document.createElement("strong"); hn.className="hero-n";
+  hn.textContent=top.m.name; hero.appendChild(hn);
+  const hd=document.createElement("span"); hd.className="hero-d num";
+  hd.textContent=(top.d<1? "ここから "+Math.round(top.d*1000)+" m" : "ここから "+top.d.toFixed(1)+" km")
+    +"　／　たぶん "+nearestPref(gpsPos.lat,gpsPos.lng).name;
+  hero.appendChild(hd);
+  const hb=document.createElement("button"); hb.className="save";
+  hb.textContent="ここにチェックインする";
+  hb.onclick=()=>openSheet({name:top.m.name, master:top.m});
+  hero.appendChild(hb);
+  body.appendChild(hero);
+
+  if(rest.length){
+    const f=field("ちがう。この中にある");
+    const near=document.createElement("div"); near.className="near";
+    rest.forEach(({m,d})=>{
+      const b=document.createElement("button");
+      const nm=document.createElement("span"); nm.textContent=m.name; b.appendChild(nm);
+      const km=document.createElement("span"); km.className="km num";
+      km.textContent=(d<1? Math.round(d*1000)+" m" : d.toFixed(1)+" km"); b.appendChild(km);
+      b.onclick=()=>openSheet({name:m.name, master:m});
+      near.appendChild(b);
+    });
+    f.appendChild(near); body.appendChild(f);
+  }
+  const other=document.createElement("button"); other.className="del";
+  other.textContent="どれでもない。名前を打つ";
+  other.onclick=()=>openSheet({name:"", master:null});
+  body.appendChild(other);
+  document.getElementById("sheetBg").hidden=false;
+}
+
+document.getElementById("btnSpot").onclick=()=>{
+  if(!navigator.geolocation){ alert("この端末では位置が取れません。"); return; }
+  setStatus("ピンを打っています…");
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const lat=pos.coords.latitude, lng=pos.coords.longitude;
+    const rec={kind:"spot", name:"", date:today(), level:null, proof:"gps",
+               lat, lng, extra:{}, photoId:null, yukari:null, _id:null,
+               savedAt:new Date().toISOString()};
+    if(await save(rec)){
+      cur="spot"; render(); window.scrollTo({top:0});
+      setStatus("ピンを打ちました（"+nearestPref(lat,lng).name+"）。名前はあとでつけられます。");
+    }
+  },err=>{
+    setStatus("位置が取れませんでした（許可されていないか、電波が届いていません）。");
+    alert("位置が取れませんでした。");
+  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+};
+
+document.getElementById("btnAdd").onclick=()=>{ gpsPos=null; openSheet({name:"", master:null}); };
+/* ---------- 帳面のしまつ（書き出す・読み込む） ---------- */
+document.getElementById("btnTools").onclick=()=>{
+  sheetState=null;
+  document.getElementById("sheetTitle").textContent="帳面のしまつ";
+  const body=document.getElementById("sheetBody"); body.textContent="";
+
+  // いま何件あるか
+  const f1=field("いま入っているもの");
+  const rows=document.createElement("div"); rows.className="tool-rows";
+  KINDS.forEach(k=>{
+    const n=records.filter(r=>r.kind===k.id).length; if(!n) return;
+    const d=document.createElement("div");
+    const s=document.createElement("span"); s.textContent=k.label; d.appendChild(s);
+    const b=document.createElement("b"); b.className="num"; b.textContent=n+" "+k.unit; d.appendChild(b);
+    rows.appendChild(d);
+  });
+  if(!rows.children.length){
+    const d=document.createElement("div"); d.textContent="まだ1件もありません。"; rows.appendChild(d);
+  }else{
+    const d=document.createElement("div");
+    const s=document.createElement("span"); s.textContent="ぜんぶ"; d.appendChild(s);
+    const b=document.createElement("b"); b.className="num"; b.textContent=records.length+" 件"; d.appendChild(b);
+    rows.appendChild(d);
+  }
+  f1.appendChild(rows); body.appendChild(f1);
+
+  // 置き場
+  const f2=field("置き場");
+  const g=document.createElement("div"); g.className="gps";
+  g.textContent = db ? "claude.ai に置いています。どの端末からでも同じものが開きます。"
+                     : "この端末の中に置いています。ときどき書き出して、Mac に渡してください。";
+  f2.appendChild(g); body.appendChild(f2);
+
+  // 書き出す
+  const f3=field("書き出す（Mac に渡す・控えを取る）");
+  const bExp=document.createElement("button"); bExp.className="save"; bExp.textContent="JSON で書き出す";
+  bExp.onclick=()=>{
+    const data={v:1, exportedAt:new Date().toISOString(), count:records.length, records};
+    const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="タビログ "+today()+".json";
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000);
+  };
+  f3.appendChild(bExp);
+  const hint=document.createElement("small"); hint.className="hint";
+  hint.textContent="iPhone なら「ファイル」に保存して、iCloud Drive の中に置くと Mac にも降りてきます。写真は中に入りません。";
+  f3.appendChild(hint); body.appendChild(f3);
+
+  // 読み込む
+  const f4=field("読み込む（前に書き出したもの）");
+  const inp=document.createElement("input"); inp.type="file"; inp.accept="application/json,.json";
+  inp.onchange=async e=>{
+    const file=e.target.files&&e.target.files[0]; if(!file) return;
+    try{
+      const txt=await file.text(); const data=JSON.parse(txt);
+      const rows=Array.isArray(data)?data:(data.records||[]);
+      if(!rows.length){ alert("中に記録が入っていませんでした。"); return; }
+      const have=new Set(records.map(r=>r._id));
+      let added=0;
+      for(const r of rows){
+        if(!r || !r.kind) continue;
+        if(r._id && have.has(r._id)) continue;
+        const rec=Object.assign({},r); rec._id=rec._id||null;
+        await save(rec); added++;
+      }
+      alert(added+" 件 入れました。");
+      closeSheet();
+    }catch(err){ alert("読み込めませんでした。"); }
+  };
+  f4.appendChild(inp); body.appendChild(f4);
+
+  document.getElementById("sheetBg").hidden=false;
+};
+
+document.getElementById("sheetX").onclick=closeSheet;
+document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
+
+render();
+boot();
