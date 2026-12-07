@@ -1000,11 +1000,19 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 .quick-b.on .qdot{box-shadow:inset 0 0 0 2.5px var(--paper)}
 .quick-b:active{background:var(--paper-2)}
 .quick-more{
-  width:100%;margin-top:6px;padding:9px 4px;background:none;border:0;
-  border-top:1px solid var(--keisen-2);color:var(--sumi-3);font-size:11.5px;letter-spacing:.08em;
-  text-align:left;
+  width:100%;margin-top:10px;padding:11px 12px;border:1px solid var(--keisen);
+  border-radius:var(--r);background:var(--paper-2);
+  display:flex;align-items:center;gap:10px;text-align:left;
 }
-.quick-more:active{color:var(--sumi-2)}
+.quick-more:active{background:var(--shu-soft);border-color:var(--shu)}
+.more-icons{display:flex;gap:5px;flex:0 0 auto}
+.more-icons svg{
+  width:17px;height:17px;fill:none;stroke:var(--shu-ink);stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.more-text{flex:1;min-width:0;font-size:12.5px;color:var(--sumi-2);letter-spacing:.06em}
+.more-go svg{width:14px;height:14px;fill:none;stroke:var(--sumi-3);stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;display:block}
 
 
 /* これまでの記録が ざっと並ぶ */

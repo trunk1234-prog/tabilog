@@ -1487,7 +1487,18 @@ function openQuick(anchor, opt){
   p.appendChild(list);
 
   const more=document.createElement("button"); more.className="quick-more";
-  more.textContent = done ? "くわしく見る・直す" : "日づけや写真も入れる";
+  const mi=document.createElement("span"); mi.className="more-icons";
+  mi.innerHTML =
+    '<svg viewBox="0 0 24 24"><rect x="3.4" y="5" width="17.2" height="16" rx="2.4"/><path d="M3.4 10h17.2M8 3v4M16 3v4"/></svg>'+
+    '<svg viewBox="0 0 24 24"><rect x="3" y="5.6" width="18" height="13.4" rx="2.4"/><circle cx="12" cy="12.3" r="3.6"/><path d="M8.6 5.6 10 3.2h4l1.4 2.4"/></svg>'+
+    '<svg viewBox="0 0 24 24"><path d="M4 20h4L19.2 8.8a2.4 2.4 0 0 0-3.4-3.4L4.6 16.6Z"/><path d="M14.8 6.6l2.6 2.6"/></svg>';
+  more.appendChild(mi);
+  const mt=document.createElement("span"); mt.className="more-text";
+  mt.textContent = done ? "日づけ・写真・切符を見る" : "日づけ・写真・切符を足す";
+  more.appendChild(mt);
+  const mc=document.createElement("span"); mc.className="more-go";
+  mc.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+  more.appendChild(mc);
   more.onclick=()=>{ closeQuick(); openSheet({name:opt.name, master:opt.master, existing: done? rs[0]: null, all:rs}); };
   p.appendChild(more);
 
