@@ -1421,3 +1421,17 @@ body[data-app="tetsu"] .stamps.lines{grid-template-columns:1fr;gap:12px}
   margin-left:14px;padding:3px 10px;border:1px solid rgba(255,255,255,.4);
   border-radius:99px;background:none;color:var(--paper);font-size:11.5px;letter-spacing:.1em;
 }
+
+/* その場所の地図（拡大） */
+.mini-leaf{width:100%;height:158px;border-radius:7px;overflow:hidden;border:1px solid var(--keisen);
+  background:var(--paper-2)}
+.quick-map .mini-leaf{max-width:none;width:100%}
+.here-pin i{
+  position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:99px;
+  background:var(--shu);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+@media (prefers-reduced-motion:no-preference){
+  .here-pin i{animation:pinpop .4s cubic-bezier(.2,.9,.3,1)}
+  @keyframes pinpop{0%{transform:translateY(-22px) scale(.6);opacity:0}
+    65%{transform:translateY(0) scale(1.15);opacity:1}100%{transform:none}}
+}

@@ -1535,6 +1535,23 @@ async function loadGeoMarks(){
   btn.disabled=false;
 }
 
+/* ---------- その場所の地図（拡大して、ここ が分かる） ---------- */
+function miniLeaflet(lat,lng){
+  if(typeof L==="undefined" || lat==null) return null;
+  const d=document.createElement("div"); d.className="mini-leaf";
+  setTimeout(()=>{
+    try{
+      const m=L.map(d,{zoomControl:false,attributionControl:false,
+        dragging:false,scrollWheelZoom:false,doubleClickZoom:false,
+        touchZoom:false,keyboard:false,tap:false}).setView([lat,lng],16);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(m);
+      L.marker([lat,lng],{icon:L.divIcon({className:"here-pin",html:'<i></i>',iconSize:[1,1]})}).addTo(m);
+      setTimeout(()=>m.invalidateSize(),80);
+    }catch(e){}
+  },0);
+  return d;
+}
+
 /* ---------- 小さな地図（ここ、が分かる） ---------- */
 function miniMap(ken){
   if(typeof JP_GEO==="undefined" || !ken || !JP_GEO.pref[ken]) return null;
@@ -1619,8 +1636,10 @@ function openQuick(anchor, opt){
   hx.onclick=closeQuick; h.appendChild(hx);
   p.appendChild(h);
 
-  // どこ ── チェックの上に小さな地図でピン
-  const mm=miniMap(kenOf(opt.master, opt.master&&opt.master.lat, opt.master&&opt.master.lng));
+  // どこ ── その場所の地図（拡大）。無ければ日本地図
+  const mst0=opt.master;
+  let mm = (mst0 && mst0.lat!=null) ? miniLeaflet(mst0.lat, mst0.lng) : null;
+  if(!mm) mm=miniMap(kenOf(mst0, mst0&&mst0.lat, mst0&&mst0.lng));
   if(mm){
     const box=document.createElement("div"); box.className="quick-map";
     box.appendChild(mm);
