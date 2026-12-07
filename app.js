@@ -409,11 +409,35 @@ function setStatus(t){ document.getElementById("status").textContent=t; }
 
 /* ---------- 手応え ---------- */
 let sealT=null;
-function sealPop(){
-  const el=document.getElementById("sealPop"); if(!el) return;
-  el.hidden=false; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+function sealPop(el){
+  const pop=document.getElementById("sealPop"); if(!pop) return;
+  // 押したものが画面のどこに在るかを測って、そこへ落とす
+  let cx=window.innerWidth/2, cy=window.innerHeight/2, sz=120;
+  if(el){
+    const t=el.querySelector(".stamp-svg") || el.querySelector(".mark") || el;
+    const r=t.getBoundingClientRect();
+    if(r.width){ cx=r.left+r.width/2; cy=r.top+r.height/2; sz=Math.max(r.width,r.height)*1.06; }
+  }
+  pop.style.left=cx+"px"; pop.style.top=cy+"px";
+  pop.style.setProperty("--sz", Math.round(sz)+"px");
+
+  // 飛沫を8方向に
+  [...pop.querySelectorAll(".sp")].forEach(n=>n.remove());
+  for(let i=0;i<8;i++){
+    const a=(Math.PI*2/8)*i + 0.3;
+    const d=sz*(0.62+Math.random()*0.26);
+    const s=document.createElement("span"); s.className="sp";
+    s.style.setProperty("--dx", Math.round(Math.cos(a)*d)+"px");
+    s.style.setProperty("--dy", Math.round(Math.sin(a)*d)+"px");
+    pop.appendChild(s);
+  }
+
+  pop.hidden=false; pop.classList.remove("on"); void pop.offsetWidth; pop.classList.add("on");
+  document.body.classList.remove("shake"); void document.body.offsetWidth;
+  document.body.classList.add("shake");
+  setTimeout(()=>document.body.classList.remove("shake"), 260);
   clearTimeout(sealT);
-  sealT=setTimeout(()=>{ el.classList.remove("on"); el.hidden=true; }, 560);
+  sealT=setTimeout(()=>{ pop.classList.remove("on"); pop.hidden=true; }, 900);
 }
 let celT=null;
 function celebrate(title, sub){
@@ -1041,7 +1065,20 @@ function drawSheet(opt){
     };
     if(await save(rec)){
       if(cur!==rec.kind){ cur=rec.kind; render(true); window.scrollTo({top:0}); }
-      if(S._isNew){ sealPop(); toast(W.done+"　"+rec.name); checkMilestone(rec.kind); }
+      if(S._isNew){
+        toast(W.done+"　"+rec.name);
+        requestAnimationFrame(()=>{
+          const el=document.querySelector("main .just");
+          if(el && el.getBoundingClientRect().top < window.innerHeight-40 &&
+                   el.getBoundingClientRect().bottom > 60){ sealPop(el); }
+          else { // 画面の外なら、そこまで連れていってから落とす
+            if(el){ el.scrollIntoView({block:"center", behavior:"smooth"});
+                    setTimeout(()=>sealPop(el), 320); }
+            else sealPop(null);
+          }
+        });
+        checkMilestone(rec.kind);
+      }
       else toast("直しました");
       closeSheet();
     }

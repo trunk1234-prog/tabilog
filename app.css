@@ -520,27 +520,6 @@ body[data-app="tetsu"] .code{display:block;flex:0 0 auto;width:46px;font-size:13
 /* ===========================================================
    手応え ── 押したら印がドンと落ちる。節目は祝う
    =========================================================== */
-.seal-pop{
-  position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
-  pointer-events:none;
-}
-.seal-pop[hidden]{display:none!important}
-.seal-pop i{
-  width:132px;height:132px;border-radius:99px;
-  border:5px solid var(--shu);position:relative;opacity:0;
-}
-.seal-pop i::after{
-  content:"";position:absolute;inset:11px;border-radius:99px;border:2px solid var(--shu);
-}
-@media (prefers-reduced-motion:no-preference){
-  .seal-pop.on i{animation:sealdrop .52s cubic-bezier(.2,.9,.3,1) forwards}
-  @keyframes sealdrop{
-    0%{transform:scale(2.6) rotate(-16deg);opacity:0}
-    38%{transform:scale(.88) rotate(3deg);opacity:.92}
-    62%{transform:scale(1.02) rotate(0);opacity:.92}
-    100%{transform:scale(1.5) rotate(0);opacity:0}
-  }
-}
 
 /* 節目 ── 上から降りてくる */
 .celebrate{
@@ -643,4 +622,140 @@ body[data-app="keiken"] .stamps{grid-template-columns:repeat(4,1fr);gap:14px 10p
 @media (min-width:600px){
   .stamps{grid-template-columns:repeat(4,1fr)}
   body[data-app="keiken"] .stamps{grid-template-columns:repeat(6,1fr)}
+}
+
+
+/* ===========================================================
+   空旅 ── 窓の外。上が成層圏の青、下が雲の白。
+   背景は動かない。流れていくのは記録のほう
+   =========================================================== */
+body[data-app="sora"]{
+  background:linear-gradient(180deg,
+    #0b3566 0%, #14559b 14%, #2a7cc0 30%,
+    #5fa6d6 48%, #a3cce8 64%, #dceaf4 80%, #ffffff 100%);
+  background-attachment:fixed;
+  background-size:100% 100%;
+}
+body[data-app="sora"] .kisetsu-obi{display:none}
+body[data-app="sora"] header{
+  background:transparent;border-bottom:1px solid rgba(255,255,255,.22);
+  backdrop-filter:saturate(1.1);-webkit-backdrop-filter:saturate(1.1);
+  padding-top:8px;
+}
+body[data-app="sora"] header.stuck{box-shadow:none}
+body[data-app="sora"] h1 button{
+  color:#fff;letter-spacing:.44em;font-weight:400;
+  text-shadow:0 1px 10px rgba(6,32,62,.45);
+}
+body[data-app="sora"] .tsuki,
+body[data-app="sora"] .head-sub{color:rgba(255,255,255,.76)}
+body[data-app="sora"] .head-score b{color:#fff}
+body[data-app="sora"] .head-score span{color:rgba(255,255,255,.7)}
+body[data-app="sora"] nav button{color:rgba(255,255,255,.74)}
+body[data-app="sora"] nav button .n{color:rgba(255,255,255,.6)}
+body[data-app="sora"] nav button[aria-selected="true"]{color:#fff;font-weight:500}
+body[data-app="sora"] .nav-ind{background:#fff;height:2.5px}
+
+/* 進みは滑走路の破線（白） */
+body[data-app="sora"] .progress .bar{
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 10px,transparent 10px 20px);
+}
+body[data-app="sora"] .progress .bar i{background:#fff}
+body[data-app="sora"] .progress .cnt{color:rgba(255,255,255,.78)}
+body[data-app="sora"] .progress .cnt b{color:#fff}
+body[data-app="sora"] .view-tog{
+  background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);color:#fff;
+}
+body[data-app="sora"] .note{color:rgba(255,255,255,.8);border-left-color:rgba(255,255,255,.4)}
+
+/* 雲の上の板 ── 記録はここに乗る */
+body[data-app="sora"] main{padding:28px 16px 16px}
+body[data-app="sora"] .group{
+  background:rgba(255,255,255,.9);
+  backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
+  border-radius:14px;padding:18px 16px 20px;margin-bottom:18px;
+  box-shadow:0 18px 40px -26px rgba(5,30,60,.65);
+}
+body[data-app="sora"] .group h2{
+  border-bottom:1px solid var(--keisen);color:var(--sumi-2);padding-bottom:8px;
+}
+body[data-app="sora"] ul{background:none;border:0;box-shadow:none;border-radius:0}
+body[data-app="sora"] li::before,body[data-app="sora"] li::after{display:none}
+body[data-app="sora"] .stamps{margin-top:12px}
+body[data-app="sora"] .empty{color:var(--sumi-3)}
+
+/* 手もと・栞 */
+body[data-app="sora"] .dock{
+  background:linear-gradient(to top,rgba(255,255,255,.92) 58%,rgba(255,255,255,0));
+}
+body[data-app="sora"] .dock .btn-circle{background:#fff;border-color:var(--keisen)}
+body[data-app="sora"] .dock button.primary .btn-circle{
+  background:var(--shu);border-color:var(--shu);box-shadow:0 8px 20px -8px rgba(21,105,166,.9);
+}
+body[data-app="sora"] .status{color:var(--sumi-3)}
+body[data-app="sora"] .sheet{background:#fff}
+body[data-app="sora"] .sheet-head{background:#fff}
+
+
+/* ===========================================================
+   印がスポンと落ちる ── 押したスタンプの、その場所に
+   =========================================================== */
+.seal-pop{
+  position:fixed;z-index:70;pointer-events:none;
+  transform:translate(-50%,-50%);width:var(--sz,120px);height:var(--sz,120px);
+}
+.seal-pop[hidden]{display:none!important}
+.seal-pop .seal{
+  position:absolute;inset:0;border-radius:99px;
+  border:calc(var(--sz,120px)*.045) solid var(--shu);opacity:0;
+}
+.seal-pop .seal::after{
+  content:"";position:absolute;inset:9%;border-radius:99px;
+  border:calc(var(--sz,120px)*.016) solid var(--shu);
+}
+.seal-pop .ring{
+  position:absolute;inset:0;border-radius:99px;
+  border:2px solid var(--shu);opacity:0;
+}
+.seal-pop .sp{
+  position:absolute;left:50%;top:50%;width:calc(var(--sz,120px)*.055);
+  height:calc(var(--sz,120px)*.055);border-radius:99px;background:var(--shu);opacity:0;
+}
+@media (prefers-reduced-motion:no-preference){
+  .seal-pop.on .seal{animation:sealdrop .46s cubic-bezier(.16,1.1,.3,1) forwards}
+  @keyframes sealdrop{
+    0%{transform:scale(3.4) rotate(-26deg);opacity:0}
+    42%{transform:scale(.82) rotate(5deg);opacity:1}
+    58%{transform:scale(1.14) rotate(-2deg);opacity:1}
+    72%{transform:scale(.97) rotate(0);opacity:1}
+    100%{transform:scale(1.9) rotate(0);opacity:0}
+  }
+  .seal-pop.on .ring{animation:shock .62s cubic-bezier(.1,.8,.3,1) .16s forwards}
+  .seal-pop.on .ring.r2{animation-delay:.24s}
+  @keyframes shock{
+    0%{transform:scale(.75);opacity:.85;border-width:3px}
+    100%{transform:scale(2.9);opacity:0;border-width:1px}
+  }
+  .seal-pop.on .sp{animation:splash .5s cubic-bezier(.1,.9,.3,1) .17s forwards}
+  @keyframes splash{
+    0%{transform:translate(-50%,-50%) translate(0,0) scale(1);opacity:.95}
+    100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.3);opacity:0}
+  }
+  /* 着弾でスタンプ本体が弾む */
+  .stamp.just .stamp-svg{animation:thump .5s cubic-bezier(.16,1.1,.3,1)}
+  @keyframes thump{
+    0%{transform:scale(1)}
+    26%{transform:scale(.84)}
+    52%{transform:scale(1.13)}
+    76%{transform:scale(.97)}
+    100%{transform:scale(1)}
+  }
+  .row.just .mark{animation:thump .5s cubic-bezier(.16,1.1,.3,1)}
+  /* 画面が一瞬だけ揺れる */
+  body.shake{animation:shake .22s ease-out}
+  @keyframes shake{
+    0%{transform:translate(0,0)} 25%{transform:translate(-2px,1px)}
+    50%{transform:translate(2px,-1px)} 75%{transform:translate(-1px,0)}
+    100%{transform:translate(0,0)}
+  }
 }
