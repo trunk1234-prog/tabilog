@@ -31,7 +31,7 @@
 
 .kisetsu-obi{height:4px;background:var(--kisetsu)}
 .tsuki{
-  font-size:11px;color:var(--kisetsu);letter-spacing:.24em;padding-bottom:3px;
+  font-size:11px;color:var(--sumi-2);letter-spacing:.24em;padding-bottom:3px;
   font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }
 
@@ -596,3 +596,51 @@ body[data-app="keiken"] .mark .ji{font-size:15px}
 body[data-app="keiken"] .mark.done::after{display:none}
 body[data-app="keiken"] .mark.done{background:var(--shu);border-color:var(--shu)}
 body[data-app="keiken"] .row{gap:16px}
+
+
+/* ===========================================================
+   スタンプ帳 ── 名前をデカデカと、まわりは同じ意匠
+   =========================================================== */
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;margin-top:14px}
+.stamp{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  background:none;border:0;padding:0;position:relative;
+}
+.stamp-svg{width:100%;aspect-ratio:1;display:block}
+.stamp-cap{
+  font-size:10px;letter-spacing:.04em;color:var(--sumi-3);line-height:1.4;
+  text-align:center;overflow-wrap:anywhere;
+}
+.stamp.done .stamp-cap{color:var(--sumi-2)}
+.stamp-times{
+  position:absolute;right:2px;top:2px;min-width:17px;height:17px;border-radius:99px;
+  background:var(--shu);color:var(--on-shu);font-size:9.5px;line-height:17px;text-align:center;
+  padding:0 4px;font-family:"Roboto Mono",monospace;
+}
+@media (prefers-reduced-motion:no-preference){
+  .stamp .stamp-svg{transition:transform .14s cubic-bezier(.2,.9,.3,1)}
+  .stamp:active .stamp-svg{transform:scale(.93)}
+  .stamp.just .stamp-svg{animation:sealdrop2 .5s cubic-bezier(.2,.9,.3,1)}
+  @keyframes sealdrop2{
+    0%{transform:scale(2) rotate(-12deg);opacity:0}
+    55%{transform:scale(.92) rotate(2deg);opacity:1}
+    100%{transform:scale(1) rotate(0);opacity:1}
+  }
+  main.swap .stamp{animation:lirise .3s cubic-bezier(.2,.9,.3,1) backwards}
+}
+
+/* 見せ方の切り替え */
+.view-tog{
+  flex:0 0 auto;width:32px;height:32px;border-radius:99px;border:1px solid var(--keisen);
+  background:var(--paper);display:flex;align-items:center;justify-content:center;
+  color:var(--sumi-2);margin-left:2px;
+}
+.view-tog .ico{width:15px;height:15px}
+
+/* 空旅は角丸の札、経県値は角印 */
+body[data-app="sora"] .stamp-svg circle{rx:0}
+body[data-app="keiken"] .stamps{grid-template-columns:repeat(4,1fr);gap:14px 10px}
+@media (min-width:600px){
+  .stamps{grid-template-columns:repeat(4,1fr)}
+  body[data-app="keiken"] .stamps{grid-template-columns:repeat(6,1fr)}
+}

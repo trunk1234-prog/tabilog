@@ -195,20 +195,20 @@ const ALL_KINDS = [
 /* ---------- 入口ごとの言葉（ボタンも文言も、その旅のことばで） ---------- */
 const APP = document.body.getAttribute("data-app") || "index";
 const WORDS = {
- index:  {gps:"ここで押す", add:"手で",      empty:"まだ、どこにも。",
-          done:"押しました", hero:"いまいるのは", pin:"ピンを打ちました"},
- sanpai: {gps:"ここで参る", add:"書き足す",  empty:"まだ、どこにも参っていません。",
-          done:"参りました", hero:"いまいるのは", pin:"しるしを置きました"},
- sora:   {gps:"搭乗する",   add:"便を足す",  empty:"まだ、飛んでいません。",
-          done:"搭乗しました", hero:"いちばん近いのは", pin:"いまの場所を控えました"},
- tetsu:  {gps:"改札を通る", add:"乗車を足す", empty:"まだ、乗っていません。",
-          done:"乗りました", hero:"いまいるのは", pin:"いまの場所を控えました"},
- michi:  {gps:"立ち寄る",   add:"立寄を足す", empty:"まだ、走っていません。",
-          done:"通りました", hero:"いまいるのは", pin:"いまの場所を控えました"},
- fune:   {gps:"寄港する",   add:"航路を足す", empty:"まだ、出ていません。",
-          done:"渡りました", hero:"いちばん近いのは", pin:"いまの場所を控えました"},
- keiken: {gps:"ここを踏む", add:"手で足す",  empty:"まだ、どこも踏んでいません。",
-          done:"踏みました", hero:"いまいるのは", pin:"いまの場所を控えました"}
+ index:  {gps:"GPSでチェックイン", add:"手で足す",   empty:"まだ、どこにも。",
+          done:"押しました", hero:"いまいるのは", pin:"ピンを打ちました", go:"ここに押す"},
+ sanpai: {gps:"GPSで参拝",       add:"参拝を足す", empty:"まだ、どこにも参っていません。",
+          done:"参りました", hero:"いまいるのは", pin:"しるしを置きました", go:"ここに参る"},
+ sora:   {gps:"GPSで搭乗",       add:"便を足す",   empty:"まだ、飛んでいません。",
+          done:"搭乗しました", hero:"いちばん近いのは", pin:"いまの場所を控えました", go:"この便に乗る"},
+ tetsu:  {gps:"GPSで乗車",       add:"乗車を足す", empty:"まだ、乗っていません。",
+          done:"乗りました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここに乗る"},
+ michi:  {gps:"GPSで立ち寄る",   add:"立寄を足す", empty:"まだ、走っていません。",
+          done:"通りました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここに寄る"},
+ fune:   {gps:"GPSで寄港",       add:"航路を足す", empty:"まだ、出ていません。",
+          done:"渡りました", hero:"いちばん近いのは", pin:"いまの場所を控えました", go:"ここに着く"},
+ keiken: {gps:"GPSでチェックイン", add:"手で足す",  empty:"まだ、どこも踏んでいません。",
+          done:"踏みました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここを踏む"}
 };
 const W = WORDS[APP] || WORDS.index;
 (function(){
@@ -368,6 +368,8 @@ function shrink(file,max){
 let db=null, assets=null, sample=null, records=[], ready=false;
 let cur=(KINDS.find(k=>!k.isSpot)||KINDS[0]).id;
 let justStamped=null;   // さっき押したもの（印が落ちる動きに使う）
+let view = (()=>{ try{ return localStorage.getItem("keikencho.view")||"stamp"; }catch(e){ return "stamp"; } })();
+function setView(v){ view=v; try{ localStorage.setItem("keikencho.view",v); }catch(e){} render(true); }
 const LS="keikencho.records.v1";
 const YUKARI_ASK={
   shrine:"この社寺について、祀られているもの（祭神・本尊）／由緒と歴史／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
@@ -472,9 +474,52 @@ async function remove(rec){
   render();
 }
 
+
+/* ---------- スタンプを組む ----------
+   1個ずつ絵を描く代わりに、名前をデカデカと入れて、
+   まわりを同じ意匠で囲む。押したら朱、まだなら淡い輪郭。
+   ------------------------------------------------------- */
+function stampSVG(name, opts){
+  const o=opts||{};
+  const top=(o.top||"").slice(0,16);
+  const bot=(o.bot||"").slice(0,16);
+  const done=!!o.done;
+  const n=name.replace(/[（(].*$/,"");          // かっこの中は落とす
+  const len=[...n].length;
+  const fs = len<=2?30 : len<=3?24 : len<=4?19 : len<=5?16 : len<=7?12.5 : len<=9?10 : 8.6;
+  const uid="s"+Math.random().toString(36).slice(2,8);
+  const col = done ? "var(--shu)" : "var(--sumi-3)";
+  const op  = done ? "1" : ".42";
+  const lines = len>9 ? wrap2(n) : [n];
+  const body = lines.length===2
+    ? `<text x="50" y="${47}" font-size="${fs*1.08}" fill="${col}">${esc(lines[0])}</text>
+       <text x="50" y="${47+fs*1.25}" font-size="${fs*1.08}" fill="${col}">${esc(lines[1])}</text>`
+    : `<text x="50" y="${54+fs*0.06}" font-size="${fs}" fill="${col}">${esc(n)}</text>`;
+  return `
+<svg viewBox="0 0 100 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+  <defs>
+    <path id="${uid}t" d="M 50,50 m -34,0 a 34,34 0 0,1 68,0" fill="none"/>
+    <path id="${uid}b" d="M 50,50 m -34,0 a 34,34 0 0,0 68,0" fill="none"/>
+  </defs>
+  <circle cx="50" cy="50" r="47" fill="none" stroke="${col}" stroke-width="2.6"/>
+  <circle cx="50" cy="50" r="42.5" fill="none" stroke="${col}" stroke-width="0.9"/>
+  <g text-anchor="middle" font-family="'Shippori Mincho','Hiragino Mincho ProN',serif" font-weight="600">
+    ${body}
+    ${top?`<text font-size="6.4" fill="${col}" letter-spacing="0.6"><textPath href="#${uid}t" startOffset="50%">${esc(top)}</textPath></text>`:""}
+    ${bot?`<text font-size="6" fill="${col}" letter-spacing="0.5"><textPath href="#${uid}b" startOffset="50%">${esc(bot)}</textPath></text>`:""}
+  </g>
+</svg>`;
+}
+function wrap2(s){
+  const a=[...s]; const h=Math.ceil(a.length/2);
+  return [a.slice(0,h).join(""), a.slice(h).join("")];
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
 /* ---------- 画面 ---------- */
 function kind(id){ return ALL_KINDS.find(k=>k.id===id); }
-function esc(s){ return String(s==null?"":s); }
 function today(){ const d=new Date(); return d.toISOString().slice(0,10); }
 function hav(a,b,c,d){
   const R=6371,p=Math.PI/180;
@@ -568,6 +613,22 @@ function render(swap){
     document.getElementById("bar").style.width = all2? Math.round(got/all2*100)+"%" : "0%";
   }
 
+  // 見せ方の切り替え
+  (function(){
+    const p=document.querySelector(".progress");
+    let t=document.getElementById("viewTog");
+    if(!t){
+      t=document.createElement("button"); t.id="viewTog"; t.className="view-tog";
+      t.onclick=()=>setView(view==="stamp"?"list":"stamp");
+      p.appendChild(t);
+    }
+    t.style.display = k.master ? "" : "none";
+    t.setAttribute("aria-label", view==="stamp"?"一覧で見る":"スタンプ帳で見る");
+    t.innerHTML = view==="stamp"
+      ? '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+      : '<svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.4"/><circle cx="16" cy="8" r="3.4"/><circle cx="8" cy="16" r="3.4"/><circle cx="16" cy="16" r="3.4"/></svg>';
+  })();
+
   const note=document.getElementById("note");
   if(k.note){ note.hidden=false; note.textContent=k.note; } else { note.hidden=true; }
 
@@ -612,12 +673,22 @@ function render(swap){
       const gn=document.createElement("span"); gn.className="gn num";
       gn.textContent=gd+" / "+items.length; h.appendChild(gn);
       sec.appendChild(h);
-      const ul=document.createElement("ul");
-      items.forEach(m=>{
-        const rs=mine.filter(r=>r.name===m.name);
-        ul.appendChild(rowFor(m.name, rs, m));
-      });
-      sec.appendChild(ul); main.appendChild(sec);
+      if(view==="stamp"){
+        const grid=document.createElement("div"); grid.className="stamps";
+        items.forEach(m=>{
+          const rs=mine.filter(r=>r.name===m.name);
+          grid.appendChild(stampFor(m.name, rs, m, g));
+        });
+        sec.appendChild(grid);
+      }else{
+        const ul=document.createElement("ul");
+        items.forEach(m=>{
+          const rs=mine.filter(r=>r.name===m.name);
+          ul.appendChild(rowFor(m.name, rs, m));
+        });
+        sec.appendChild(ul);
+      }
+      main.appendChild(sec);
     });
   }else{
     const sec=document.createElement("div"); sec.className="group";
@@ -666,6 +737,28 @@ function spotRow(r){
   li.appendChild(b); return li;
 }
 
+function stampFor(name, rs, master, group){
+  const k=kind(cur);
+  const done=rs.length>0;
+  const fresh = done && justStamped === (cur+"\u0000"+name);
+  const b=document.createElement("button");
+  b.className="stamp"+(done?" done":"")+(fresh?" just":"");
+  b.innerHTML = stampSVG(name, {
+    top: master && master.code ? master.code : (group||""),
+    bot: done ? (rs.map(r=>r.date).sort().reverse()[0]||"").replace(/-/g,".") : "",
+    done
+  });
+  const cap=document.createElement("span"); cap.className="stamp-cap";
+  cap.textContent = name;
+  b.appendChild(cap);
+  if(rs.length>1){
+    const t=document.createElement("span"); t.className="stamp-times num";
+    t.textContent=rs.length; b.appendChild(t);
+  }
+  b.onclick=()=> openSheet({name, master, existing: done? rs[0]: null});
+  return b;
+}
+
 function rowFor(name, rs, master){
   const k=kind(cur);
   const li=document.createElement("li");
@@ -707,9 +800,7 @@ function rowFor(name, rs, master){
     const d=document.createElement("b"); d.className="num";
     d.textContent=(rs.map(r=>r.date).sort().reverse()[0]||"").replace(/-/g,".");
     right.appendChild(d);
-    const p=document.createElement("span");
-    p.textContent = rs.some(r=>r.proof==="gps") ? "GPS" : "手で";
-    right.appendChild(p);
+
   }
   b.appendChild(right);
   b.onclick=()=> openSheet({name, master, existing: rs.length? rs[0]: null});
@@ -874,23 +965,15 @@ function drawSheet(opt){
     f.appendChild(chips); body.appendChild(f);
   }
 
-  // 証拠
-  const fp=field("しるし");
-  const chips2=document.createElement("div"); chips2.className="chips";
-  [["gps","GPSで押した"],["hand","自分で押した（過去のぶん）"]].forEach(([v,l])=>{
-    const b=document.createElement("button"); b.textContent=l;
-    b.setAttribute("aria-pressed", String(S.proof===v));
-    b.onclick=()=>{ S.proof=v; drawSheet(opt); };
-    chips2.appendChild(b);
-  });
-  fp.appendChild(chips2);
+  // 押した場所（GPSで取れていれば）
+  const fp=field("押した場所");
   if(S.lat!=null){
     const g=document.createElement("div"); g.className="gps";
     const near=nearestPref(S.lat,S.lng);
     g.textContent="押した場所 "+S.lat.toFixed(4)+", "+S.lng.toFixed(4)+"　たぶん "+near.name;
     fp.appendChild(g);
+    body.appendChild(fp);
   }
-  body.appendChild(fp);
 
   // 種類ごとの欄
   const grid=document.createElement("div"); grid.className="f2";
@@ -1024,7 +1107,7 @@ function showNear(){
     +"　／　たぶん "+nearestPref(gpsPos.lat,gpsPos.lng).name;
   hero.appendChild(hd);
   const hb=document.createElement("button"); hb.className="save";
-  hb.textContent=W.gps;
+  hb.textContent=W.go||W.gps;
   hb.onclick=()=>openSheet({name:top.m.name, master:top.m});
   hero.appendChild(hb);
   body.appendChild(hero);
