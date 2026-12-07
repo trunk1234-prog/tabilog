@@ -295,7 +295,7 @@ const DOCK_ICON = {
   },
   sora: {
     gps:'<path d="M12 2.6 13.6 10l7.4 3.4v1.8L13.6 13v4.6l2.6 2v1.6L12 20l-4.2 1.2v-1.6l2.6-2V13L3 15.2v-1.8L10.4 10Z"/>',
-    spot:'<path d="M3 19h18"/><path d="M5.6 15.4h12.8"/><path d="M12 3.6v11.8"/><circle cx="12" cy="3.6" r="1.1"/>'
+    spot:'<path d="M6.6 18.4a3.9 3.9 0 0 1-.4-7.8 5.2 5.2 0 0 1 10-1.6 3.6 3.6 0 0 1 .5 7.1 3.6 3.6 0 0 1-.5 .3Z"/><path d="M6.6 18.4h10"/>'
   },
   fune: {
     gps:'<path d="M3.6 16.4 5 11.4a1.6 1.6 0 0 1 1.5-1.2h11a1.6 1.6 0 0 1 1.5 1.2l1.4 5"/><path d="M12 10.2V4.6M8.4 7h7.2"/><path d="M2.6 18.6c1.6 0 1.6 1.4 3.2 1.4s1.6-1.4 3.2-1.4 1.6 1.4 3.2 1.4 1.6-1.4 3.2-1.4 1.6 1.4 3.2 1.4 1.6-1.4 3.2-1.4"/>',
@@ -674,13 +674,55 @@ const SHAPE = {
   shrine:"circle", spot:"circle", port:"circle-dot",
   pref:"square", city:"square",
   line:"ticket", station:"ticket",
-  flight:"ticket", airport:"ticket",
+  flight:"boarding", airport:"boarding",
   expressway:"shield", michinoeki:"shield", sapa:"shield"
 };
 // 経県値の5段階（色は飾り。段階の言葉も必ず出す＝色だけに頼らない）
 const LV_COLOR = {5:"#b5362a", 4:"#c47a1c", 3:"#3f7f4c", 2:"#2d6f99", 1:"#7d8288"};
 
+function boardingSVG(name, o){
+  // 搭乗券 ── 帯・3レターコード・ミシン目・半券
+  const done=!!o.done;
+  const code=(o.code||"").slice(0,4);
+  const date=(o.bot||"");
+  const area=(o.area||"");
+  const ink  = done ? "var(--shu)" : "var(--sumi-3)";
+  const band = done ? "var(--shu)" : "var(--keisen)";
+  const onBand = done ? "#fff" : "var(--sumi-3)";
+  const op = done ? "1" : ".5";
+  const n=name.replace(/空港$/,"");
+  const len=[...n].length;
+  const fs = len<=3?15 : len<=4?13 : len<=5?11 : len<=7?9 : 7.6;
+  const bars = done
+    ? Array.from({length:13},(_,i)=>`<rect x="${9+i*2.6}" y="40" width="${i%3?0.9:1.7}" height="42" fill="${ink}"/>`).join("")
+    : "";
+  return `
+<svg viewBox="0 0 200 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true"
+     font-family="'Zen Kaku Gothic New',sans-serif">
+  <rect x="2" y="2" width="196" height="96" rx="7" fill="${done?'#fff':'none'}" stroke="${ink}" stroke-width="2"/>
+  <path d="M2 24 H198" stroke="none"/>
+  <path d="M9 2 H191 a7 7 0 0 1 7 7 V24 H2 V9 a7 7 0 0 1 7 -7 Z" fill="${band}"/>
+  <text x="12" y="17" font-size="8.4" fill="${onBand}" letter-spacing="1.6" font-weight="700">BOARDING PASS</text>
+  <path d="M190 10 l-9 4 4 1 1 4 4 -9Z" fill="${onBand}"/>
+  <!-- 半券の切れ目 -->
+  <path d="M140 24 V98" stroke="${ink}" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- 左 ── コードと名前 -->
+  <text x="54" y="58" font-size="25" fill="${ink}" font-weight="700" letter-spacing="1"
+        font-family="'Roboto Mono',monospace">${esc(code)}</text>
+  <text x="54" y="74" font-size="${fs}" fill="${ink}" letter-spacing="0.6">${esc(n)}</text>
+  ${area?`<text x="54" y="86" font-size="6.4" fill="${ink}" opacity=".75" letter-spacing="0.5">${esc(area)}</text>`:""}
+  ${bars}
+  <!-- 右 ── 半券 -->
+  <text x="148" y="40" font-size="5.6" fill="${ink}" opacity=".8" letter-spacing="1">AIRPORT</text>
+  <text x="148" y="56" font-size="15" fill="${ink}" font-weight="700"
+        font-family="'Roboto Mono',monospace">${esc(code)}</text>
+  ${date?`<text x="148" y="72" font-size="5.6" fill="${ink}" opacity=".8" letter-spacing="1">DATE</text>
+          <text x="148" y="84" font-size="7.4" fill="${ink}" font-family="'Roboto Mono',monospace">${esc(date)}</text>`:""}
+</svg>`;
+}
+
 function stampSVG(name, opts){
+  if((opts&&opts.shape)==="boarding") return boardingSVG(name, opts||{});
   const o=opts||{};
   const shape=o.shape||"circle";
   const top=(o.top||"").slice(0,16);
@@ -1156,6 +1198,8 @@ function stampFor(name, rs, master, group){
     ? Math.max(...rs.map(r=>Number(r.level)||1)) : null;
   b.innerHTML = stampSVG(name, {
     shape: SHAPE[cur] || "circle",
+    code: master && master.code ? master.code : "",
+    area: master && master.area ? master.area : (group||""),
     color: lvl ? LV_COLOR[lvl] : null,
     top: master && master.code ? master.code
          : ((sortBy==="area"||sortBy==="type") && master && master.area

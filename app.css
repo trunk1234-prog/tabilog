@@ -1198,8 +1198,8 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 }
 
 /* 航空券（空旅） */
-body[data-app="sora"] .stamp-svg{aspect-ratio:1.32}
-body[data-app="sora"] .stamps{grid-template-columns:repeat(2,1fr);gap:16px 12px}
+body[data-app="sora"] .stamp-svg{aspect-ratio:2}
+body[data-app="sora"] .stamps{grid-template-columns:1fr;gap:14px}
 body[data-app="sora"] .code{display:none}
 
 /* チェックは1つだけ */
@@ -1231,3 +1231,6 @@ body[data-app="sora"] .code{display:none}
     100%{transform:translateY(0) scale(1)}
   }
 }
+
+body[data-app="sora"] .stamp-cap{font-size:10.5px}
+body[data-app="sora"] .stamp .stamp-svg{filter:drop-shadow(0 10px 22px rgba(10,46,86,.22))}
