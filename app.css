@@ -1,50 +1,38 @@
 /* ===========================================================
    タビログ ── 墨と朱と紙。見出しは明朝、押したら印が落ちる
+   ★白だけ（2026-12-07 本人指示＝「もうアプリなので固定でいい」）
    =========================================================== */
 :root{
-  --paper:#f6f3ee;          /* 紙 */
-  --paper-2:#efeae1;        /* 一段ふかい紙 */
+  --paper:#fbfaf7;          /* 紙（白に寄せる） */
+  --paper-2:#f4f2ec;        /* 一段ふかい紙 */
   --sumi:#1b1a17;           /* 墨 */
   --sumi-2:#5d584e;         /* うすい墨 */
   --sumi-3:#948d80;         /* もっとうすい墨 */
-  --keisen:#d8d1c4;         /* 罫線 */
-  --keisen-2:#e7e1d6;
+  --keisen:#e3ded3;         /* 罫線 */
+  --keisen-2:#efece4;
   --shu:#a8372a;            /* 朱（印） */
   --shu-ink:#a8372a;
-  --shu-soft:#f0e3df;
-  --on-shu:#f6f3ee;
+  --shu-soft:#f6eae6;
+  --on-shu:#fbfaf7;
   --r:2px;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --paper:#15181b;
-    --paper-2:#1c2024;
-    --sumi:#e8e3d9;
-    --sumi-2:#a49d91;
-    --sumi-3:#776f63;
-    --keisen:#2c3137;
-    --keisen-2:#23272b;
-    --shu:#d9674f;
-    --shu-ink:#e07a62;
-    --shu-soft:#2b1e1a;
-    --on-shu:#15181b;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#15181b;
-  --paper-2:#1c2024;
-  --sumi:#e8e3d9;
-  --sumi-2:#a49d91;
-  --sumi-3:#776f63;
-  --keisen:#2c3137;
-  --keisen-2:#23272b;
-  --shu:#d9674f;
-  --shu-ink:#e07a62;
-  --shu-soft:#2b1e1a;
-  --on-shu:#15181b;
-  color-scheme:dark;
+
+
+/* ---- 季節 ──────────────────────────────────────────────
+   夏は夏で涼やかに、冬は冬で暖かく。
+   ★色は飾りだけ。意味は持たせない（押した／まだ は丸の塗りで分かる）
+   ------------------------------------------------------ */
+:root{ --kisetsu:#c9742e; }                       /* 既定＝秋 */
+:root[data-season="fuyu"]{ --paper:#fdfbf4; --kisetsu:#d9a43c; }  /* 冬 ── 暖かく */
+:root[data-season="haru"]{ --paper:#fdfaf9; --kisetsu:#d4798c; }  /* 春 ── やわらか */
+:root[data-season="natsu"]{ --paper:#f8fbfc; --kisetsu:#4c9cc2; } /* 夏 ── 涼やか */
+:root[data-season="aki"]{ --paper:#fcfaf5; --kisetsu:#c9742e; }   /* 秋 ── 実り */
+
+.kisetsu-obi{height:4px;background:var(--kisetsu)}
+.tsuki{
+  font-size:11px;color:var(--kisetsu);letter-spacing:.24em;padding-bottom:3px;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }
 
 *{box-sizing:border-box}
@@ -64,8 +52,8 @@ header{
   position:sticky;top:0;z-index:30;background:var(--paper);
   border-bottom:1px solid var(--keisen);
 }
-.head-row{display:flex;align-items:flex-end;gap:16px;padding:16px 16px 8px}
-h1{margin:0;font-size:20px;font-weight:600;letter-spacing:.18em;
+.head-row{display:flex;align-items:flex-end;gap:16px;padding:20px 20px 10px}
+h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.24em;
   font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
 h1 button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit}
 h1 button:focus-visible{outline:1px solid var(--shu);outline-offset:4px}
@@ -94,11 +82,11 @@ nav button[aria-selected="true"] .n{color:var(--shu-ink)}
 nav button:focus-visible{outline:1px solid var(--shu);outline-offset:-3px}
 
 /* ---- 道のり（進み） ---- */
-.progress{padding:16px 16px 0;display:flex;align-items:baseline;gap:12px}
+.progress{padding:20px 20px 0;display:flex;align-items:baseline;gap:14px}
 .progress .bar{
   flex:1;height:1px;background:var(--keisen);position:relative;top:-4px;
 }
-.progress .bar i{display:block;height:3px;background:var(--shu);margin-top:-1px}
+.progress .bar i{display:block;height:2px;background:var(--shu);margin-top:-0.5px}
 .progress .cnt{font-size:11px;color:var(--sumi-3);letter-spacing:.14em;white-space:nowrap}
 .progress .cnt b{
   color:var(--sumi);font-size:17px;margin-right:2px;
@@ -106,16 +94,16 @@ nav button:focus-visible{outline:1px solid var(--shu);outline-offset:-3px}
 }
 
 .note{
-  margin:16px 16px 0;padding:0 0 0 12px;border-left:1px solid var(--keisen);
+  margin:20px 20px 0;padding:0 0 0 12px;border-left:1px solid var(--keisen);
   font-size:11.5px;color:var(--sumi-2);line-height:1.9;
 }
 
 /* ---- 道中記（一覧） ---- */
-main{padding:24px 16px 16px}
-.group{margin-bottom:32px}
+main{padding:32px 20px 16px}
+.group{margin-bottom:44px}
 .group h2{
   margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.22em;
-  color:var(--sumi-2);padding-bottom:6px;border-bottom:1px solid var(--keisen);
+  color:var(--sumi-2);padding-bottom:8px;border-bottom:1px solid var(--keisen);
   font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
   display:flex;align-items:baseline;gap:10px;
 }
@@ -124,7 +112,7 @@ ul{list-style:none;margin:0;padding:0}
 li{border-bottom:1px solid var(--keisen-2)}
 .row{
   display:flex;align-items:center;gap:14px;width:100%;
-  padding:13px 2px;background:none;border:0;text-align:left;
+  padding:15px 2px;background:none;border:0;text-align:left;
 }
 .row:focus-visible{outline:1px solid var(--shu);outline-offset:-2px}
 
@@ -168,12 +156,12 @@ li{border-bottom:1px solid var(--keisen-2)}
 /* ---- 手もと（下のボタン） ---- */
 .dock{
   position:fixed;left:0;right:0;bottom:0;z-index:40;
-  display:flex;gap:8px;padding:10px 16px 18px;
+  display:flex;gap:8px;padding:12px 20px 20px;
   background:linear-gradient(to top,var(--paper) 68%,rgba(0,0,0,0));
 }
 .dock button{
   flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
-  padding:13px 6px;border-radius:var(--r);border:1px solid var(--keisen);
+  padding:14px 6px;border-radius:var(--r);border:1px solid var(--keisen);
   background:var(--paper);font-size:13px;letter-spacing:.06em;white-space:nowrap;
 }
 .dock button.primary{
@@ -278,7 +266,7 @@ li{border-bottom:1px solid var(--keisen-2)}
 .photo{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .photo img{width:76px;height:76px;object-fit:cover;border:1px solid var(--keisen)}
 .photo .del{margin-left:auto}
-.status{font-size:10.5px;color:var(--sumi-3);padding:0 16px 24px;letter-spacing:.06em;
+.status{font-size:10.5px;color:var(--sumi-3);padding:8px 20px 32px;letter-spacing:.06em;
   line-height:1.9;margin:0}
 
 @media (prefers-reduced-motion:no-preference){
@@ -291,3 +279,230 @@ li{border-bottom:1px solid var(--keisen-2)}
   .dock{position:sticky;bottom:0;max-width:680px;margin:0 auto}
   .status{max-width:680px;margin:0 auto}
 }
+
+/* ===========================================================
+   押し心地 ── きびきび。押したら必ず手応えを返す
+   =========================================================== */
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (prefers-reduced-motion:no-preference){
+  .dock button,.save,.chips button,.near button,.row,nav button,.sheet-head .x,.del{
+    transition:transform .13s cubic-bezier(.2,.9,.3,1),
+               background-color .16s ease, border-color .16s ease,
+               color .16s ease, box-shadow .16s ease, opacity .16s ease;
+  }
+  .dock button:active,.save:active{transform:scale(.965)}
+  .chips button:active,.near button:active,.sheet-head .x:active{transform:scale(.96)}
+  .row:active{transform:scale(.995);background:var(--paper-2)}
+  nav button:active{opacity:.6}
+}
+.dock button{box-shadow:0 1px 0 rgba(27,26,23,.05)}
+.dock button:active{box-shadow:none}
+.dock button[disabled]{opacity:.55;pointer-events:none}
+
+/* 押している最中（位置をとっている） */
+.dock button.busy{position:relative;color:transparent}
+.dock button.busy .ico{opacity:0}
+.dock button.busy::after{
+  content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;
+  border:1.5px solid currentColor;border-top-color:transparent;border-radius:99px;
+  color:var(--on-shu);
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 印を押したときの波紋 */
+.mark{overflow:visible}
+@media (prefers-reduced-motion:no-preference){
+  .just .mark.done::before{
+    content:"";position:absolute;inset:-4px;border-radius:99px;
+    border:1.5px solid var(--shu);
+    animation:ripple .55s cubic-bezier(.2,.8,.3,1) forwards;
+  }
+  @keyframes ripple{
+    0%{transform:scale(.8);opacity:.9}
+    100%{transform:scale(2.4);opacity:0}
+  }
+}
+
+/* 一覧の出かた（モードを切り替えたときだけ・ごく短く） */
+@media (prefers-reduced-motion:no-preference){
+  main.swap{animation:swap .22s cubic-bezier(.2,.9,.3,1)}
+  @keyframes swap{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+
+/* 栞（シート）── 背景をぼかす */
+.sheet-bg{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+
+/* 下までスクロールすると帯が締まる */
+header.stuck{box-shadow:0 1px 0 rgba(27,26,23,.07),0 6px 16px -12px rgba(27,26,23,.4)}
+
+/* 合図（押しました） */
+.toast{
+  position:fixed;left:50%;bottom:104px;z-index:60;transform:translateX(-50%) translateY(10px);
+  background:var(--sumi);color:var(--paper);padding:11px 20px;border-radius:99px;
+  font-size:13px;letter-spacing:.1em;opacity:0;pointer-events:none;white-space:nowrap;
+  box-shadow:0 8px 24px -12px rgba(27,26,23,.7);
+}
+.toast[hidden]{display:none!important}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:no-preference){
+  .toast{transition:opacity .2s ease, transform .22s cubic-bezier(.2,.9,.3,1)}
+}
+
+/* 章立ての下線が滑る */
+nav{position:relative}
+.nav-ind{
+  position:absolute;bottom:0;height:2px;background:var(--shu);
+  left:0;width:0;pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference){
+  .nav-ind{transition:transform .24s cubic-bezier(.2,.9,.3,1),width .24s cubic-bezier(.2,.9,.3,1)}
+}
+nav button[aria-selected="true"]{border-bottom:1px solid transparent}
+
+
+/* ===========================================================
+   入口ごとの佇まい ── 全部同じにしない
+   骨（余白・並び）は共通。色と罫と書体だけ変える
+   =========================================================== */
+
+/* ── 空旅 ── 白と青。空。搭乗券 ──────────────────────── */
+body[data-app="sora"]{
+  --paper:#ffffff; --paper-2:#f0f6fb;
+  --sumi:#0d2b47; --sumi-2:#4a6d8c; --sumi-3:#8fa8bd;
+  --keisen:#cfe0ee; --keisen-2:#e6f0f7;
+  --shu:#1d7fc4; --shu-ink:#1569a6; --shu-soft:#e4f1fa; --on-shu:#ffffff;
+  --kisetsu:#1d7fc4;
+}
+/* 空 ── 帯のうしろが空になる */
+body[data-app="sora"] .kisetsu-obi{display:none}
+body[data-app="sora"] header{
+  background:linear-gradient(180deg,#145f99 0%,#2a84c0 52%,#4a9bd0 88%,#6fb2dc 100%);
+  border-bottom:0;padding-top:6px;
+}
+body[data-app="sora"] header.stuck{box-shadow:0 8px 20px -16px rgba(13,43,71,.8)}
+body[data-app="sora"] h1 button{color:#fff;letter-spacing:.42em;font-weight:400}
+body[data-app="sora"] .tsuki{color:rgba(255,255,255,.78)}
+body[data-app="sora"] .head-sub{color:rgba(255,255,255,.72)}
+body[data-app="sora"] .head-score b{color:#fff}
+body[data-app="sora"] .head-score span{color:rgba(255,255,255,.7)}
+body[data-app="sora"] nav button{color:rgba(255,255,255,.78)}
+body[data-app="sora"] nav button .n{color:rgba(255,255,255,.65)}
+body[data-app="sora"] nav button[aria-selected="true"]{color:#fff;font-weight:500}
+body[data-app="sora"] nav button[aria-selected="true"] .n{color:#fff}
+body[data-app="sora"] .nav-ind{background:#fff;height:2.5px}
+
+/* 滑走路 ── 進みは破線 */
+body[data-app="sora"] .progress .bar{
+  height:2px;background:repeating-linear-gradient(90deg,var(--keisen) 0 10px,transparent 10px 20px);
+}
+body[data-app="sora"] .progress .bar i{height:2px;background:var(--shu);margin-top:0}
+body[data-app="sora"] .progress .cnt b{color:var(--shu-ink)}
+
+/* 搭乗券 ── 1行が1枚の券。ミシン目で切れる */
+body[data-app="sora"] ul{
+  background:#fff;border:1px solid var(--keisen);border-radius:8px;
+  box-shadow:0 1px 0 rgba(13,43,71,.04);
+}
+body[data-app="sora"] li{border-bottom:1px dashed var(--keisen);position:relative}
+body[data-app="sora"] li:last-child{border-bottom:0}
+body[data-app="sora"] li::before,
+body[data-app="sora"] li::after{
+  content:"";position:absolute;bottom:-7px;width:13px;height:13px;border-radius:99px;
+  background:var(--paper-2);border:1px solid var(--keisen);
+}
+body[data-app="sora"] li::before{left:-7px}
+body[data-app="sora"] li::after{right:-7px}
+body[data-app="sora"] li:last-child::before,
+body[data-app="sora"] li:last-child::after{display:none}
+body[data-app="sora"] body{background:var(--paper-2)}
+body[data-app="sora"] main{background:transparent}
+body[data-app="sora"] .row{padding:16px 16px}
+
+/* 3レターコード */
+body[data-app="sora"] .code{
+  flex:0 0 auto;width:56px;font-size:20px;letter-spacing:.06em;color:var(--shu-ink);
+  font-weight:500;line-height:1;
+}
+body[data-app="sora"] .pend .code{color:var(--sumi-3)}
+body[data-app="sora"] .row .name{
+  font-family:"Zen Kaku Gothic New",sans-serif;font-size:15px;font-weight:500;letter-spacing:.04em;
+}
+body[data-app="sora"] .group h2{
+  letter-spacing:.3em;font-weight:400;border-bottom:0;color:var(--sumi-2);
+  font-family:"Zen Kaku Gothic New",sans-serif;font-size:11px;
+}
+body[data-app="sora"] .mark{width:17px;height:17px}
+body[data-app="sora"] .mark.done{border-color:var(--shu)}
+body[data-app="sora"] .mark.done::after{background:var(--shu)}
+body[data-app="sora"] .dock{background:linear-gradient(to top,var(--paper-2) 68%,rgba(0,0,0,0))}
+body[data-app="sora"] .dock button{background:#fff;border-radius:8px}
+body[data-app="sora"] .dock button.primary{background:var(--shu);border-color:var(--shu)}
+body[data-app="sora"] .save{background:var(--shu);border-color:var(--shu);border-radius:8px;
+  font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;letter-spacing:.2em}
+body[data-app="sora"] .sheet{border-top:3px solid var(--shu);border-radius:12px 12px 0 0}
+body[data-app="sora"] .hero{background:var(--shu-soft);border-color:var(--shu);border-radius:8px}
+body[data-app="sora"] .hero-l{color:var(--shu-ink);letter-spacing:.3em}
+body[data-app="sora"] .hero-n{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;letter-spacing:.02em}
+body[data-app="sora"] .toast{background:var(--sumi)}
+
+/* ── 鉄道手帳 ── 硬券。会社別・距離の積算 ─────────────── */
+body[data-app="tetsu"]{
+  --paper:#faf8f1; --paper-2:#f1ede1;
+  --sumi:#241f1a; --sumi-2:#5c564c; --sumi-3:#948c7e;
+  --keisen:#ddd5c2; --keisen-2:#ebe5d6;
+  --shu:#1f5c3a; --shu-ink:#1b5134; --shu-soft:#e3ece5; --on-shu:#faf8f1;
+  --kisetsu:#1f5c3a;
+}
+body[data-app="tetsu"] h1 button{letter-spacing:.28em}
+body[data-app="tetsu"] .group h2{
+  border-bottom:2px solid var(--sumi);letter-spacing:.22em;padding-bottom:6px;
+}
+body[data-app="tetsu"] ul{
+  border-left:3px solid var(--keisen);padding-left:0;
+}
+body[data-app="tetsu"] li{border-bottom:1px solid var(--keisen-2)}
+body[data-app="tetsu"] .row{padding:14px 2px 14px 14px}
+body[data-app="tetsu"] .row .name{font-size:15.5px}
+body[data-app="tetsu"] .row .right b{font-family:"Roboto Mono",monospace}
+body[data-app="tetsu"] .times{border-color:var(--sumi-3)}
+body[data-app="tetsu"] .progress .cnt b{color:var(--shu-ink)}
+/* 乗った路線は左の線が緑になる */
+body[data-app="tetsu"] li:has(.mark.done){box-shadow:inset 3px 0 0 -0px var(--shu);margin-left:-3px;padding-left:3px}
+
+/* ── 道中記 ── 標識の緑。アウトドア ────────────────────── */
+body[data-app="michi"]{
+  --paper:#f9faf8; --paper-2:#eef2ee;
+  --sumi:#1d211d; --sumi-2:#525a51; --sumi-3:#879086;
+  --keisen:#d7ded6; --keisen-2:#e8ece7;
+  --shu:#1a6b4a; --shu-ink:#175e41; --shu-soft:#e3efe8; --on-shu:#f9faf8;
+  --kisetsu:#1a6b4a;
+}
+body[data-app="michi"] h1{letter-spacing:.2em}
+body[data-app="michi"] .group h2{
+  font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;letter-spacing:.18em;
+}
+body[data-app="michi"] .row .name{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:500;letter-spacing:.02em}
+
+/* ── 船旅 ── 海の藍 ───────────────────────────────────── */
+body[data-app="fune"]{
+  --paper:#f7fafb; --paper-2:#eaf1f4;
+  --sumi:#13242e; --sumi-2:#47606d; --sumi-3:#8699a4;
+  --keisen:#cfdde3; --keisen-2:#e4edf0;
+  --shu:#1b5a7a; --shu-ink:#17506d; --shu-soft:#e0edf3; --on-shu:#f7fafb;
+  --kisetsu:#1b5a7a;
+}
+body[data-app="fune"] .group h2{letter-spacing:.3em}
+
+/* ── 経県値 ── 地図。朱で塗る ─────────────────────────── */
+body[data-app="keiken"]{
+  --paper:#fbfaf7; --paper-2:#f3f1ea;
+  --kisetsu:#a8372a;
+}
+body[data-app="keiken"] .mark{border-radius:2px}        /* 丸でなく区画 */
+body[data-app="keiken"] .mark.done::after{border-radius:1px;inset:2.5px}
+
+body[data-app="sora"]{background:var(--paper-2)}
+.code{display:none}
+body[data-app="sora"] .code{display:block}
+body[data-app="tetsu"] .code{display:block;flex:0 0 auto;width:46px;font-size:13px;color:var(--shu-ink)}

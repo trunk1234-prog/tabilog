@@ -25,28 +25,28 @@ const PREFS = [
 ].map(([name,lat,lng,area])=>({name,lat,lng,group:area}));
 
 const AIRPORTS = [
- ["新千歳",42.78,141.69,"北海道"],["函館",41.77,140.82,"北海道"],["旭川",43.67,142.45,"北海道"],
- ["釧路",43.04,144.19,"北海道"],["女満別",43.88,144.16,"北海道"],["帯広",42.73,143.22,"北海道"],
- ["稚内",45.40,141.80,"北海道"],["青森",40.73,140.69,"東北"],["三沢",40.70,141.38,"東北"],
- ["秋田",39.62,140.22,"東北"],["庄内",38.81,139.79,"東北"],["仙台",38.14,140.92,"東北"],
- ["花巻",39.43,141.14,"東北"],["山形",38.41,140.37,"東北"],["福島",37.23,140.43,"東北"],
- ["茨城",36.18,140.42,"関東"],["成田",35.77,140.39,"関東"],["羽田",35.55,139.78,"関東"],
- ["大島",34.78,139.36,"関東"],["八丈島",33.12,139.79,"関東"],["新潟",37.96,139.11,"中部"],
- ["富山",36.65,137.19,"中部"],["小松",36.39,136.41,"中部"],["能登",37.29,136.96,"中部"],
- ["静岡",34.80,138.19,"中部"],["中部",34.86,136.81,"中部"],["佐渡",38.06,138.41,"中部"],
- ["伊丹",34.79,135.44,"近畿"],["関西",34.43,135.24,"近畿"],["神戸",34.63,135.22,"近畿"],
- ["南紀白浜",33.66,135.36,"近畿"],["鳥取",35.53,134.17,"中国"],["米子",35.49,133.24,"中国"],
- ["出雲",35.41,132.89,"中国"],["石見",34.68,131.79,"中国"],["隠岐",36.18,133.32,"中国"],
- ["岡山",34.76,133.86,"中国"],["広島",34.44,132.92,"中国"],["岩国",34.14,132.24,"中国"],
- ["山口宇部",33.93,131.28,"中国"],["高松",34.21,134.02,"四国"],["徳島",34.13,134.61,"四国"],
- ["松山",33.83,132.70,"四国"],["高知",33.55,133.67,"四国"],["福岡",33.58,130.45,"九州"],
- ["北九州",33.84,131.03,"九州"],["佐賀",33.15,130.30,"九州"],["長崎",32.92,129.91,"九州"],
- ["対馬",34.28,129.33,"九州"],["壱岐",33.75,129.78,"九州"],["五島福江",32.67,128.83,"九州"],
- ["熊本",32.84,130.86,"九州"],["大分",33.48,131.74,"九州"],["宮崎",31.88,131.45,"九州"],
- ["鹿児島",31.80,130.72,"九州"],["屋久島",30.39,130.66,"九州"],["種子島",30.61,130.96,"九州"],
- ["奄美",28.43,129.71,"九州"],["那覇",26.20,127.65,"沖縄"],["石垣",24.40,124.25,"沖縄"],
- ["宮古",24.78,125.30,"沖縄"],["久米島",26.36,126.71,"沖縄"],["与那国",24.47,122.98,"沖縄"]
-].map(([name,lat,lng,g])=>({name:name+"空港",lat,lng,group:g}));
+ ["新千歳",42.78,141.69,"北海道","CTS"],["函館",41.77,140.82,"北海道","HKD"],["旭川",43.67,142.45,"北海道","AKJ"],
+ ["釧路",43.04,144.19,"北海道","KUH"],["女満別",43.88,144.16,"北海道","MMB"],["帯広",42.73,143.22,"北海道","OBO"],
+ ["稚内",45.40,141.80,"北海道","WKJ"],["青森",40.73,140.69,"東北","AOJ"],["三沢",40.70,141.38,"東北","MSJ"],
+ ["秋田",39.62,140.22,"東北","AXT"],["庄内",38.81,139.79,"東北","SYO"],["仙台",38.14,140.92,"東北","SDJ"],
+ ["花巻",39.43,141.14,"東北","HNA"],["山形",38.41,140.37,"東北","GAJ"],["福島",37.23,140.43,"東北","FKS"],
+ ["茨城",36.18,140.42,"関東","IBR"],["成田",35.77,140.39,"関東","NRT"],["羽田",35.55,139.78,"関東","HND"],
+ ["大島",34.78,139.36,"関東","OIM"],["八丈島",33.12,139.79,"関東","HAC"],["新潟",37.96,139.11,"中部","KIJ"],
+ ["富山",36.65,137.19,"中部","TOY"],["小松",36.39,136.41,"中部","KMQ"],["能登",37.29,136.96,"中部","NTQ"],
+ ["静岡",34.80,138.19,"中部","FSZ"],["中部",34.86,136.81,"中部","NGO"],["佐渡",38.06,138.41,"中部","SDS"],
+ ["伊丹",34.79,135.44,"近畿","ITM"],["関西",34.43,135.24,"近畿","KIX"],["神戸",34.63,135.22,"近畿","UKB"],
+ ["南紀白浜",33.66,135.36,"近畿","SHM"],["鳥取",35.53,134.17,"中国","TTJ"],["米子",35.49,133.24,"中国","YGJ"],
+ ["出雲",35.41,132.89,"中国","IZO"],["石見",34.68,131.79,"中国","IWJ"],["隠岐",36.18,133.32,"中国","OKI"],
+ ["岡山",34.76,133.86,"中国","OKJ"],["広島",34.44,132.92,"中国","HIJ"],["岩国",34.14,132.24,"中国","IWK"],
+ ["山口宇部",33.93,131.28,"中国","UBJ"],["高松",34.21,134.02,"四国","TAK"],["徳島",34.13,134.61,"四国","TKS"],
+ ["松山",33.83,132.70,"四国","MYJ"],["高知",33.55,133.67,"四国","KCZ"],["福岡",33.58,130.45,"九州","FUK"],
+ ["北九州",33.84,131.03,"九州","KKJ"],["佐賀",33.15,130.30,"九州","HSG"],["長崎",32.92,129.91,"九州","NGS"],
+ ["対馬",34.28,129.33,"九州","TSJ"],["壱岐",33.75,129.78,"九州","IKI"],["五島福江",32.67,128.83,"九州","FUJ"],
+ ["熊本",32.84,130.86,"九州","KMJ"],["大分",33.48,131.74,"九州","OIT"],["宮崎",31.88,131.45,"九州","KMI"],
+ ["鹿児島",31.80,130.72,"九州","KOJ"],["屋久島",30.39,130.66,"九州","KUM"],["種子島",30.61,130.96,"九州","TNE"],
+ ["奄美",28.43,129.71,"九州","ASJ"],["那覇",26.20,127.65,"沖縄","OKA"],["石垣",24.40,124.25,"沖縄","ISG"],
+ ["宮古",24.78,125.30,"沖縄","MMY"],["久米島",26.36,126.71,"沖縄","UEO"],["与那国",24.47,122.98,"沖縄","OGN"]
+].map(([name,lat,lng,g,code])=>({name:name+"空港",lat,lng,group:g,code}));
 
 const PORTS = [
  ["苫小牧",42.63,141.62,"北海道"],["小樽",43.20,141.01,"北海道"],["函館",41.78,140.72,"北海道"],
@@ -71,11 +71,17 @@ const PORTS = [
 ].map(([name,lat,lng,g])=>({name:name+"港",lat,lng,group:g}));
 
 const SHINKANSEN = [
- ["東海道新幹線","東京〜新大阪"],["山陽新幹線","新大阪〜博多"],["九州新幹線","博多〜鹿児島中央"],
- ["西九州新幹線","武雄温泉〜長崎"],["東北新幹線","東京〜新青森"],["北海道新幹線","新青森〜新函館北斗"],
- ["上越新幹線","大宮〜新潟"],["北陸新幹線","高崎〜敦賀"],["秋田新幹線","盛岡〜秋田"],
- ["山形新幹線","福島〜新庄"]
-].map(([name,seg])=>({name,group:"新幹線",memo:seg}));
+ ["東海道新幹線","JR東海","東京〜新大阪",515.4],
+ ["山陽新幹線","JR西日本","新大阪〜博多",553.7],
+ ["九州新幹線","JR九州","博多〜鹿児島中央",256.8],
+ ["西九州新幹線","JR九州","武雄温泉〜長崎",66.0],
+ ["東北新幹線","JR東日本","東京〜新青森",674.9],
+ ["北海道新幹線","JR北海道","新青森〜新函館北斗",148.8],
+ ["上越新幹線","JR東日本","大宮〜新潟",269.5],
+ ["北陸新幹線","JR東日本・JR西日本","高崎〜敦賀",470.6],
+ ["秋田新幹線","JR東日本","盛岡〜秋田（ミニ）",127.3],
+ ["山形新幹線","JR東日本","福島〜新庄（ミニ）",148.6]
+].map(([name,co,seg,km])=>({name,group:co,memo:seg,km}));
 
 const EXPRESSWAYS = [
  ["道央自動車道","北海道"],["道東自動車道","北海道"],["札樽自動車道","北海道"],["日高自動車道","北海道"],
@@ -98,38 +104,38 @@ const EXPRESSWAYS = [
 ].map(([name,g])=>({name,group:g}));
 
 const SHRINES = [
- ["伊勢神宮（内宮）",34.46,136.73,"二十二社ほか"],["伊勢神宮（外宮）",34.49,136.70,"二十二社ほか"],
- ["出雲大社",35.40,132.69,"一の宮"],["明治神宮",35.68,139.70,"勅祭社"],["靖國神社",35.69,139.74,"勅祭社"],
- ["熱田神宮",35.13,136.91,"勅祭社"],["氷川神社",35.92,139.63,"一の宮"],["鹿島神宮",35.97,140.63,"勅祭社"],
- ["香取神宮",35.88,140.53,"勅祭社"],["諏訪大社（上社本宮）",35.99,138.12,"一の宮"],
- ["住吉大社",34.61,135.49,"一の宮"],["石清水八幡宮",34.88,135.70,"二十二社"],["賀茂別雷神社（上賀茂）",35.06,135.75,"二十二社"],
- ["賀茂御祖神社（下鴨）",35.04,135.77,"二十二社"],["松尾大社",34.99,135.68,"二十二社"],
- ["平野神社",35.03,135.73,"二十二社"],["伏見稲荷大社",34.97,135.77,"二十二社"],
- ["春日大社",34.68,135.85,"二十二社"],["大神神社",34.53,135.85,"一の宮"],["石上神宮",34.60,135.85,"二十二社"],
- ["大和神社",34.56,135.84,"二十二社"],["広瀬大社",34.58,135.76,"二十二社"],["龍田大社",34.59,135.71,"二十二社"],
- ["住吉大社（摂津一の宮）",34.61,135.49,"一の宮"],["日吉大社",35.07,135.86,"二十二社"],
- ["梅宮大社",34.99,135.70,"二十二社"],["吉田神社",35.02,135.79,"二十二社"],["廣田神社",34.75,135.33,"二十二社"],
- ["祇園社（八坂神社）",35.00,135.78,"二十二社"],["北野天満宮",35.03,135.73,"二十二社"],
- ["丹生川上神社",34.37,135.96,"二十二社"],["貴船神社（貴船）",35.12,135.76,"二十二社"],
- ["宇佐神宮",33.53,131.37,"勅祭社"],["香椎宮",33.65,130.43,"勅祭社"],["太宰府天満宮",33.52,130.53,"名社"],
- ["宗像大社",33.83,130.51,"一の宮"],["日光東照宮",36.76,139.60,"名社"],["久能山東照宮",34.97,138.47,"名社"],
- ["富士山本宮浅間大社",35.23,138.61,"一の宮"],["三嶋大社",35.12,138.92,"一の宮"],
- ["鶴岡八幡宮",35.33,139.56,"名社"],["寒川神社",35.38,139.39,"一の宮"],["日光二荒山神社",36.75,139.60,"一の宮"],
- ["榛名神社",36.46,138.86,"名社"],["戸隠神社（奥社）",36.76,138.08,"名社"],["白山比咩神社",36.47,136.65,"一の宮"],
- ["気多大社",36.92,136.78,"一の宮"],["熊野本宮大社",33.84,135.77,"熊野三山"],["熊野速玉大社",33.73,135.99,"熊野三山"],
- ["熊野那智大社",33.67,135.89,"熊野三山"],["金刀比羅宮",34.18,133.81,"名社"],["大山祇神社",34.25,133.00,"一の宮"],
- ["厳島神社",34.30,132.32,"一の宮"],["吉備津神社",34.67,133.85,"一の宮"],["出雲大神宮",35.07,135.55,"一の宮"],
- ["霧島神宮",31.86,130.87,"名社"],["鹿児島神宮",31.74,130.76,"一の宮"],["青島神社",31.80,131.47,"名社"],
- ["鵜戸神宮",31.64,131.47,"名社"],["高千穂神社",32.71,131.31,"名社"],["天岩戸神社",32.72,131.27,"名社"],
- ["波上宮",26.22,127.67,"一の宮"],["塩竈神社",38.32,141.02,"一の宮"],["志波彦神社",38.32,141.02,"名社"],
- ["中尊寺",39.00,141.10,"寺"],["善光寺",36.66,138.19,"寺"],["永平寺",36.05,136.36,"寺"],
- ["比叡山延暦寺",35.07,135.84,"寺"],["高野山金剛峯寺",34.21,135.58,"寺"],["東大寺",34.69,135.84,"寺"],
- ["法隆寺",34.61,135.73,"寺"],["清水寺",34.99,135.78,"寺"],["金閣寺（鹿苑寺）",35.04,135.73,"寺"],
- ["銀閣寺（慈照寺）",35.03,135.80,"寺"],["三十三間堂",34.99,135.77,"寺"],["浅草寺",35.71,139.80,"寺"],
- ["川崎大師",35.53,139.73,"寺"],["成田山新勝寺",35.79,140.32,"寺"],["瑞巌寺",38.37,141.06,"寺"],
- ["恐山菩提寺",41.32,141.09,"寺"],["立石寺（山寺）",38.31,140.44,"寺"],["羽黒山出羽神社",38.70,139.98,"出羽三山"],
- ["月山神社",38.55,140.03,"出羽三山"],["湯殿山神社",38.56,139.95,"出羽三山"]
-].map(([name,lat,lng,g])=>({name,lat,lng,group:g}));
+ ["伊勢神宮（内宮）",34.46,136.73,"二十二社ほか","三重県 伊勢市"],["伊勢神宮（外宮）",34.49,136.70,"二十二社ほか","三重県 伊勢市"],
+ ["出雲大社",35.40,132.69,"一の宮","島根県 出雲市"],["明治神宮",35.68,139.70,"勅祭社","東京都 渋谷区"],["靖國神社",35.69,139.74,"勅祭社","東京都 千代田区"],
+ ["熱田神宮",35.13,136.91,"勅祭社","愛知県 名古屋市熱田区"],["氷川神社",35.92,139.63,"一の宮","埼玉県 さいたま市大宮区"],["鹿島神宮",35.97,140.63,"勅祭社","茨城県 鹿嶋市"],
+ ["香取神宮",35.88,140.53,"勅祭社","千葉県 香取市"],["諏訪大社（上社本宮）",35.99,138.12,"一の宮","長野県 諏訪市"],
+ ["住吉大社",34.61,135.49,"一の宮","大阪府 大阪市住吉区"],["石清水八幡宮",34.88,135.70,"二十二社","京都府 八幡市"],["賀茂別雷神社（上賀茂）",35.06,135.75,"二十二社","京都府 京都市北区"],
+ ["賀茂御祖神社（下鴨）",35.04,135.77,"二十二社","京都府 京都市左京区"],["松尾大社",34.99,135.68,"二十二社","京都府 京都市西京区"],
+ ["平野神社",35.03,135.73,"二十二社","京都府 京都市北区"],["伏見稲荷大社",34.97,135.77,"二十二社","京都府 京都市伏見区"],
+ ["春日大社",34.68,135.85,"二十二社","奈良県 奈良市"],["大神神社",34.53,135.85,"一の宮","奈良県 桜井市"],["石上神宮",34.60,135.85,"二十二社","奈良県 天理市"],
+ ["大和神社",34.56,135.84,"二十二社","奈良県 天理市"],["広瀬大社",34.58,135.76,"二十二社","奈良県 北葛城郡河合町"],["龍田大社",34.59,135.71,"二十二社","奈良県 生駒郡三郷町"],
+ ["日吉大社",35.07,135.86,"二十二社","滋賀県 大津市"],
+ ["梅宮大社",34.99,135.70,"二十二社","京都府 京都市右京区"],["吉田神社",35.02,135.79,"二十二社","京都府 京都市左京区"],["廣田神社",34.75,135.33,"二十二社","兵庫県 西宮市"],
+ ["祇園社（八坂神社）",35.00,135.78,"二十二社","京都府 京都市東山区"],["北野天満宮",35.03,135.73,"二十二社","京都府 京都市上京区"],
+ ["丹生川上神社",34.37,135.96,"二十二社","奈良県 吉野郡東吉野村"],["貴船神社（貴船）",35.12,135.76,"二十二社","京都府 京都市左京区"],
+ ["宇佐神宮",33.53,131.37,"勅祭社","大分県 宇佐市"],["香椎宮",33.65,130.43,"勅祭社","福岡県 福岡市東区"],["太宰府天満宮",33.52,130.53,"名社","福岡県 太宰府市"],
+ ["宗像大社",33.83,130.51,"一の宮","福岡県 宗像市"],["日光東照宮",36.76,139.60,"名社","栃木県 日光市"],["久能山東照宮",34.97,138.47,"名社","静岡県 静岡市駿河区"],
+ ["富士山本宮浅間大社",35.23,138.61,"一の宮","静岡県 富士宮市"],["三嶋大社",35.12,138.92,"一の宮","静岡県 三島市"],
+ ["鶴岡八幡宮",35.33,139.56,"名社","神奈川県 鎌倉市"],["寒川神社",35.38,139.39,"一の宮","神奈川県 高座郡寒川町"],["日光二荒山神社",36.75,139.60,"一の宮","栃木県 日光市"],
+ ["榛名神社",36.46,138.86,"名社","群馬県 高崎市"],["戸隠神社（奥社）",36.76,138.08,"名社","長野県 長野市"],["白山比咩神社",36.47,136.65,"一の宮","石川県 白山市"],
+ ["気多大社",36.92,136.78,"一の宮","石川県 羽咋市"],["熊野本宮大社",33.84,135.77,"熊野三山","和歌山県 田辺市"],["熊野速玉大社",33.73,135.99,"熊野三山","和歌山県 新宮市"],
+ ["熊野那智大社",33.67,135.89,"熊野三山","和歌山県 東牟婁郡那智勝浦町"],["金刀比羅宮",34.18,133.81,"名社","香川県 仲多度郡琴平町"],["大山祇神社",34.25,133.00,"一の宮","愛媛県 今治市"],
+ ["厳島神社",34.30,132.32,"一の宮","広島県 廿日市市"],["吉備津神社",34.67,133.85,"一の宮","岡山県 岡山市北区"],["出雲大神宮",35.07,135.55,"一の宮","京都府 亀岡市"],
+ ["霧島神宮",31.86,130.87,"名社","鹿児島県 霧島市"],["鹿児島神宮",31.74,130.76,"一の宮","鹿児島県 霧島市"],["青島神社",31.80,131.47,"名社","宮崎県 宮崎市"],
+ ["鵜戸神宮",31.64,131.47,"名社","宮崎県 日南市"],["高千穂神社",32.71,131.31,"名社","宮崎県 西臼杵郡高千穂町"],["天岩戸神社",32.72,131.27,"名社","宮崎県 西臼杵郡高千穂町"],
+ ["波上宮",26.22,127.67,"一の宮","沖縄県 那覇市"],["塩竈神社",38.32,141.02,"一の宮","宮城県 塩竈市"],["志波彦神社",38.32,141.02,"名社","宮城県 塩竈市"],
+ ["中尊寺",39.00,141.10,"寺","岩手県 西磐井郡平泉町"],["善光寺",36.66,138.19,"寺","長野県 長野市"],["永平寺",36.05,136.36,"寺","福井県 吉田郡永平寺町"],
+ ["比叡山延暦寺",35.07,135.84,"寺","滋賀県 大津市"],["高野山金剛峯寺",34.21,135.58,"寺","和歌山県 伊都郡高野町"],["東大寺",34.69,135.84,"寺","奈良県 奈良市"],
+ ["法隆寺",34.61,135.73,"寺","奈良県 生駒郡斑鳩町"],["清水寺",34.99,135.78,"寺","京都府 京都市東山区"],["金閣寺（鹿苑寺）",35.04,135.73,"寺","京都府 京都市北区"],
+ ["銀閣寺（慈照寺）",35.03,135.80,"寺","京都府 京都市左京区"],["三十三間堂",34.99,135.77,"寺","京都府 京都市東山区"],["浅草寺",35.71,139.80,"寺","東京都 台東区"],
+ ["川崎大師",35.53,139.73,"寺","神奈川県 川崎市川崎区"],["成田山新勝寺",35.79,140.32,"寺","千葉県 成田市"],["瑞巌寺",38.37,141.06,"寺","宮城県 宮城郡松島町"],
+ ["恐山菩提寺",41.32,141.09,"寺","青森県 むつ市"],["立石寺（山寺）",38.31,140.44,"寺","山形県 山形市"],["羽黒山出羽神社",38.70,139.98,"出羽三山","山形県 鶴岡市"],
+ ["月山神社",38.55,140.03,"出羽三山","山形県 鶴岡市"],["湯殿山神社",38.56,139.95,"出羽三山","山形県 鶴岡市"]
+].map(([name,lat,lng,g,area])=>({name,lat,lng,group:g,area}));
 
 /* ---------- 種類（モード）。データベースは1個、ここは見せ方 ---------- */
 const LEVELS = [
@@ -185,6 +191,41 @@ const ALL_KINDS = [
   note:"高速道路そのものの記録アプリも世に無かったので、ここが初めてです。",
   fields:[{k:"in",l:"入口IC"},{k:"out",l:"出口IC"},{k:"memo",l:"ひとこと"}]}
 ];
+
+/* ---------- 入口ごとの言葉（ボタンも文言も、その旅のことばで） ---------- */
+const APP = document.body.getAttribute("data-app") || "index";
+const WORDS = {
+ index:  {gps:"ここで押す", add:"手で",      empty:"まだ、どこにも。",
+          done:"押しました", hero:"いまいるのは", pin:"ピンを打ちました"},
+ sanpai: {gps:"ここで参る", add:"書き足す",  empty:"まだ、どこにも参っていません。",
+          done:"参りました", hero:"いまいるのは", pin:"しるしを置きました"},
+ sora:   {gps:"搭乗する",   add:"便を足す",  empty:"まだ、飛んでいません。",
+          done:"搭乗しました", hero:"いちばん近いのは", pin:"いまの場所を控えました"},
+ tetsu:  {gps:"改札を通る", add:"乗車を足す", empty:"まだ、乗っていません。",
+          done:"乗りました", hero:"いまいるのは", pin:"いまの場所を控えました"},
+ michi:  {gps:"立ち寄る",   add:"立寄を足す", empty:"まだ、走っていません。",
+          done:"通りました", hero:"いまいるのは", pin:"いまの場所を控えました"},
+ fune:   {gps:"寄港する",   add:"航路を足す", empty:"まだ、出ていません。",
+          done:"渡りました", hero:"いちばん近いのは", pin:"いまの場所を控えました"},
+ keiken: {gps:"ここを踏む", add:"手で足す",  empty:"まだ、どこも踏んでいません。",
+          done:"踏みました", hero:"いまいるのは", pin:"いまの場所を控えました"}
+};
+const W = WORDS[APP] || WORDS.index;
+(function(){
+  const g=document.getElementById("btnGps"), a=document.getElementById("btnAdd");
+  if(g) g.lastChild.textContent = "\n    "+W.gps+"\n  ";
+  if(a) a.lastChild.textContent = "\n    "+W.add+"\n  ";
+})();
+
+/* ---------- 季節（夏は涼やかに、冬は暖かく） ---------- */
+const WAMEI=["睦月","如月","弥生","卯月","皐月","水無月","文月","葉月","長月","神無月","霜月","師走"];
+function kisetsuOf(m){ return m<=2||m===12 ? "fuyu" : m<=5 ? "haru" : m<=8 ? "natsu" : "aki"; }
+(function(){
+  const m=new Date().getMonth()+1;
+  document.documentElement.setAttribute("data-season", kisetsuOf(m));
+  const el=document.getElementById("tsuki");
+  if(el) el.textContent=WAMEI[m-1];
+})();
 
 /* ---------- どのアプリとして開いているか（入口ごとに中身を絞る） ---------- */
 const ONLY = (document.body.getAttribute("data-only")||"").split(",").map(s=>s.trim()).filter(Boolean);
@@ -286,6 +327,18 @@ async function boot(){
 }
 function setStatus(t){ document.getElementById("status").textContent=t; }
 
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById("toast"); if(!el) return;
+  el.textContent=msg; el.hidden=false;
+  requestAnimationFrame(()=>el.classList.add("on"));
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{
+    el.classList.remove("on");
+    setTimeout(()=>{ el.hidden=true; }, 260);
+  }, 1900);
+}
+
 async function save(rec){
   const id = rec._id || (rec.kind+"__"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   rec._id=id;
@@ -318,7 +371,8 @@ function hav(a,b,c,d){
 }
 
 function buildNav(){
-  const nav=document.getElementById("nav"); nav.textContent="";
+  const nav=document.getElementById("nav");
+  [...nav.querySelectorAll("button")].forEach(b=>b.remove());
   KINDS.forEach(k=>{
     const n=records.filter(r=>r.kind===k.id).length;
     const b=document.createElement("button");
@@ -327,10 +381,25 @@ function buildNav(){
     b.appendChild(document.createTextNode(k.label));
     const s=document.createElement("span"); s.className="n num"; s.textContent=String(n);
     b.appendChild(s);
-    b.onclick=()=>{ cur=k.id; render(); window.scrollTo({top:0}); };
+    b.onclick=()=>{ cur=k.id; render(true); window.scrollTo({top:0}); };
     nav.appendChild(b);
   });
+  moveInd();
 }
+
+function moveInd(){
+  const nav=document.getElementById("nav");
+  const ind=document.getElementById("navInd");
+  const on=nav && nav.querySelector('button[aria-selected="true"]');
+  if(!ind||!on) return;
+  ind.style.width = on.offsetWidth+"px";
+  ind.style.transform = "translateX("+on.offsetLeft+"px)";
+  const l=on.offsetLeft, r=l+on.offsetWidth;
+  if(l < nav.scrollLeft+8 || r > nav.scrollLeft+nav.clientWidth-8){
+    nav.scrollTo({left: Math.max(0, l-16), behavior:"smooth"});
+  }
+}
+window.addEventListener("resize", moveInd);
 
 function keikenchi(){
   let sum=0;
@@ -341,7 +410,7 @@ function keikenchi(){
   return sum;
 }
 
-function render(){
+function render(swap){
   const k=kind(cur);
   document.getElementById("kindLabel").textContent=k.label;
   const hasPref = KINDS.some(x=>x.id==="pref");
@@ -362,22 +431,36 @@ function render(){
   document.getElementById("bar").style.width = all? Math.round(done/all*100)+"%" : "0%";
   document.querySelector(".progress").style.display = k.isSpot ? "none" : "flex";
 
+  // 乗った距離（路線に km があるとき）
+  if(k.master && k.master.some(m=>m.km)){
+    const got=k.master.filter(m=>doneNames.has(m.name)).reduce((a,m)=>a+(m.km||0),0);
+    const all2=k.master.reduce((a,m)=>a+(m.km||0),0);
+    const cu=document.getElementById("cntUnit");
+    document.getElementById("cntDone").textContent=Math.round(got).toLocaleString();
+    cu.textContent="km";
+    document.getElementById("cntAll").textContent=Math.round(all2).toLocaleString();
+    document.getElementById("bar").style.width = all2? Math.round(got/all2*100)+"%" : "0%";
+  }
+
   const note=document.getElementById("note");
   if(k.note){ note.hidden=false; note.textContent=k.note; } else { note.hidden=true; }
 
   const main=document.getElementById("list"); main.textContent="";
+  if(swap){ main.classList.remove("swap"); void main.offsetWidth; main.classList.add("swap"); }
 
   if(k.isSpot){
     const sec=document.createElement("div"); sec.className="group";
     const h=document.createElement("h2");
     const un=mine.filter(r=>!r.name).length;
-    h.textContent = un? ("名前がまだのピン "+un+" 件") : "打ったピン";
+    h.appendChild(document.createTextNode("打ったピン"));
+    if(un){ const gn=document.createElement("span"); gn.className="gn num";
+            gn.textContent="名前なし "+un; h.appendChild(gn); }
     sec.appendChild(h);
     const ul=document.createElement("ul");
     if(!mine.length){
       const li=document.createElement("li"); const p=document.createElement("p");
       p.className="empty";
-      p.textContent="まだ、どこにも。\n下の「スポット」を1おしすると、いまいる場所が残ります。";
+      p.textContent="まだ、ひとつも。\n下の「スポット」を1おしすると、いまいる場所が残ります。";
       li.appendChild(p); ul.appendChild(li);
     }
     mine.slice().sort((a,b)=>String(b.savedAt||b.date).localeCompare(String(a.savedAt||a.date)))
@@ -426,7 +509,7 @@ function spotRow(r){
   b.appendChild(mk);
   const body=document.createElement("span"); body.className="body";
   const nm=document.createElement("span"); nm.className="name";
-  nm.textContent = r.name || "名前がまだ";
+  nm.textContent = r.name || "（名前なし）";
   body.appendChild(nm);
   const meta=document.createElement("span"); meta.className="meta";
   const bits=[];
@@ -459,6 +542,10 @@ function rowFor(name, rs, master){
   const mk=document.createElement("span"); mk.className="mark"+(rs.length?" done":"");
   b.appendChild(mk);
   const body=document.createElement("span"); body.className="body";
+  if(master && master.code){
+    const cd=document.createElement("span"); cd.className="code num";
+    cd.textContent=master.code; b.appendChild(cd);
+  }
   const nm=document.createElement("span"); nm.className="name"; nm.textContent=name;
   if(rs.length>1){ const t=document.createElement("span"); t.className="times num"; t.textContent=rs.length+"回"; nm.appendChild(t); }
   if(k.graded && rs.length){
@@ -469,7 +556,10 @@ function rowFor(name, rs, master){
   }
   body.appendChild(nm);
   const meta=document.createElement("span"); meta.className="meta";
-  if(master && master.memo) meta.textContent=master.memo;
+  if(master && master.area) meta.textContent=master.area;
+  else if(master && master.memo){
+    meta.textContent = master.memo + (master.km? "　"+master.km.toFixed(1)+" km" : "");
+  }
   else if(rs.length && rs[0].extra){
     const bits=Object.values(rs[0].extra).filter(Boolean).slice(0,3);
     meta.textContent=bits.join("　");
@@ -484,8 +574,6 @@ function rowFor(name, rs, master){
     const p=document.createElement("span");
     p.textContent = rs.some(r=>r.proof==="gps") ? "GPS" : "手で";
     right.appendChild(p);
-  }else{
-    const p=document.createElement("span"); p.textContent="まだ"; right.appendChild(p);
   }
   b.appendChild(right);
   b.onclick=()=> openSheet({name, master, existing: rs.length? rs[0]: null});
@@ -721,7 +809,8 @@ function drawSheet(opt){
       yukari:S.yukari||null, _id:S._id, savedAt:new Date().toISOString()
     };
     if(await save(rec)){
-      if(cur!==rec.kind){ cur=rec.kind; render(); window.scrollTo({top:0}); }
+      if(cur!==rec.kind){ cur=rec.kind; render(true); window.scrollTo({top:0}); }
+      toast(S._isNew ? W.done+"　"+rec.name : "直しました");
       closeSheet();
     }
   };
@@ -744,17 +833,21 @@ function nearestPref(lat,lng){
 }
 
 /* ---------- いまここで押す ---------- */
-document.getElementById("btnGps").onclick=()=>{
-  const k=kind(cur);
-  if(!navigator.geolocation){ alert("この端末では位置が取れません。「手で足す」から入れてください。"); return; }
+document.getElementById("btnGps").onclick=function(){
+  const btn=this;
+  if(!navigator.geolocation){ toast("この端末では位置が取れません"); return; }
+  btn.classList.add("busy"); btn.disabled=true;
   setStatus("位置を取っています…");
+  const done=()=>{ btn.classList.remove("busy"); btn.disabled=false; };
   navigator.geolocation.getCurrentPosition(pos=>{
+    done();
     gpsPos={lat:pos.coords.latitude, lng:pos.coords.longitude};
     setStatus("位置が取れました。");
     showNear();
   },err=>{
+    done();
     setStatus("位置が取れませんでした（許可されていないか、電波が届いていません）。");
-    alert("位置が取れませんでした。「手で足す」から入れてください。");
+    toast("位置が取れませんでした");
   },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 };
 
@@ -774,7 +867,7 @@ function showNear(){
   // いちばん近い1つを主役に（本人の言い方＝クオンタイズ）
   const hero=document.createElement("div"); hero.className="hero";
   const hl=document.createElement("span"); hl.className="hero-l";
-  hl.textContent="いまいるのは"; hero.appendChild(hl);
+  hl.textContent=W.hero; hero.appendChild(hl);
   const hn=document.createElement("strong"); hn.className="hero-n";
   hn.textContent=top.m.name; hero.appendChild(hn);
   const hd=document.createElement("span"); hd.className="hero-d num";
@@ -782,7 +875,7 @@ function showNear(){
     +"　／　たぶん "+nearestPref(gpsPos.lat,gpsPos.lng).name;
   hero.appendChild(hd);
   const hb=document.createElement("button"); hb.className="save";
-  hb.textContent="ここにチェックインする";
+  hb.textContent=W.gps;
   hb.onclick=()=>openSheet({name:top.m.name, master:top.m});
   hero.appendChild(hb);
   body.appendChild(hero);
@@ -807,21 +900,26 @@ function showNear(){
   document.getElementById("sheetBg").hidden=false;
 }
 
-document.getElementById("btnSpot").onclick=()=>{
-  if(!navigator.geolocation){ alert("この端末では位置が取れません。"); return; }
+document.getElementById("btnSpot").onclick=function(){
+  const btn=this;
+  if(!navigator.geolocation){ toast("この端末では位置が取れません"); return; }
+  btn.classList.add("busy"); btn.disabled=true;
   setStatus("ピンを打っています…");
   navigator.geolocation.getCurrentPosition(async pos=>{
+    btn.classList.remove("busy"); btn.disabled=false;
     const lat=pos.coords.latitude, lng=pos.coords.longitude;
     const rec={kind:"spot", name:"", date:today(), level:null, proof:"gps",
                lat, lng, extra:{}, photoId:null, yukari:null, _id:null,
                savedAt:new Date().toISOString()};
     if(await save(rec)){
-      cur="spot"; render(); window.scrollTo({top:0});
-      setStatus("ピンを打ちました（"+nearestPref(lat,lng).name+"）。名前はあとでつけられます。");
+      cur="spot"; render(true); window.scrollTo({top:0});
+      toast(W.pin+"　"+nearestPref(lat,lng).name);
+      setStatus("名前はあとでつけられます。");
     }
   },err=>{
+    btn.classList.remove("busy"); btn.disabled=false;
     setStatus("位置が取れませんでした（許可されていないか、電波が届いていません）。");
-    alert("位置が取れませんでした。");
+    toast("位置が取れませんでした");
   },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 };
 
@@ -905,6 +1003,14 @@ document.getElementById("btnTools").onclick=()=>{
 document.getElementById("sheetX").onclick=closeSheet;
 document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
+
+// 下までスクロールしたら帯を締める
+(function(){
+  const h=document.querySelector("header");
+  if(!h) return;
+  const on=()=>{ h.classList.toggle("stuck", window.scrollY>4); };
+  window.addEventListener("scroll", on, {passive:true}); on();
+})();
 
 render();
 boot();
