@@ -803,35 +803,40 @@ function railSVG(name, o){
 </svg>`;
 }
 function signSVG(name, o){
-  // 高速道路の案内標識 ── 緑地に白フチ・白文字
+  // 高速道路の案内標識 ── 白い外枠に緑の板。少し浮いて見える
   const done=!!o.done;
-  const GREEN="#1a6b4a", ink = done ? "#fff" : "var(--sumi-3)";
-  const op = done ? "1" : ".5";
+  const GREEN="#2e8f57", DEEP="#226e42";
+  const op = done ? "1" : ".52";
+  const ink = done ? "#fff" : "var(--sumi-3)";
+  const plate = done ? GREEN : "none";
+  const frame = done ? "#ffffff" : "var(--keisen)";
+  const edge  = done ? "rgba(255,255,255,.55)" : "var(--sumi-3)";
   const n=name.replace(/(自動車道|道路|高速道路)$/,"").replace(/^道の駅/,"");
   const len=[...n].length;
-  const fs = len<=3?21 : len<=4?17.5 : len<=5?14.8 : len<=6?12.6 : len<=8?10.2 : len<=10?8.6 : 7.4;
+  const fs = len<=3?22 : len<=4?18.5 : len<=5?15.6 : len<=6?13.2 : len<=8?10.8 : len<=10?9 : 7.8;
   const sub=(o.top||""), memo=(o.memo||""), date=(o.bot||"");
-  const face = done ? GREEN : "none";
-  const edge = done ? "#fff" : "var(--sumi-3)";
   const lines = len>=11 ? wrap2(n) : [n];
   const txt = lines.length===2
-    ? `<text x="65" y="${52}" font-size="${fs}" fill="${ink}">${esc(lines[0])}</text>
-       <text x="65" y="${52+fs*1.22}" font-size="${fs}" fill="${ink}">${esc(lines[1])}</text>`
-    : `<text x="65" y="${58+fs*0.12}" font-size="${fs}" fill="${ink}">${esc(n)}</text>`;
+    ? `<text x="65" y="51" font-size="${fs}" fill="${ink}">${esc(lines[0])}</text>
+       <text x="65" y="${51+fs*1.2}" font-size="${fs}" fill="${ink}">${esc(lines[1])}</text>`
+    : `<text x="65" y="${57+fs*0.12}" font-size="${fs}" fill="${ink}">${esc(n)}</text>`;
   return `
 <svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
-  <rect x="3" y="8" width="124" height="84" rx="8" fill="${face}" stroke="${edge}" stroke-width="3"/>
-  <rect x="8.5" y="13.5" width="113" height="73" rx="5" fill="none" stroke="${edge}" stroke-width="1.3"/>
+  <rect x="2" y="5" width="126" height="90" rx="13" fill="${frame}"
+        stroke="${done?'none':'var(--keisen)'}" stroke-width="2"/>
+  <rect x="8" y="11" width="114" height="78" rx="8" fill="${plate}"
+        stroke="${done?'none':'var(--sumi-3)'}" stroke-width="${done?0:1.4}"/>
+  ${done?`<rect x="8" y="78" width="114" height="11" rx="0" fill="${DEEP}" opacity=".45"/>
+          <rect x="8" y="11" width="114" height="78" rx="8" fill="none" stroke="${edge}" stroke-width="1.4"/>`:""}
   <g text-anchor="middle" font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">
-    ${sub?`<text x="65" y="30" font-size="7" fill="${ink}" letter-spacing="1.2" font-weight="500">${esc(sub)}</text>`:""}
+    ${sub?`<text x="65" y="29" font-size="7.2" fill="${ink}" letter-spacing="1.4" font-weight="500" opacity=".95">${esc(sub)}</text>`:""}
     ${txt}
-    ${(memo||date)?`<text x="65" y="80" font-size="6.2" fill="${ink}" letter-spacing="0.6" font-weight="400" opacity=".9">${esc(date||memo)}</text>`:""}
+    ${(date||memo)?`<text x="65" y="83" font-size="6.2" fill="${ink}" letter-spacing="0.6" font-weight="400" opacity=".92">${esc(date||memo)}</text>`:""}
   </g>
-  <path d="M104 24 h12 M110 20 l6 4 -6 4" fill="none" stroke="${ink}" stroke-width="1.6"
-        stroke-linecap="round" stroke-linejoin="round" opacity="${done?'.9':'.6'}"/>
+  <path d="M101 27 h13 M108 22.6 l6.4 4.4 -6.4 4.4" fill="none" stroke="${ink}" stroke-width="1.7"
+        stroke-linecap="round" stroke-linejoin="round" opacity="${done?'.95':'.55'}"/>
 </svg>`;
 }
-
 function stampSVG(name, opts){
   if((opts&&opts.shape)==="boarding") return boardingSVG(name, opts||{});
   if((opts&&opts.shape)==="sign") return signSVG(name, opts||{});
