@@ -1245,6 +1245,54 @@ function rowFor(name, rs, master){
 }
 
 
+
+/* ---------- まわりの場所を引く（OpenStreetMap） ----------
+   分母を全部持たなくていいようにするための仕組み。
+   いまいる場所の近くの 神社・駅・港・空港・道の駅 を地図のデータから引く。
+   ★iPhone 版（github.io）でだけ動く。claude.ai 版は外へ問い合わせできない
+   ---------------------------------------------------------- */
+const OSM_Q = {
+  shrine: '["amenity"="place_of_worship"]',
+  station: '["railway"~"^(station|halt)$"]',
+  airport: '["aeroway"="aerodrome"]',
+  port: '["amenity"="ferry_terminal"]',
+  michinoeki: '["highway"="rest_area"]',
+  sapa: '["highway"~"^(services|rest_area)$"]',
+  line: '["railway"="station"]',
+  flight: '["aeroway"="aerodrome"]',
+  city: '["place"~"^(city|town|village|suburb)$"]',
+  pref: '["place"~"^(city|town|village)$"]',
+  spot: '["amenity"]["name"]',
+  expressway: '["highway"="motorway"]["name"]'
+};
+async function nearbyOSM(lat,lng,kindId,radius){
+  const sel=OSM_Q[kindId] || OSM_Q.spot;
+  const r=radius||1500;
+  const q=`[out:json][timeout:12];(nwr(around:${r},${lat},${lng})${sel};);out center tags 40;`;
+  const res=await fetch("https://overpass-api.de/api/interpreter",
+    {method:"POST",
+     headers:{"Content-Type":"application/x-www-form-urlencoded"},
+     body:"data="+encodeURIComponent(q)});
+  if(!res.ok) throw new Error("osm "+res.status);
+  const d=await res.json();
+  const out=[];
+  (d.elements||[]).forEach(e=>{
+    const t=e.tags||{};
+    const name=t["name:ja"]||t.name;
+    if(!name) return;
+    const la=e.lat!=null?e.lat:(e.center&&e.center.lat);
+    const ln=e.lon!=null?e.lon:(e.center&&e.center.lon);
+    if(la==null) return;
+    let sub=t["addr:city"]||t["addr:town"]||t.operator||t.religion||"";
+    if(t.religion==="shinto") sub="神社";
+    if(t.religion==="buddhist") sub="寺";
+    out.push({name, lat:la, lng:ln, sub, d:hav(lat,lng,la,ln)});
+  });
+  const seen={};
+  return out.filter(x=>{ if(seen[x.name]) return false; seen[x.name]=1; return true; })
+            .sort((a,b)=>a.d-b.d).slice(0,24);
+}
+
 /* ---------- 小さな地図（ここ、が分かる） ---------- */
 function miniMap(ken){
   if(typeof JP_GEO==="undefined" || !ken || !JP_GEO.pref[ken]) return null;
@@ -1831,8 +1879,16 @@ document.getElementById("btnSpot").onclick=function(){
   btn.classList.add("busy"); btn.disabled=true;
   setStatus("ピンを打っています…");
   navigator.geolocation.getCurrentPosition(async pos=>{
-    btn.classList.remove("busy"); btn.disabled=false;
     const lat=pos.coords.latitude, lng=pos.coords.longitude;
+
+    // まわりの場所を地図のデータから引く
+    try{
+      setStatus("まわりを見ています…");
+      const list=await nearbyOSM(lat,lng,cur);
+      btn.classList.remove("busy"); btn.disabled=false;
+      if(list.length){ showNearby(list, lat, lng); setStatus(""); return; }
+    }catch(e){ /* 外へ出られないときは、そのままピンを打つ */ }
+    btn.classList.remove("busy"); btn.disabled=false;
     const rec={kind:"spot", name:"", date:today(), level:null, proof:"gps",
                lat, lng, extra:{}, photoId:null, yukari:null, _id:null,
                savedAt:new Date().toISOString()};
@@ -2025,6 +2081,59 @@ function showHarvest(hits, total){
     if(n) celebrate(n+" か所 入れました", "写真から");
   };
   body.appendChild(go);
+  document.getElementById("sheetBg").hidden=false;
+}
+
+/* ---------- まわりの場所から選ぶ ---------- */
+function showNearby(list, lat, lng){
+  const body=document.getElementById("sheetBody"); body.textContent="";
+  document.getElementById("sheetTitle").textContent="このへんにあるもの";
+  const g=document.createElement("div"); g.className="gps";
+  g.textContent="いまここ　"+nearestPref(lat,lng).name+"　"+list.length+" か所";
+  body.appendChild(g);
+
+  const f=field("えらぶと、その名前で入ります");
+  const near=document.createElement("div"); near.className="near";
+  list.forEach(m=>{
+    const b=document.createElement("button");
+    const left=document.createElement("span");
+    const nm=document.createElement("strong"); nm.textContent=m.name; left.appendChild(nm);
+    if(m.sub){ const s=document.createElement("small"); s.className="kl"; s.textContent=m.sub; left.appendChild(s); }
+    b.appendChild(left);
+    const km=document.createElement("span"); km.className="km num";
+    km.textContent=(m.d<1? Math.round(m.d*1000)+" m" : m.d.toFixed(1)+" km");
+    b.appendChild(km);
+    b.onclick=async ()=>{
+      closeSheet();
+      await quickSet({name:m.name, master:null, rs:[]}, null, null);
+      records.filter(r=>r.name===m.name && r.kind===cur).forEach(r=>{
+        r.lat=m.lat; r.lng=m.lng; r.proof="gps";
+      });
+      render(true);
+    };
+    near.appendChild(b);
+  });
+  f.appendChild(near); body.appendChild(f);
+
+  const pin=document.createElement("button"); pin.className="del";
+  pin.textContent="ここに無い。名前なしのピンだけ打つ";
+  pin.onclick=async ()=>{
+    closeSheet();
+    await save({kind:"spot", name:"", date:today(), level:null, proof:"gps",
+                lat, lng, extra:{}, photos:[], photoId:null, yukari:null,
+                _id:null, savedAt:new Date().toISOString()});
+    cur="spot"; render(true); toast(W.pin);
+  };
+  body.appendChild(pin);
+
+  const more=document.createElement("button"); more.className="del";
+  more.textContent="もっと広く見る（5km）";
+  more.onclick=async ()=>{
+    try{ const l2=await nearbyOSM(lat,lng,cur,5000); showNearby(l2, lat, lng); }
+    catch(e){ toast("うまく引けませんでした"); }
+  };
+  body.appendChild(more);
+
   document.getElementById("sheetBg").hidden=false;
 }
 
