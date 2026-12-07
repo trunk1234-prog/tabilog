@@ -42,7 +42,7 @@ body{
   margin:0;background:var(--paper);color:var(--sumi);
   font-family:"Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
   font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%;
-  padding-bottom:132px;
+  padding-bottom:128px;
 }
 .mincho{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",YuMincho,serif}
 .num{font-family:"Roboto Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
@@ -59,21 +59,21 @@ h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.24em;
   font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
 h1 button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit}
 h1 button:focus-visible{outline:1px solid var(--shu);outline-offset:4px}
-.head-sub{font-size:11px;color:var(--sumi-3);letter-spacing:.2em;padding-bottom:3px}
+.head-sub{font-size:10.5px;color:var(--sumi-3);letter-spacing:.3em;padding-bottom:4px}
 .head-score{margin-left:auto;text-align:right;line-height:1.1;padding-bottom:2px}
 .head-score b{
   font-size:24px;font-weight:600;display:block;color:var(--shu-ink);
   font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }
-.head-score span{font-size:9px;color:var(--sumi-3);letter-spacing:.2em}
+.head-score span{font-size:9px;color:var(--sumi-3);letter-spacing:.28em}
 
 /* ---- 章立て（モード） ---- */
 nav{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 nav::-webkit-scrollbar{display:none}
 nav button{
   flex:0 0 auto;background:none;border:0;border-bottom:1px solid transparent;
-  padding:6px 14px 10px;color:var(--sumi-3);font-size:13px;white-space:nowrap;
-  letter-spacing:.06em;
+  padding:6px 15px 11px;color:var(--sumi-3);font-size:13px;white-space:nowrap;
+  letter-spacing:.14em;
 }
 nav button .n{font-size:10px;color:var(--sumi-3);margin-left:6px}
 nav button[aria-selected="true"]{
@@ -84,16 +84,16 @@ nav button[aria-selected="true"] .n{color:var(--shu-ink)}
 nav button:focus-visible{outline:1px solid var(--shu);outline-offset:-3px}
 
 /* ---- 道のり（進み） ---- */
-.progress{padding:20px 20px 0;display:flex;align-items:baseline;gap:14px}
+.progress{padding:22px 20px 0;display:flex;align-items:baseline;gap:14px}
 .progress .bar[hidden]{display:none!important}
 .progress .cnt{margin-right:auto}
 .progress .bar{
   flex:1;height:1px;background:var(--keisen);position:relative;top:-4px;
 }
 .progress .bar i{display:block;height:2px;background:var(--shu);margin-top:-0.5px}
-.progress .cnt{font-size:11px;color:var(--sumi-3);letter-spacing:.14em;white-space:nowrap}
+.progress .cnt{font-size:11px;color:var(--sumi-3);letter-spacing:.22em;white-space:nowrap}
 .progress .cnt b{
-  color:var(--sumi);font-size:22px;margin-right:3px;
+  color:var(--sumi);font-size:34px;margin-right:4px;line-height:1;
   font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600;
 }
 
@@ -106,7 +106,7 @@ nav button:focus-visible{outline:1px solid var(--shu);outline-offset:-3px}
 main{padding:32px 20px 16px}
 .group{margin-bottom:44px}
 .group h2{
-  margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.22em;
+  margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.3em;
   color:var(--sumi-2);padding-bottom:8px;border-bottom:1px solid var(--keisen);
   font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
   display:flex;align-items:baseline;gap:10px;
@@ -157,28 +157,37 @@ li{border-bottom:1px solid var(--keisen-2)}
 }
 .empty{padding:24px 0;color:var(--sumi-3);font-size:13px;margin:0;line-height:2}
 
-/* ---- 手もと（下のボタン）── 丸 ---- */
+/* ---- 手もと ── 下に一本の帯。まんなかが上にはみ出す ---- */
 .dock{
   position:fixed;left:0;right:0;bottom:0;z-index:40;
-  display:flex;gap:30px;padding:14px 20px 22px;align-items:flex-end;justify-content:center;
-  background:linear-gradient(to top,var(--paper) 62%,rgba(0,0,0,0));
+  display:flex;gap:0;align-items:flex-start;justify-content:space-around;
+  padding:10px 14px calc(16px + env(safe-area-inset-bottom,0px));
+  background:var(--paper);
+  border-top:1px solid var(--keisen);
+  box-shadow:0 -10px 28px -24px rgba(27,26,23,.9);
 }
 .dock button{
-  flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;
-  padding:0;border:0;background:none;white-space:nowrap;
+  flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:0;border:0;background:none;white-space:nowrap;min-width:0;
 }
 .dock .btn-circle{
-  width:52px;height:52px;border-radius:99px;border:1px solid var(--keisen);
-  background:var(--paper);display:flex;align-items:center;justify-content:center;
-  box-shadow:0 1px 0 rgba(27,26,23,.05);
+  width:44px;height:44px;border-radius:99px;border:0;background:none;
+  display:flex;align-items:center;justify-content:center;color:var(--sumi-2);
 }
-.dock .btn-label{font-size:10.5px;letter-spacing:.1em;color:var(--sumi-2)}
+.dock .btn-label{
+  font-size:10px;letter-spacing:.18em;color:var(--sumi-3);
+  font-family:"Zen Kaku Gothic New",sans-serif;
+}
+.dock button.primary{margin-top:-30px}
 .dock button.primary .btn-circle{
-  width:68px;height:68px;background:var(--shu);border-color:var(--shu);color:var(--on-shu);
-  box-shadow:0 6px 18px -8px var(--shu);
+  width:64px;height:64px;background:var(--shu);color:var(--on-shu);
+  border:3px solid var(--paper);
+  box-shadow:0 10px 26px -10px var(--shu), 0 2px 0 rgba(27,26,23,.05);
 }
-.dock button.primary .btn-label{color:var(--shu-ink);font-weight:500;letter-spacing:.14em}
-.dock button.primary .ico{width:22px;height:22px;stroke-width:1.5}
+.dock button.primary .btn-label{
+  color:var(--shu-ink);font-weight:500;letter-spacing:.2em;margin-top:2px;
+}
+.dock button.primary .ico{width:23px;height:23px;stroke-width:1.5}
 .dock button:focus-visible{outline:1px solid var(--shu);outline-offset:3px}
 .ico{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.4}
 
@@ -586,7 +595,7 @@ body[data-app="keiken"] .row{gap:16px}
 }
 .stamp-svg{width:100%;aspect-ratio:1;display:block}
 .stamp-cap{
-  font-size:10px;letter-spacing:.04em;color:var(--sumi-3);line-height:1.5;
+  font-size:10px;letter-spacing:.08em;color:var(--sumi-3);line-height:1.5;
   text-align:center;overflow-wrap:anywhere;
 }
 .cap-ken{display:block;font-size:9px;letter-spacing:.1em;color:var(--sumi-3);opacity:.75}
@@ -687,12 +696,10 @@ body[data-app="sora"] .stamps{margin-top:12px}
 body[data-app="sora"] .empty{color:var(--sumi-3)}
 
 /* 手もと・栞 */
-body[data-app="sora"] .dock{
-  background:linear-gradient(to top,rgba(255,255,255,.92) 58%,rgba(255,255,255,0));
-}
-body[data-app="sora"] .dock .btn-circle{background:#fff;border-color:var(--keisen)}
+body[data-app="sora"] .dock{background:#fff;border-top-color:var(--keisen)}
+body[data-app="sora"] .dock .btn-circle{background:none}
 body[data-app="sora"] .dock button.primary .btn-circle{
-  background:var(--shu);border-color:var(--shu);box-shadow:0 8px 20px -8px rgba(21,105,166,.9);
+  background:var(--shu);border-color:#fff;box-shadow:0 10px 26px -10px rgba(21,105,166,.95);
 }
 body[data-app="sora"] .status{color:var(--sumi-3)}
 body[data-app="sora"] .sheet{background:#fff}
@@ -962,14 +969,17 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
    =========================================================== */
 .quick{
   position:fixed;z-index:65;background:var(--paper);
-  border:1px solid var(--keisen);border-radius:10px;
-  box-shadow:0 22px 48px -22px rgba(27,26,23,.62), 0 2px 0 rgba(27,26,23,.04);
-  padding:12px 12px 10px;opacity:0;transform:translateY(-6px) scale(.97);
+  left:50%;top:50%;width:min(290px, calc(100vw - 56px));
+  border:1px solid var(--keisen);border-radius:12px;
+  box-shadow:0 30px 64px -24px rgba(27,26,23,.5), 0 2px 0 rgba(27,26,23,.04);
+  padding:14px 14px 10px;opacity:0;
+  transform:translate(-50%,-50%) scale(.95);
 }
+.quick.on{transform:translate(-50%,-50%) scale(1)}
 @media (prefers-reduced-motion:no-preference){
   .quick{transition:opacity .16s ease, transform .18s cubic-bezier(.2,.9,.3,1)}
 }
-.quick.on{opacity:1;transform:none}
+.quick.on{opacity:1}
 .quick-h{
   font-size:13px;letter-spacing:.08em;color:var(--sumi);padding:0 2px 8px;
   border-bottom:1px solid var(--keisen-2);margin-bottom:6px;
@@ -978,14 +988,15 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 }
 .quick-list{display:flex;flex-direction:column}
 .quick-b{
-  display:flex;align-items:center;gap:10px;padding:9px 4px;background:none;border:0;
-  text-align:left;font-size:14px;color:var(--sumi-2);letter-spacing:.04em;width:100%;
+  display:flex;align-items:center;gap:12px;padding:11px 4px;background:none;border:0;
+  text-align:left;font-size:15px;color:var(--sumi-2);letter-spacing:.06em;width:100%;
 }
 .quick-b .qdot{
-  width:15px;height:15px;border-radius:99px;border:1.5px solid var(--keisen);flex:0 0 auto;
+  width:16px;height:16px;border-radius:99px;border:2px solid var(--keisen);flex:0 0 auto;
 }
 .quick-b.on{color:var(--shu-ink);font-weight:500}
-.quick-b.on .qdot{border-color:currentColor;background:currentColor;box-shadow:inset 0 0 0 2.5px var(--paper)}
+.quick-b.on{opacity:1!important;font-weight:600}
+.quick-b.on .qdot{box-shadow:inset 0 0 0 2.5px var(--paper)}
 .quick-b:active{background:var(--paper-2)}
 .quick-more{
   width:100%;margin-top:6px;padding:9px 4px;background:none;border:0;
@@ -1025,3 +1036,84 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 .jp-legend span{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--sumi-2);
   letter-spacing:.08em}
 .jp-legend i{width:11px;height:11px;border-radius:2px;flex:0 0 auto}
+
+/* 数えない入口（神社）でも、見せ方の切り替えは出す */
+.view-row{display:flex;justify-content:flex-end;gap:8px;padding:18px 20px 0}
+
+
+/* ===========================================================
+   ドスン ── 画面の外から集まって、重く落ちて、波紋が広がる
+   =========================================================== */
+.seal-pop{overflow:visible}
+.seal-pop .rush{
+  position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:99px;
+  background:var(--shu);opacity:0;
+}
+@media (prefers-reduced-motion:no-preference){
+  .seal-pop.on .rush{animation:rushin .3s cubic-bezier(.45,0,.7,1) forwards}
+  @keyframes rushin{
+    0%  {transform:translate(-50%,-50%) translate(var(--fx),var(--fy)) scale(1.8);opacity:0}
+    22% {opacity:.85}
+    86% {opacity:.55}
+    100%{transform:translate(-50%,-50%) translate(0,0) scale(.15);opacity:0}
+  }
+
+  /* 落ちる ── 高いところから速く、着地は重い */
+  .seal-pop.on .seal{
+    animation:seal-slam .7s cubic-bezier(.5,.02,.12,1) .19s backwards;
+  }
+  @keyframes seal-slam{
+    0%  {transform:scale(5.4) rotate(-20deg);opacity:0;filter:blur(6px)}
+    16% {opacity:1}
+    30% {transform:scale(.78) rotate(3deg);filter:blur(0)}      /* ドスン */
+    40% {transform:scale(.9) rotate(0)}                          /* 沈む */
+    53% {transform:scale(1.08)}
+    66% {transform:scale(.975)}
+    78% {transform:scale(1.015)}
+    88% {transform:scale(1);opacity:1}
+    100%{transform:scale(1.3);opacity:0}
+  }
+  body[data-app="sanpai"] .seal-pop.on .seal,
+  body[data-app="index"]  .seal-pop.on .seal,
+  body[data-app="keiken"] .seal-pop.on .seal,
+  body[data-app="michi"]  .seal-pop.on .seal,
+  body[data-app="tetsu"]  .seal-pop.on .seal,
+  body[data-app="fune"]   .seal-pop.on .seal,
+  body[data-app="sora"]   .seal-pop.on .seal{animation-name:seal-slam}
+
+  /* 波紋 ── 画面いっぱいに広がる */
+  .seal-pop.on .ring{animation:shockbig 1.05s cubic-bezier(.05,.7,.2,1) .29s forwards}
+  .seal-pop.on .ring.r2{animation-delay:.42s;animation-duration:1.2s}
+  @keyframes shockbig{
+    0%  {transform:scale(.62);opacity:.9;border-width:5px}
+    35% {opacity:.42;border-width:2.5px}
+    100%{transform:scale(11);opacity:0;border-width:.6px}
+  }
+
+  /* 飛沫 */
+  .seal-pop .sp{display:block;width:calc(var(--sz,120px)*.06);height:calc(var(--sz,120px)*.06)}
+  .seal-pop.on .sp{animation:splash .5s cubic-bezier(.08,.9,.24,1) .3s forwards}
+
+  /* 題字が ぷるんと揺れる */
+  h1 button{display:inline-block;transform-origin:50% 100%}
+  h1 button.jolt{animation:jolt .62s cubic-bezier(.2,.86,.26,1)}
+  @keyframes jolt{
+    0%  {transform:translateY(0) scale(1,1)}
+    14% {transform:translateY(4px) scale(1.06,.9)}
+    34% {transform:translateY(-3px) scale(.96,1.07)}
+    52% {transform:translateY(2px) scale(1.03,.96)}
+    70% {transform:translateY(-1px) scale(.99,1.02)}
+    86% {transform:translateY(.5px) scale(1.005,.995)}
+    100%{transform:translateY(0) scale(1,1)}
+  }
+
+  /* 押されたスタンプ本体も ドスン */
+  .stamp.just .stamp-svg, .row.just .mark{
+    animation:settle-slam .7s cubic-bezier(.5,.02,.12,1) .19s backwards;
+  }
+  @keyframes settle-slam{
+    0%{transform:scale(1)} 26%{transform:scale(.8)} 38%{transform:scale(.9)}
+    54%{transform:scale(1.09)} 70%{transform:scale(.98)} 86%{transform:scale(1.01)}
+    100%{transform:scale(1)}
+  }
+}

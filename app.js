@@ -71,16 +71,17 @@ const PORTS = [
 ].map(([name,lat,lng,g])=>({name:name+"港",lat,lng,group:g}));
 
 const SHINKANSEN = [
+ // 北から南（西）へ
+ ["北海道新幹線","JR北海道","新青森〜新函館北斗",148.8],
+ ["秋田新幹線","JR東日本","盛岡〜秋田（ミニ）",127.3],
+ ["山形新幹線","JR東日本","福島〜新庄（ミニ）",148.6],
+ ["東北新幹線","JR東日本","東京〜新青森",674.9],
+ ["上越新幹線","JR東日本","大宮〜新潟",269.5],
+ ["北陸新幹線","JR東日本・JR西日本","高崎〜敦賀",470.6],
  ["東海道新幹線","JR東海","東京〜新大阪",515.4],
  ["山陽新幹線","JR西日本","新大阪〜博多",553.7],
  ["九州新幹線","JR九州","博多〜鹿児島中央",256.8],
- ["西九州新幹線","JR九州","武雄温泉〜長崎",66.0],
- ["東北新幹線","JR東日本","東京〜新青森",674.9],
- ["北海道新幹線","JR北海道","新青森〜新函館北斗",148.8],
- ["上越新幹線","JR東日本","大宮〜新潟",269.5],
- ["北陸新幹線","JR東日本・JR西日本","高崎〜敦賀",470.6],
- ["秋田新幹線","JR東日本","盛岡〜秋田（ミニ）",127.3],
- ["山形新幹線","JR東日本","福島〜新庄（ミニ）",148.6]
+ ["西九州新幹線","JR九州","武雄温泉〜長崎",66.0]
 ].map(([name,co,seg,km])=>({name,group:co,memo:seg,km}));
 
 const EXPRESSWAYS = [
@@ -196,19 +197,26 @@ const ALL_KINDS = [
 const APP = document.body.getAttribute("data-app") || "index";
 const WORDS = {
  index:  {gps:"GPSでチェックイン", add:"手で足す",   empty:"まだ、どこにも。",
-          done:"押しました", hero:"いまいるのは", pin:"ピンを打ちました", go:"ここに押す"},
+          done:"押しました", hero:"いまいるのは", pin:"ピンを打ちました", go:"ここに押す",
+          yet:"まだ", yes:"記録ずみ"},
  sanpai: {gps:"GPSで参拝",       add:"参拝を足す", empty:"まだ、どこにも参っていません。",
-          done:"参りました", hero:"いまいるのは", pin:"しるしを置きました", go:"ここに参る"},
+          done:"参りました", hero:"いまいるのは", pin:"しるしを置きました", go:"ここに参る",
+          yet:"まだ参っていない", yes:"参拝ずみ"},
  sora:   {gps:"GPSで搭乗",       add:"便を足す",   empty:"まだ、飛んでいません。",
-          done:"搭乗しました", hero:"いちばん近いのは", pin:"いまの場所を控えました", go:"この便に乗る"},
+          done:"搭乗しました", hero:"いちばん近いのは", pin:"いまの場所を控えました", go:"この便に乗る",
+          yet:"まだ降りていない", yes:"降り立った"},
  tetsu:  {gps:"GPSで乗車",       add:"乗車を足す", empty:"まだ、乗っていません。",
-          done:"乗りました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここに乗る"},
+          done:"乗りました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここに乗る",
+          yet:"まだ乗っていない", yes:"乗車ずみ"},
  michi:  {gps:"GPSで立ち寄る",   add:"立寄を足す", empty:"まだ、走っていません。",
-          done:"通りました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここに寄る"},
+          done:"通りました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここに寄る",
+          yet:"まだ通っていない", yes:"通行ずみ"},
  fune:   {gps:"GPSで寄港",       add:"航路を足す", empty:"まだ、出ていません。",
-          done:"渡りました", hero:"いちばん近いのは", pin:"いまの場所を控えました", go:"ここに着く"},
+          done:"渡りました", hero:"いちばん近いのは", pin:"いまの場所を控えました", go:"ここに着く",
+          yet:"まだ降りていない", yes:"寄港ずみ"},
  keiken: {gps:"GPSでチェックイン", add:"手で足す",  empty:"まだ、どこも踏んでいません。",
-          done:"踏みました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここを踏む"}
+          done:"踏みました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここを踏む",
+          yet:"まだ踏んでいない", yes:"踏破ずみ"}
 };
 const W = WORDS[APP] || WORDS.index;
 (function(){
@@ -459,20 +467,38 @@ function sealPop(el){
   pop.style.left=cx+"px"; pop.style.top=cy+"px";
   pop.style.setProperty("--sz", Math.round(sz)+"px");
 
-  // 飛沫を8方向に
-  [...pop.querySelectorAll(".sp")].forEach(n=>n.remove());
+  // 画面の外から集まってくる粒
+  [...pop.querySelectorAll(".sp,.rush")].forEach(n=>n.remove());
+  const far=Math.max(window.innerWidth, window.innerHeight)*0.9;
+  for(let i=0;i<12;i++){
+    const a=(Math.PI*2/12)*i + 0.26;
+    const d=far*(0.72+Math.random()*0.5);
+    const s=document.createElement("span"); s.className="rush";
+    s.style.setProperty("--fx", Math.round(Math.cos(a)*d)+"px");
+    s.style.setProperty("--fy", Math.round(Math.sin(a)*d)+"px");
+    s.style.animationDelay=(i*9)+"ms";
+    pop.appendChild(s);
+  }
+  // 着弾の飛沫
   for(let i=0;i<8;i++){
     const a=(Math.PI*2/8)*i + 0.3;
-    const d=sz*(0.62+Math.random()*0.26);
+    const d=sz*(0.7+Math.random()*0.3);
     const s=document.createElement("span"); s.className="sp";
     s.style.setProperty("--dx", Math.round(Math.cos(a)*d)+"px");
     s.style.setProperty("--dy", Math.round(Math.sin(a)*d)+"px");
     pop.appendChild(s);
   }
+  // 題字がドスンで揺れる
+  const h1b=document.querySelector("h1 button");
+  if(h1b){
+    h1b.classList.remove("jolt"); void h1b.offsetWidth;
+    setTimeout(()=>h1b.classList.add("jolt"), 210);
+    setTimeout(()=>h1b.classList.remove("jolt"), 900);
+  }
 
   pop.hidden=false; pop.classList.remove("on"); void pop.offsetWidth; pop.classList.add("on");
   clearTimeout(sealT);
-  sealT=setTimeout(()=>{ pop.classList.remove("on"); pop.hidden=true; }, 900);
+  sealT=setTimeout(()=>{ pop.classList.remove("on"); pop.hidden=true; }, 1250);
 }
 let celT=null;
 function celebrate(title, sub){
@@ -487,6 +513,7 @@ function celebrate(title, sub){
 // 節目に乗ったか（1・5・10・25・50・100・分母ぜんぶ）
 const MARKS=[1,5,10,25,50,100,200];
 function checkMilestone(kindId){
+  if(COUNTLESS[kindId]) return;
   const k=kind(kindId); if(!k) return;
   const names=new Set(records.filter(r=>r.kind===kindId && r.name).map(r=>r.name));
   const n=k.master ? k.master.filter(m=>names.has(m.name)).length : names.size;
@@ -541,6 +568,9 @@ async function remove(rec){
 // 何度も乗る／通るものは、アプリ上は「乗ったか乗っていないか」だけ出す。
 // 日づけ・座席・切符は記録には残る（くわしく から入れる）
 const PLAIN = {line:true, expressway:true};
+// 数えないもの ── 本人＝「神社を数えるっていうのもなんか変な話だから」
+// 行ったかどうかだけ。全部行くことを目標にしない
+const COUNTLESS = {shrine:true};
 const SHAPE = {
   shrine:"circle", spot:"circle", port:"circle-dot",
   pref:"square", city:"square",
@@ -565,8 +595,9 @@ function stampSVG(name, opts){
   const uid="s"+Math.random().toString(36).slice(2,8);
 
   // 横長（硬券）とそれ以外で、字の入る幅が違う
-  const base = wide ? 1.35 : 1;
-  const fs = (len<=2?30 : len<=3?24 : len<=4?19 : len<=5?15.5 : len<=6?13 : len<=7?11.2 : len<=10?15 : 12.5) * base;
+  const fs0 = (len<=2?30 : len<=3?24 : len<=4?19 : len<=5?15.5 : len<=6?13 : len<=7?11.2 : len<=10?15 : 12.5);
+  // 横長（硬券）は幅いっぱいまで。ただし枠からはみ出さないところで止める
+  const fs = wide ? Math.min(fs0*1.45, 84/Math.max(1,len)) : fs0;
   const lines = (len>=8 && !wide) ? wrap2(n) : (len>=11 ? wrap2(n) : [n]);
   const cy = wide ? 52 : 50;
   const txt = lines.length===2
@@ -720,8 +751,10 @@ function buildNav(){
     b.setAttribute("role","tab");
     b.setAttribute("aria-selected", k.id===cur ? "true":"false");
     b.appendChild(document.createTextNode(k.label));
-    const s=document.createElement("span"); s.className="n num"; s.textContent=String(n);
-    b.appendChild(s);
+    if(!COUNTLESS[k.id] && n){
+      const s=document.createElement("span"); s.className="n num"; s.textContent=String(n);
+      b.appendChild(s);
+    }
     b.onclick=()=>{ cur=k.id; render(true); window.scrollTo({top:0}); };
     nav.appendChild(b);
   });
@@ -780,9 +813,14 @@ function render(swap){
   const doneNames=new Set(mine.map(r=>r.name));
   const all = k.master ? k.master.length : doneNames.size;
   const done = k.master ? k.master.filter(m=>doneNames.has(m.name)).length : doneNames.size;
-  countUp(document.getElementById("cntDone"), done);
-  document.getElementById("cntUnit").textContent=k.unit;
-  document.querySelector(".progress").style.display = k.isSpot ? "none" : "flex";
+  const cntBox=document.querySelector(".progress .cnt");
+  if(COUNTLESS[cur]){ if(cntBox) cntBox.style.visibility="hidden"; }
+  else{
+    if(cntBox) cntBox.style.visibility="visible";
+    countUp(document.getElementById("cntDone"), done);
+    document.getElementById("cntUnit").textContent=k.unit;
+  }
+  { const p0=document.querySelector(".progress"); if(p0) p0.style.display = k.isSpot ? "none" : "flex"; }
 
   // 乗った距離（路線に km があるとき）
   if(k.master && k.master.some(m=>m.km)){
@@ -843,8 +881,11 @@ function render(swap){
     });
   },0);
 
-  // 日本地図（都道府県のときだけ）
-  if(cur==="pref" && view==="map"){
+  // 地図は都道府県のときだけ。ほかでは スタンプ帳 として見せる
+  const vw = (view==="map" && cur!=="pref") ? "stamp" : view;
+
+  // 日本地図
+  if(cur==="pref" && vw==="map"){
     main.appendChild(drawMap(mine));
     return;
   }
@@ -871,6 +912,24 @@ function render(swap){
   }
 
   if(k.master){
+    // 路線は 会社でまとめず、北から南の順にそのまま並べる
+    if(cur==="line"){
+      const sec=document.createElement("div"); sec.className="group";
+      const h=document.createElement("h2"); h.appendChild(document.createTextNode("北から南へ"));
+      sec.appendChild(h);
+      if(vw==="stamp"){
+        const grid=document.createElement("div"); grid.className="stamps";
+        k.master.forEach(m=>grid.appendChild(stampFor(m.name, mine.filter(r=>r.name===m.name), m, m.group)));
+        sec.appendChild(grid);
+      }else{
+        const ul=document.createElement("ul");
+        k.master.forEach(m=>ul.appendChild(rowFor(m.name, mine.filter(r=>r.name===m.name), m)));
+        sec.appendChild(ul);
+      }
+      main.appendChild(sec);
+      return;
+    }
+
     const byArea = (sortBy==="area") && k.master.some(m=>m.area);
     const byType = (sortBy==="type") && k.id==="shrine";
     const keyOf = m => byType ? (m.group==="寺" ? "寺" : "神社")
@@ -885,12 +944,12 @@ function render(swap){
       const h=document.createElement("h2");
       const gd=items.filter(m=>doneNames.has(m.name)).length;
       h.appendChild(document.createTextNode(g));
-      if(gd){
+      if(gd && !COUNTLESS[cur]){
         const gn=document.createElement("span"); gn.className="gn num";
         gn.textContent=String(gd); h.appendChild(gn);
       }
       sec.appendChild(h);
-      if(view==="stamp"){
+      if(vw==="stamp"){
         const grid=document.createElement("div"); grid.className="stamps";
         items.forEach(m=>{
           const rs=mine.filter(r=>r.name===m.name);
@@ -1079,8 +1138,11 @@ function openQuick(anchor, opt){
   const mk=(label, on, fn, tint)=>{
     const b=document.createElement("button"); b.className="quick-b"+(on?" on":"");
     const dot=document.createElement("i"); dot.className="qdot";
-    if(tint && on) dot.style.background=tint;
-    if(tint && on) b.style.color=tint;
+    if(tint){
+      dot.style.borderColor=tint;
+      if(on){ dot.style.background=tint; b.style.color=tint; }
+      else { dot.style.background="transparent"; b.style.color=tint; b.style.opacity=".82"; }
+    }
     b.appendChild(dot);
     b.appendChild(document.createTextNode(label));
     b.onclick=async ()=>{ closeQuick(); await fn(); };
@@ -1095,7 +1157,7 @@ function openQuick(anchor, opt){
       }, LV_COLOR[l.v]);
     });
   }else{
-    mk(done ? (PLAIN[cur] ? "乗ってある" : "押してある") : (W.go||"ここに押す"), done, async ()=>{
+    mk(done ? (W.yes||"記録ずみ") : (W.yet||"まだ"), done, async ()=>{
       if(done) await quickRemove(opt);
       else await quickSet(opt, null, anchor);
     });
@@ -1109,18 +1171,7 @@ function openQuick(anchor, opt){
   p.appendChild(more);
 
   document.body.appendChild(p);
-  // 押したものの近くに置く
-  const r=anchor.getBoundingClientRect();
-  const w=Math.min(250, window.innerWidth-24);
-  p.style.width=w+"px";
-  let left=r.left+r.width/2-w/2;
-  left=Math.max(12, Math.min(left, window.innerWidth-w-12));
-  p.style.left=Math.round(left)+"px";
-  const ph=p.offsetHeight;
-  let top=r.bottom+8;
-  if(top+ph > window.innerHeight-12) top=Math.max(12, r.top-ph-8);
-  p.style.top=Math.round(top)+"px";
-
+  // 画面のまんなかに統一 ── 毎回おなじ場所なので、トンタントンと続けて押せる
   quickEl=p;
   requestAnimationFrame(()=>p.classList.add("on"));
   setTimeout(()=>document.addEventListener("pointerdown", quickOutside, true), 0);
