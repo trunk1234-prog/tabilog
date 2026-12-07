@@ -1466,3 +1466,17 @@ body[data-app="michi"] .stamp .stamp-svg{filter:drop-shadow(0 2px 4px rgba(20,70
 body[data-app="michi"] .stamp-cap{font-size:10.5px}
 
 body[data-app="michi"] .stamp-svg{aspect-ratio:1.3}
+
+/* ドライブ道中記は 標識のフォント */
+body[data-app="michi"] h1,
+body[data-app="michi"] h1 button,
+body[data-app="michi"] .group h2,
+body[data-app="michi"] .quick-h,
+body[data-app="michi"] .quick-go,
+body[data-app="michi"] .quick-done,
+body[data-app="michi"] .sheet-head h3,
+body[data-app="michi"] .hero-n,
+body[data-app="michi"] .progress .cnt b,
+body[data-app="michi"] .head-score b{
+  font-family:"BIZ UDPGothic","Hiragino Sans","Zen Kaku Gothic New",sans-serif;font-weight:700;
+}

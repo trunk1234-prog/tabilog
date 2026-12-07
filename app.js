@@ -882,7 +882,7 @@ function sapaSVG(name, o){
       <path d="M20 46 L26 20 h8 l6 26"/><path d="M30 24 v4 M30 32 v4 M30 40 v4"/></g>`;
   }else{
     pic = `<text x="21" y="44" font-size="20" fill="${on}" font-weight="700"
-            font-family="'Zen Kaku Gothic New',sans-serif" text-anchor="middle">P</text>
+            font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" text-anchor="middle">P</text>
       <g stroke="${on}" stroke-width="1.8" stroke-linecap="round" fill="none">
         <path d="M34 24 v7 a2.4 2.4 0 0 0 2.4 2.4 v14"/><path d="M31.4 24 v6"/><path d="M36.6 24 v6"/>
         <path d="M44 24 c2.4 1.6 2.4 6.6 0 8.2 v15.2"/></g>`;
@@ -896,14 +896,14 @@ function sapaSVG(name, o){
   <rect x="55" y="16" width="66" height="13" rx="1.6" fill="${done?c:'none'}" stroke="${c}" stroke-width="1.2"/>
   <text x="88" y="26" font-size="${bs}" fill="${on}" text-anchor="middle"
         letter-spacing="${badge.length>=6?'1':'2.4'}"
-        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(badge)}</text>
+        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(badge)}</text>
   <text x="88" y="${len<=6?46:44}" font-size="${fs}" fill="${ink}" text-anchor="middle"
-        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(n)}</text>
+        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(n)}</text>
   ${o.bot?`<text x="88" y="56" font-size="6" fill="${c}" text-anchor="middle"
         font-family="'Roboto Mono',monospace" opacity=".85">${esc(o.bot)}</text>`:""}
   <rect x="9" y="64" width="112" height="20" rx="1.6" fill="none" stroke="${c}" stroke-width="1.2"/>
   <text x="65" y="78" font-size="8" fill="${ink}" text-anchor="middle" letter-spacing="1"
-        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="500">${foot}</text>
+        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="500">${foot}</text>
 </svg>`;
 }
 function waySignSVG(name, o){
@@ -925,10 +925,10 @@ function waySignSVG(name, o){
   <rect x="4" y="9" width="122" height="82" fill="none" stroke="${g}" stroke-width="2.2"/>
   <rect x="4" y="9" width="122" height="27" fill="${done?'#fff':'none'}" stroke="${g}" stroke-width="2.2"/>
   <text x="65" y="28" font-size="14" fill="${g}" text-anchor="middle" letter-spacing="1.4"
-        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(top)}</text>
+        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(top)}</text>
   <rect x="4" y="36" width="122" height="55" fill="${face}" stroke="${g}" stroke-width="2.2"/>
   <text x="65" y="${68+fs*0.12}" font-size="${fs}" fill="${onFace}" text-anchor="middle" letter-spacing="2"
-        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(sh)}</text>
+        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(sh)}</text>
   ${o.bot?`<text x="65" y="86" font-size="6" fill="${onFace}" text-anchor="middle" opacity=".85"
         font-family="'Roboto Mono',monospace">${esc(o.bot)}</text>`:""}
 </svg>`;
