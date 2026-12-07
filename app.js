@@ -866,8 +866,36 @@ function sapaSVG(name, o){
         <path d="M${x+5} 23 a6 6 0 1 0 -5 9 l-6 7 3 3 7-6 a6 6 0 0 0 9-5"/></g>`;
   const house = x=>`<g stroke="${onG}" stroke-width="2" fill="none" stroke-linejoin="round">
         <path d="M${x-9} 33 L${x} 24 l9 9"/><path d="M${x-6} 32 v10 h12 v-10"/></g>`;
-  if(isMich){ pics = house(42)+cup(76); }
-  else if(isSA){ pics = P(26)+fuel(52)+fork(76)+wr(102); }
+  // 道の駅は 青地の板。白地に黒文字、左に青の四角
+  if(isMich){
+    const BLUE="#0b5fa5";
+    const b = done ? BLUE : "var(--sumi-3)";
+    const paper = done ? "#fff" : "none";
+    const nameInk = done ? "#1b1a17" : "var(--sumi-3)";
+    const fs2 = len<=4?15 : len<=6?12.4 : len<=8?10.2 : len<=10?8.6 : 7.4;
+    return `
+<svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+  <rect x="3" y="8" width="124" height="84" rx="2" fill="${paper}" stroke="${b}" stroke-width="2.2"/>
+  <rect x="9" y="16" width="40" height="40" rx="2" fill="${done?b:'none'}" stroke="${b}" stroke-width="1.6"/>
+  <text x="21" y="44" font-size="20" fill="${done?'#fff':b}" font-weight="700"
+        font-family="'Zen Kaku Gothic New',sans-serif" text-anchor="middle">P</text>
+  <g stroke="${done?'#fff':b}" stroke-width="1.8" stroke-linecap="round" fill="none">
+    <path d="M34 24 v7 a2.4 2.4 0 0 0 2.4 2.4 v14"/><path d="M31.4 24 v6"/><path d="M36.6 24 v6"/>
+    <path d="M44 24 c2.4 1.6 2.4 6.6 0 8.2 v15.2"/>
+  </g>
+  <rect x="55" y="16" width="66" height="13" rx="1.6" fill="${done?b:'none'}" stroke="${b}" stroke-width="1.2"/>
+  <text x="88" y="26" font-size="8.4" fill="${done?'#fff':b}" text-anchor="middle" letter-spacing="2.4"
+        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">道の駅</text>
+  <text x="88" y="${len<=6?46:44}" font-size="${fs2}" fill="${nameInk}" text-anchor="middle"
+        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(n)}</text>
+  ${o.bot?`<text x="88" y="56" font-size="6" fill="${b}" text-anchor="middle"
+        font-family="'Roboto Mono',monospace" opacity=".85">${esc(o.bot)}</text>`:""}
+  <rect x="9" y="64" width="112" height="20" rx="1.6" fill="none" stroke="${b}" stroke-width="1.2"/>
+  <text x="65" y="78" font-size="8" fill="${nameInk}" text-anchor="middle" letter-spacing="1"
+        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="500">${done?"立ち寄りずみ":"この先"}</text>
+</svg>`;
+  }
+  if(isSA){ pics = P(26)+fuel(52)+fork(76)+wr(102); }
   else { pics = P(40)+cup(80); }
   return `
 <svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
