@@ -814,7 +814,12 @@ function stampFor(name, rs, master, group){
     done
   });
   const cap=document.createElement("span"); cap.className="stamp-cap";
-  cap.textContent = name;
+  if(master && master.area){
+    const ken=document.createElement("span"); ken.className="cap-ken";
+    ken.textContent=String(master.area).split(/[\s　]/)[0];
+    cap.appendChild(ken);
+  }
+  cap.appendChild(document.createTextNode(name));
   b.appendChild(cap);
   if(rs.length>1){
     const t=document.createElement("span"); t.className="stamp-times num";

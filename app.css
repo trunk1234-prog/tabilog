@@ -596,9 +596,11 @@ body[data-app="keiken"] .row{gap:16px}
 }
 .stamp-svg{width:100%;aspect-ratio:1;display:block}
 .stamp-cap{
-  font-size:10px;letter-spacing:.04em;color:var(--sumi-3);line-height:1.4;
+  font-size:10px;letter-spacing:.04em;color:var(--sumi-3);line-height:1.5;
   text-align:center;overflow-wrap:anywhere;
 }
+.cap-ken{display:block;font-size:9px;letter-spacing:.1em;color:var(--sumi-3);opacity:.75}
+.stamp.done .cap-ken{color:var(--shu-ink);opacity:.9}
 .stamp.done .stamp-cap{color:var(--sumi-2)}
 .stamp-times{
   position:absolute;right:2px;top:2px;min-width:17px;height:17px;border-radius:99px;
