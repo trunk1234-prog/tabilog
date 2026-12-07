@@ -1355,8 +1355,9 @@ body[data-app="michi"] .quick-go{
 /* 鉄道 ── 駅は硬券、路線は線路 */
 body[data-app="tetsu"] .stamps{grid-template-columns:repeat(2,1fr);gap:16px 12px}
 body[data-app="tetsu"] .stamp-svg{aspect-ratio:1.6}
-body[data-app="tetsu"] .stamp[data-kind="line"] .stamp-svg{aspect-ratio:2}
-body[data-app="tetsu"] .stamps.lines{grid-template-columns:1fr;gap:12px}
+
+body[data-app="tetsu"] .stamps.lines{grid-template-columns:repeat(2,1fr);gap:18px 14px}
+body[data-app="tetsu"] .stamps.lines .stamp-svg{aspect-ratio:1}
 
 /* 地図でさがす */
 .geomap{position:fixed;inset:0;z-index:90;background:var(--paper);display:flex;flex-direction:column}

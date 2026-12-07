@@ -768,32 +768,40 @@ function kippuSVG(name, o){
 </svg>`;
 }
 function railSVG(name, o){
-  // 線路 ── レールと枕木でくくる
+  // 線路の輪 ── 外周がレールと枕木になった丸いスタンプ
   const done=!!o.done, ink = done ? "var(--shu)" : "var(--sumi-3)";
   const op = done ? "1" : ".48";
-  const n=name;
+  const n=name.replace(/新幹線$/,"");
+  const isSk = /新幹線$/.test(name);
   const len=[...n].length;
-  const fs = len<=4?17 : len<=6?14 : len<=8?11.5 : 9.6;
+  const fs = len<=2?28 : len<=3?23 : len<=4?18.5 : len<=5?15.5 : len<=7?12.5 : 10.5;
   const sub=(o.top||""), memo=(o.memo||"");
-  const ties=Array.from({length:17},(_,i)=>
-    `<rect x="${7+i*11}" y="14" width="3.4" height="72" fill="${ink}" opacity=".55"/>`).join("");
+  const R1=46.5, R2=37.5;
+  let ties="";
+  for(let i=0;i<40;i++){
+    const a=(Math.PI*2/40)*i;
+    const x1=50+Math.cos(a)*R2, y1=50+Math.sin(a)*R2;
+    const x2=50+Math.cos(a)*R1, y2=50+Math.sin(a)*R1;
+    ties+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${ink}" stroke-width="1.5" opacity=".6"/>`;
+  }
+  const uid="r"+Math.random().toString(36).slice(2,7);
   return `
-<svg viewBox="0 0 200 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+<svg viewBox="0 0 100 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+  <defs><path id="${uid}b" d="M 50,50 m -28,0 a 28,28 0 0,0 56,0" fill="none"/></defs>
   ${ties}
-  <rect x="2" y="22" width="196" height="4" fill="${ink}"/>
-  <rect x="2" y="74" width="196" height="4" fill="${ink}"/>
-  <rect x="26" y="34" width="148" height="32" rx="3"
-        fill="var(--paper)" stroke="${ink}" stroke-width="2"/>
+  <circle cx="50" cy="50" r="${R1}" fill="none" stroke="${ink}" stroke-width="2.6"/>
+  <circle cx="50" cy="50" r="${R2}" fill="none" stroke="${ink}" stroke-width="2.6"/>
+  <circle cx="50" cy="50" r="33" fill="${done?'var(--paper)':'none'}" stroke="none"/>
   <g text-anchor="middle" font-family="'Shippori Mincho','Hiragino Mincho ProN',serif" font-weight="600">
-    <text x="100" y="${54+fs*0.1}" font-size="${fs}" fill="${ink}" letter-spacing="1">${esc(n)}</text>
+    ${isSk?`<text x="50" y="35" font-size="6.6" fill="${ink}" letter-spacing="1.6">新幹線</text>`:""}
+    <text x="50" y="${(isSk?54:53)+fs*0.14}" font-size="${fs}" fill="${ink}" letter-spacing="1">${esc(n)}</text>
+    ${sub?`<text x="50" y="68" font-size="5.8" fill="${ink}" letter-spacing="0.8"
+        font-family="'Zen Kaku Gothic New',sans-serif" opacity=".85">${esc(sub)}</text>`:""}
+    ${memo?`<text font-size="5.2" fill="${ink}" letter-spacing="0.4" opacity=".8"
+        font-family="'Zen Kaku Gothic New',sans-serif"><textPath href="#${uid}b" startOffset="50%">${esc(memo)}</textPath></text>`:""}
   </g>
-  ${sub?`<text x="100" y="15" font-size="7" fill="${ink}" text-anchor="middle" letter-spacing="1.4"
-      font-family="'Zen Kaku Gothic New',sans-serif">${esc(sub)}</text>`:""}
-  ${memo?`<text x="100" y="94" font-size="6.6" fill="${ink}" text-anchor="middle" letter-spacing="0.8"
-      font-family="'Zen Kaku Gothic New',sans-serif">${esc(memo)}</text>`:""}
 </svg>`;
 }
-
 function stampSVG(name, opts){
   if((opts&&opts.shape)==="boarding") return boardingSVG(name, opts||{});
   if((opts&&opts.shape)==="kippu") return kippuSVG(name, opts||{});
