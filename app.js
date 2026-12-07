@@ -626,10 +626,34 @@ function checkMilestone(kindId){
   }
 }
 
+function dropRing(el){
+  const r=el.getBoundingClientRect();
+  const d=document.createElement("div"); d.className="drop-ring";
+  d.style.left=(r.left+r.width/2)+"px";
+  d.style.top=(r.top+r.height/2)+"px";
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(), 700);
+}
+
+// 消したものを1つだけ覚えておく（もどす 用）
+let lastRemoved=null;
+async function undoRemove(){
+  if(!lastRemoved) return;
+  const rec=Object.assign({}, lastRemoved); lastRemoved=null;
+  rec._id=null;
+  await save(rec); render(true); toast("もどしました");
+}
+
 let toastT=null;
-function toast(msg){
+function toast(msg, fn, label){
   const el=document.getElementById("toast"); if(!el) return;
   el.textContent=msg; el.hidden=false;
+  if(fn){
+    const b=document.createElement("button"); b.className="toast-undo";
+    b.textContent=label||"もどす";
+    b.onclick=()=>{ el.classList.remove("on"); setTimeout(()=>{el.hidden=true;},260); fn(); };
+    el.appendChild(b);
+  }
   requestAnimationFrame(()=>el.classList.add("on"));
   clearTimeout(toastT);
   toastT=setTimeout(()=>{
@@ -1219,7 +1243,16 @@ function spotRow(r){
   const del=document.createElement("button"); del.className="swipe-del";
   del.setAttribute("aria-label","このピンを消す");
   del.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M9.4 7V4.8h5.2V7M6.4 7l1 13.2h9.2L17.6 7"/><path d="M10.2 10.6v6.4M13.8 10.6v6.4"/></svg>';
-  del.onclick=async (e)=>{ e.stopPropagation(); await remove({_id:r._id}); toast("消しました"); };
+  del.onclick=async (e)=>{
+    e.stopPropagation();
+    dropRing(li);
+    lastRemoved=Object.assign({}, r);
+    li.classList.add("gone");
+    setTimeout(async ()=>{
+      await remove({_id:r._id});
+      toast("消しました", undoRemove, "もどす");
+    }, 230);
+  };
   li.appendChild(del);
   const b=document.createElement("button"); b.className="row swipe-body"+(r.name?"":" pend");
   const mk=document.createElement("span"); mk.className="mark"+(r.name?" done":"");
