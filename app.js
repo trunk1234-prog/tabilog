@@ -907,35 +907,32 @@ function sapaSVG(name, o){
 </svg>`;
 }
 function waySignSVG(name, o){
-  // 高速道路の案内標識 ── 緑地に白文字、左に路線番号
+  // 高速道路の標識 ── 上は白地に緑の路線番号、下は緑地に白の路線名
   const done=!!o.done;
   const G="var(--road-green)";
   const op = done ? "1" : ".5";
+  const g  = done ? G : "var(--sumi-3)";
   const face = done ? G : "none";
-  const ink  = done ? "#fff" : "var(--sumi-3)";
-  const line = done ? "#fff" : "var(--sumi-3)";
+  const onFace = done ? "#fff" : "var(--sumi-3)";
   const no = (typeof EX_NO!=="undefined" && EX_NO[name]) || "";
-  const n = name.replace(/(自動車道|高速道路)$/,"");
-  const len=[...n].length;
-  const fs = len<=3?21 : len<=4?18 : len<=5?15.4 : len<=6?13.4 : len<=8?10.8 : 9.2;
-  const seg = o.memo || "";
-  const nx = no ? 76 : 65;
+  const nick = (typeof EX_NICK!=="undefined" && EX_NICK[name]) || "";
+  const sh = nick || name.replace(/自動車道$/,"道").replace(/高速道路$/,"").replace(/道路$/,"");
+  const len=[...sh].length;
+  const fs = len<=2?30 : len<=3?26 : len<=4?21 : len<=5?17.5 : len<=6?15 : len<=8?11.6 : 9.8;
+  const top = no || "高速";
   return `
 <svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
-  <rect x="3" y="10" width="124" height="80" rx="5" fill="${face}" stroke="${line}" stroke-width="2.4"/>
-  <rect x="7.5" y="14.5" width="115" height="71" rx="3" fill="none" stroke="${line}" stroke-width="1.2"/>
-  ${no?`<path d="M14 50 L22 33 h18 l8 17 -8 17 h-18 Z" fill="none" stroke="${line}" stroke-width="2"/>
-        <text x="31" y="56" font-size="${no.length>=3?12:15}" fill="${ink}" text-anchor="middle"
-          font-family="'Roboto Mono',monospace" font-weight="500" letter-spacing="0.5">${esc(no)}</text>`:""}
-  <text x="${nx}" y="${seg?52:56}" font-size="${fs}" fill="${ink}" text-anchor="middle"
-        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700" letter-spacing="1">${esc(n)}</text>
-  ${seg?`<text x="${nx}" y="66" font-size="6.4" fill="${ink}" text-anchor="middle" opacity=".9"
-        font-family="'Zen Kaku Gothic New',sans-serif" letter-spacing="0.5">${esc(seg)}</text>`:""}
-  ${o.bot?`<text x="${nx}" y="78" font-size="6" fill="${ink}" text-anchor="middle" opacity=".8"
+  <rect x="4" y="9" width="122" height="82" fill="none" stroke="${g}" stroke-width="2.2"/>
+  <rect x="4" y="9" width="122" height="27" fill="${done?'#fff':'none'}" stroke="${g}" stroke-width="2.2"/>
+  <text x="65" y="28" font-size="14" fill="${g}" text-anchor="middle" letter-spacing="1.4"
+        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(top)}</text>
+  <rect x="4" y="36" width="122" height="55" fill="${face}" stroke="${g}" stroke-width="2.2"/>
+  <text x="65" y="${68+fs*0.12}" font-size="${fs}" fill="${onFace}" text-anchor="middle" letter-spacing="2"
+        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(sh)}</text>
+  ${o.bot?`<text x="65" y="86" font-size="6" fill="${onFace}" text-anchor="middle" opacity=".85"
         font-family="'Roboto Mono',monospace">${esc(o.bot)}</text>`:""}
 </svg>`;
 }
-
 function stampSVG(name, opts){
   if((opts&&opts.shape)==="boarding") return boardingSVG(name, opts||{});
   if(cur==="expressway") return waySignSVG(name, opts||{});
