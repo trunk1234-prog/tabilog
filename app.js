@@ -673,7 +673,7 @@ const COUNTLESS = {shrine:true};
 const SHAPE = {
   shrine:"circle", spot:"circle", port:"circle-dot",
   pref:"square", city:"square",
-  line:"ticket", station:"ticket",
+  line:"rail", station:"kippu",
   flight:"boarding", airport:"boarding",
   expressway:"shield", michinoeki:"shield", sapa:"shield"
 };
@@ -721,8 +721,59 @@ function boardingSVG(name, o){
 </svg>`;
 }
 
+function kippuSVG(name, o){
+  // 硬券 ── 厚紙の切符。左右に改札鋏の切り欠き
+  const done=!!o.done, ink = done ? "var(--shu)" : "var(--sumi-3)";
+  const op = done ? "1" : ".48";
+  const n=name.replace(/駅$/,"");
+  const len=[...n].length;
+  const fs = len<=2?30 : len<=3?25 : len<=4?20 : len<=5?16.5 : len<=7?13 : 11;
+  const sub=(o.top||""), date=(o.bot||"");
+  return `
+<svg viewBox="0 0 160 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+  <rect x="3" y="3" width="154" height="94" fill="${done?'var(--paper-2)':'none'}" stroke="${ink}" stroke-width="2.4"/>
+  <rect x="8" y="8" width="144" height="84" fill="none" stroke="${ink}" stroke-width="0.8"/>
+  <path d="M3 38 a7 7 0 0 0 0 24" fill="var(--paper)" stroke="${ink}" stroke-width="2"/>
+  <path d="M157 38 a7 7 0 0 1 0 24" fill="var(--paper)" stroke="${ink}" stroke-width="2"/>
+  <g text-anchor="middle" font-family="'Shippori Mincho','Hiragino Mincho ProN',serif" font-weight="600">
+    ${sub?`<text x="80" y="26" font-size="7.2" fill="${ink}" letter-spacing="1.4">${esc(sub)}</text>`:""}
+    <text x="80" y="${56+fs*0.16}" font-size="${fs}" fill="${ink}" letter-spacing="1.4">${esc(n)}</text>
+    <text x="80" y="72" font-size="7" fill="${ink}" letter-spacing="2">駅</text>
+    ${date?`<text x="80" y="86" font-size="7" fill="${ink}" font-family="'Roboto Mono',monospace">${esc(date)}</text>`:""}
+  </g>
+</svg>`;
+}
+function railSVG(name, o){
+  // 線路 ── レールと枕木でくくる
+  const done=!!o.done, ink = done ? "var(--shu)" : "var(--sumi-3)";
+  const op = done ? "1" : ".48";
+  const n=name;
+  const len=[...n].length;
+  const fs = len<=4?17 : len<=6?14 : len<=8?11.5 : 9.6;
+  const sub=(o.top||""), memo=(o.memo||"");
+  const ties=Array.from({length:17},(_,i)=>
+    `<rect x="${7+i*11}" y="14" width="3.4" height="72" fill="${ink}" opacity=".55"/>`).join("");
+  return `
+<svg viewBox="0 0 200 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+  ${ties}
+  <rect x="2" y="22" width="196" height="4" fill="${ink}"/>
+  <rect x="2" y="74" width="196" height="4" fill="${ink}"/>
+  <rect x="26" y="34" width="148" height="32" rx="3"
+        fill="var(--paper)" stroke="${ink}" stroke-width="2"/>
+  <g text-anchor="middle" font-family="'Shippori Mincho','Hiragino Mincho ProN',serif" font-weight="600">
+    <text x="100" y="${54+fs*0.1}" font-size="${fs}" fill="${ink}" letter-spacing="1">${esc(n)}</text>
+  </g>
+  ${sub?`<text x="100" y="15" font-size="7" fill="${ink}" text-anchor="middle" letter-spacing="1.4"
+      font-family="'Zen Kaku Gothic New',sans-serif">${esc(sub)}</text>`:""}
+  ${memo?`<text x="100" y="94" font-size="6.6" fill="${ink}" text-anchor="middle" letter-spacing="0.8"
+      font-family="'Zen Kaku Gothic New',sans-serif">${esc(memo)}</text>`:""}
+</svg>`;
+}
+
 function stampSVG(name, opts){
   if((opts&&opts.shape)==="boarding") return boardingSVG(name, opts||{});
+  if((opts&&opts.shape)==="kippu") return kippuSVG(name, opts||{});
+  if((opts&&opts.shape)==="rail") return railSVG(name, opts||{});
   const o=opts||{};
   const shape=o.shape||"circle";
   const top=(o.top||"").slice(0,16);
@@ -1091,7 +1142,7 @@ function render(swap){
       const h=document.createElement("h2"); h.appendChild(document.createTextNode("北から南へ"));
       sec.appendChild(h);
       if(vw==="stamp"){
-        const grid=document.createElement("div"); grid.className="stamps";
+        const grid=document.createElement("div"); grid.className="stamps lines";
         k.master.forEach(m=>grid.appendChild(stampFor(m.name, mine.filter(r=>r.name===m.name), m, m.group)));
         sec.appendChild(grid);
       }else{
@@ -1143,16 +1194,23 @@ function render(swap){
   }else{
     const sec=document.createElement("div"); sec.className="group";
     const h=document.createElement("h2"); h.textContent=(words(cur).yes||"記録ずみ"); sec.appendChild(h);
-    const ul=document.createElement("ul");
     const names=[...doneNames];
     if(!names.length){
-      const li=document.createElement("li"); const p=document.createElement("p");
+      const p=document.createElement("p");
       p.className="empty";
       p.textContent=(W.empty||"まだ、ひとつも。")+"\n下の「"+W.gps+"」か「"+W.add+"」から。";
-      li.appendChild(p); ul.appendChild(li);
+      sec.appendChild(p);
+    }else if(vw==="stamp"){
+      const grid=document.createElement("div");
+      grid.className="stamps"+(cur==="line"?" lines":"");
+      names.forEach(nm=>grid.appendChild(stampFor(nm, mine.filter(r=>r.name===nm), null, "")));
+      sec.appendChild(grid);
+    }else{
+      const ul=document.createElement("ul");
+      names.forEach(nm=>ul.appendChild(rowFor(nm, mine.filter(r=>r.name===nm), null)));
+      sec.appendChild(ul);
     }
-    names.forEach(nm=>ul.appendChild(rowFor(nm, mine.filter(r=>r.name===nm), null)));
-    sec.appendChild(ul); main.appendChild(sec);
+    main.appendChild(sec);
   }
 }
 
@@ -1200,6 +1258,7 @@ function stampFor(name, rs, master, group){
     shape: SHAPE[cur] || "circle",
     code: master && master.code ? master.code : "",
     area: master && master.area ? master.area : (group||""),
+    memo: master && master.memo ? (master.memo + (master.km? "　"+master.km.toFixed(1)+"km" : "")) : "",
     color: lvl ? LV_COLOR[lvl] : null,
     top: master && master.code ? master.code
          : ((sortBy==="area"||sortBy==="type") && master && master.area
@@ -1313,12 +1372,24 @@ async function nearbyOSM(lat,lng,kindId,radius){
   const sel=OSM_Q[kindId] || OSM_Q.spot;
   const r=radius||1500;
   const q=`[out:json][timeout:12];(nwr(around:${r},${lat},${lng})${sel};);out center tags 40;`;
-  const res=await fetch("https://overpass-api.de/api/interpreter",
-    {method:"POST",
-     headers:{"Content-Type":"application/x-www-form-urlencoded"},
-     body:"data="+encodeURIComponent(q)});
-  if(!res.ok) throw new Error("osm "+res.status);
-  const d=await res.json();
+  // 混んでいることがあるので、別のところも試す
+  const MIRRORS=[
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.osm.jp/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter"
+  ];
+  let d=null, lastErr=null;
+  for(const url of MIRRORS){
+    try{
+      const res=await fetch(url,{method:"POST",
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:"data="+encodeURIComponent(q)});
+      if(!res.ok){ lastErr=new Error("osm "+res.status); continue; }
+      d=await res.json(); break;
+    }catch(e){ lastErr=e; }
+  }
+  if(!d) throw (lastErr||new Error("osm"));
   const out=[];
   (d.elements||[]).forEach(e=>{
     const t=e.tags||{};
@@ -1335,6 +1406,76 @@ async function nearbyOSM(lat,lng,kindId,radius){
   const seen={};
   return out.filter(x=>{ if(seen[x.name]) return false; seen[x.name]=1; return true; })
             .sort((a,b)=>a.d-b.d).slice(0,24);
+}
+
+
+/* ---------- 地図でさがす（iPhone 版） ----------
+   地図を動かして、見えているところの 神社・SA・駅 を拾う。
+   タップするとチェックインできる。
+   ------------------------------------------------- */
+let LMAP=null, LLAYER=null;
+function openGeoMap(lat,lng){
+  if(typeof L==="undefined"){ toast("地図はこの画面では使えません"); return false; }
+  let box=document.getElementById("geomap");
+  if(!box){
+    box=document.createElement("div"); box.id="geomap"; box.className="geomap";
+    box.innerHTML =
+      '<div class="geomap-head">'+
+        '<button class="geomap-x" aria-label="閉じる">'+
+          '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>'+
+        '</button>'+
+        '<span class="geomap-t"></span>'+
+      '</div>'+
+      '<div class="geomap-canvas" id="geomapCanvas"></div>'+
+      '<div class="geomap-foot">'+
+        '<button class="geomap-find" id="geomapFind">このへんをさがす</button>'+
+        '<small>地図＝OpenStreetMap</small>'+
+      '</div>';
+    document.body.appendChild(box);
+    box.querySelector(".geomap-x").onclick=()=>{ box.hidden=true; };
+  }
+  box.hidden=false;
+  box.querySelector(".geomap-t").textContent=kind(cur).label+"をさがす";
+  if(!LMAP){
+    LMAP=L.map("geomapCanvas",{zoomControl:true,attributionControl:false}).setView([lat,lng],15);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(LMAP);
+    LLAYER=L.layerGroup().addTo(LMAP);
+    document.getElementById("geomapFind").onclick=()=>loadGeoMarks();
+  }else{
+    LMAP.setView([lat,lng],15);
+    setTimeout(()=>LMAP.invalidateSize(),60);
+  }
+  setTimeout(()=>LMAP.invalidateSize(),120);
+  // いまここ
+  L.circleMarker([lat,lng],{radius:7,color:"#1d7fc4",fillColor:"#1d7fc4",fillOpacity:.9,weight:2}).addTo(LLAYER);
+  loadGeoMarks();
+  return true;
+}
+async function loadGeoMarks(){
+  if(!LMAP) return;
+  const c=LMAP.getCenter();
+  const b=LMAP.getBounds();
+  const r=Math.min(6000, Math.round(hav(c.lat,c.lng,b.getNorth(),c.lng)*1000)+200);
+  const btn=document.getElementById("geomapFind");
+  btn.disabled=true; btn.textContent="さがしています…";
+  try{
+    const list=await nearbyOSM(c.lat,c.lng,cur,r);
+    LLAYER.clearLayers();
+    L.circleMarker([c.lat,c.lng],{radius:5,color:"#8a98ab",fillOpacity:.6,weight:1}).addTo(LLAYER);
+    list.forEach(m=>{
+      const got=records.some(x=>x.kind===cur && x.name===m.name);
+      const mk=L.marker([m.lat,m.lng],{
+        icon:L.divIcon({className:"geo-pin"+(got?" got":""),
+          html:'<i></i><b>'+esc(m.name)+'</b>', iconSize:[1,1]})
+      }).addTo(LLAYER);
+      mk.on("click", ()=>{
+        document.getElementById("geomap").hidden=true;
+        openQuick(document.getElementById("btnSpot"), {name:m.name, master:{lat:m.lat,lng:m.lng}, rs:records.filter(x=>x.kind===cur&&x.name===m.name)});
+      });
+    });
+    btn.textContent = list.length? ("このへんをさがす（"+list.length+"）") : "このへんには見つかりません";
+  }catch(e){ btn.textContent="うまく引けませんでした"; }
+  btn.disabled=false;
 }
 
 /* ---------- 小さな地図（ここ、が分かる） ---------- */
@@ -1977,13 +2118,14 @@ document.getElementById("btnSpot").onclick=function(){
   getFix(async pos=>{
     const lat=pos.coords.latitude, lng=pos.coords.longitude;
 
-    // まわりの場所を地図のデータから引く
+    // 地図を開く（使えないときは 一覧で）
+    btn.classList.remove("busy"); btn.disabled=false;
+    setStatus("");
+    if(openGeoMap(lat,lng)) return;
     try{
-      setStatus("まわりを見ています…");
       const list=await nearbyOSM(lat,lng,cur);
-      btn.classList.remove("busy"); btn.disabled=false;
-      if(list.length){ showNearby(list, lat, lng); setStatus(""); return; }
-    }catch(e){ /* 外へ出られないときは、そのままピンを打つ */ }
+      if(list.length){ showNearby(list, lat, lng); return; }
+    }catch(e){}
     btn.classList.remove("busy"); btn.disabled=false;
     const rec={kind:"spot", name:"", date:today(), level:null, proof:"gps",
                lat, lng, extra:{}, photoId:null, yukari:null, _id:null,

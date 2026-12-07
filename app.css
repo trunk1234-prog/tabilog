@@ -1351,3 +1351,36 @@ body[data-app="michi"] .quick-go{
   border-top:1px solid var(--keisen-2);color:var(--sumi-2);font-size:13px;letter-spacing:.14em;
 }
 .quick-cancel:active{background:var(--paper-2)}
+
+/* 鉄道 ── 駅は硬券、路線は線路 */
+body[data-app="tetsu"] .stamps{grid-template-columns:repeat(2,1fr);gap:16px 12px}
+body[data-app="tetsu"] .stamp-svg{aspect-ratio:1.6}
+body[data-app="tetsu"] .stamp[data-kind="line"] .stamp-svg{aspect-ratio:2}
+body[data-app="tetsu"] .stamps.lines{grid-template-columns:1fr;gap:12px}
+
+/* 地図でさがす */
+.geomap{position:fixed;inset:0;z-index:90;background:var(--paper);display:flex;flex-direction:column}
+.geomap[hidden]{display:none!important}
+.geomap-head{display:flex;align-items:center;gap:12px;padding:14px 16px;
+  border-bottom:1px solid var(--keisen);background:var(--paper)}
+.geomap-x{width:32px;height:32px;border-radius:99px;border:1px solid var(--keisen);
+  background:var(--paper);color:var(--sumi-2);display:flex;align-items:center;justify-content:center}
+.geomap-t{font-size:15px;font-weight:600;letter-spacing:.1em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN",serif}
+.geomap-canvas{flex:1;min-height:0}
+.geomap-foot{display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--keisen);background:var(--paper)}
+.geomap-find{width:100%;max-width:420px;padding:14px;border-radius:var(--r);
+  border:1px solid var(--shu);background:var(--shu);color:var(--on-shu);
+  font-size:14px;font-weight:600;letter-spacing:.14em}
+.geomap-find[disabled]{opacity:.6}
+.geomap-foot small{font-size:9.5px;color:var(--sumi-3);letter-spacing:.06em}
+.geo-pin{position:relative}
+.geo-pin i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:99px;
+  background:var(--paper);border:3px solid var(--shu);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.geo-pin.got i{background:var(--shu)}
+.geo-pin b{position:absolute;left:12px;top:-10px;white-space:nowrap;font-size:11px;
+  background:var(--paper);color:var(--sumi);padding:2px 6px;border-radius:3px;
+  border:1px solid var(--keisen);font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.leaflet-container{font-family:"Zen Kaku Gothic New",sans-serif}
