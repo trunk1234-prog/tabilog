@@ -699,7 +699,7 @@ const SHAPE = {
   pref:"square", city:"square",
   line:"rail", station:"kippu",
   flight:"boarding", airport:"boarding",
-  expressway:"sign", michinoeki:"sign", sapa:"sign"
+  expressway:"sign", michinoeki:"sapa", sapa:"sapa"
 };
 // 経県値の5段階（色は飾り。段階の言葉も必ず出す＝色だけに頼らない）
 const LV_COLOR = {5:"#b5362a", 4:"#c47a1c", 3:"#3f7f4c", 2:"#2d6f99", 1:"#7d8288"};
@@ -837,9 +837,55 @@ function signSVG(name, o){
         stroke-linecap="round" stroke-linejoin="round" opacity="${done?'.95':'.55'}"/>
 </svg>`;
 }
+function sapaSVG(name, o){
+  // SA・PA の標識 ── 上に緑地のピクトグラム、下に白地の名前と矢印
+  const done=!!o.done;
+  const GREEN="#0f8a4a";
+  const op = done ? "1" : ".5";
+  const g  = done ? GREEN : "var(--sumi-3)";
+  const onG= "#fff";
+  const n=name.replace(/^道の駅\s*/,"").replace(/(サービスエリア|SA|パーキングエリア|PA)$/,"");
+  const isSA=/SA|サービスエリア/.test(name);
+  const isMich=/道の駅/.test(name) || cur==="michinoeki";
+  const len=[...n].length;
+  const fs = len<=3?17 : len<=4?14.6 : len<=5?12.6 : len<=6?11 : len<=8?9 : 7.6;
+  // ピクトグラム
+  let pics="";
+  const P = x=>`<text x="${x}" y="40" font-size="26" fill="${onG}" font-weight="700"
+        font-family="'Zen Kaku Gothic New',sans-serif" text-anchor="middle">P</text>`;
+  const fork = x=>`<g stroke="${onG}" stroke-width="2.1" stroke-linecap="round" fill="none">
+        <path d="M${x-4} 22 v8 a3 3 0 0 0 3 3 v8"/><path d="M${x-7} 22 v7"/><path d="M${x-1} 22 v7"/>
+        <path d="M${x+6} 22 c3 2 3 8 0 10 v8"/></g>`;
+  const cup = x=>`<g stroke="${onG}" stroke-width="2" fill="none" stroke-linecap="round">
+        <path d="M${x-7} 25 h12 v7 a6 6 0 0 1 -12 0 Z"/><path d="M${x+5} 27 a4 4 0 0 1 0 5"/>
+        <path d="M${x-8} 41 h15"/></g>`;
+  const fuel = x=>`<g stroke="${onG}" stroke-width="2" fill="none" stroke-linecap="round">
+        <rect x="${x-7}" y="22" width="10" height="19" rx="1.6"/><path d="M${x-7} 29 h10"/>
+        <path d="M${x+3} 26 h3 v11 a2.4 2.4 0 0 0 2.4 2.4"/></g>`;
+  const wr = x=>`<g stroke="${onG}" stroke-width="2" fill="none" stroke-linecap="round">
+        <path d="M${x+5} 23 a6 6 0 1 0 -5 9 l-6 7 3 3 7-6 a6 6 0 0 0 9-5"/></g>`;
+  const house = x=>`<g stroke="${onG}" stroke-width="2" fill="none" stroke-linejoin="round">
+        <path d="M${x-9} 33 L${x} 24 l9 9"/><path d="M${x-6} 32 v10 h12 v-10"/></g>`;
+  if(isMich){ pics = house(42)+cup(76); }
+  else if(isSA){ pics = P(26)+fuel(52)+fork(76)+wr(102); }
+  else { pics = P(40)+cup(80); }
+  return `
+<svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+  <rect x="3" y="5" width="124" height="48" rx="2" fill="${done?g:'none'}" stroke="${g}" stroke-width="2"/>
+  ${done?pics:pics.replace(/#fff/g,"var(--sumi-3)")}
+  <rect x="3" y="55" width="124" height="40" rx="2" fill="${done?'#fff':'none'}" stroke="${g}" stroke-width="2"/>
+  <path d="M26 86 L26 66 L13 76 Z" fill="${g}"/>
+  <text x="80" y="${(len<=6?79:77)}" font-size="${fs}" fill="${g}" text-anchor="middle"
+        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700" letter-spacing="0.6">${esc(n)}</text>
+  ${o.bot?`<text x="80" y="90" font-size="6" fill="${g}" text-anchor="middle"
+        font-family="'Roboto Mono',monospace" opacity=".8">${esc(o.bot)}</text>`:""}
+</svg>`;
+}
+
 function stampSVG(name, opts){
   if((opts&&opts.shape)==="boarding") return boardingSVG(name, opts||{});
   if((opts&&opts.shape)==="sign") return signSVG(name, opts||{});
+  if((opts&&opts.shape)==="sapa") return sapaSVG(name, opts||{});
   if((opts&&opts.shape)==="kippu") return kippuSVG(name, opts||{});
   if((opts&&opts.shape)==="rail") return railSVG(name, opts||{});
   const o=opts||{};
