@@ -519,37 +519,90 @@ async function remove(rec){
 
 
 /* ---------- スタンプを組む ----------
-   1個ずつ絵を描く代わりに、名前をデカデカと入れて、
-   まわりを同じ意匠で囲む。押したら朱、まだなら淡い輪郭。
-   ------------------------------------------------------- */
+   1個ずつ絵を描く代わりに、名前をデカデカと入れて、まわりを同じ意匠で囲む。
+   形は種類ごとに変える（丸・角印・硬券・荷札・盾）。
+   ---------------------------------------------------------- */
+const SHAPE = {
+  shrine:"circle", spot:"circle", port:"circle-dot",
+  pref:"square", city:"square",
+  line:"ticket", station:"ticket",
+  flight:"tag", airport:"tag",
+  expressway:"shield", michinoeki:"shield", sapa:"shield"
+};
+// 経県値の5段階（色は飾り。段階の言葉も必ず出す＝色だけに頼らない）
+const LV_COLOR = {5:"#b5362a", 4:"#c47a1c", 3:"#3f7f4c", 2:"#2d6f99", 1:"#7d8288"};
+
 function stampSVG(name, opts){
   const o=opts||{};
+  const shape=o.shape||"circle";
   const top=(o.top||"").slice(0,16);
   const bot=(o.bot||"").slice(0,16);
   const done=!!o.done;
-  const n=name.replace(/[（(].*$/,"");          // かっこの中は落とす
-  const len=[...n].length;
-  const fs = len<=2?30 : len<=3?24 : len<=4?19 : len<=5?15.5 : len<=6?13 : len<=7?11.2 : len<=10?15 : 12.5;
-  const uid="s"+Math.random().toString(36).slice(2,8);
-  const col = done ? "var(--shu)" : "var(--sumi-3)";
+  const col = o.color || (done ? "var(--shu)" : "var(--sumi-3)");
   const op  = done ? "1" : ".42";
-  const lines = len>=8 ? wrap2(n) : [n];
-  const body = lines.length===2
-    ? `<text x="50" y="${48}" font-size="${fs}" fill="${col}">${esc(lines[0])}</text>
-       <text x="50" y="${48+fs*1.18}" font-size="${fs}" fill="${col}">${esc(lines[1])}</text>`
-    : `<text x="50" y="${54+fs*0.06}" font-size="${fs}" fill="${col}">${esc(n)}</text>`;
+  const n=name.replace(/[（(].*$/,"");
+  const len=[...n].length;
+  const wide = (shape==="ticket");
+  const uid="s"+Math.random().toString(36).slice(2,8);
+
+  // 横長（硬券）とそれ以外で、字の入る幅が違う
+  const base = wide ? 1.35 : 1;
+  const fs = (len<=2?30 : len<=3?24 : len<=4?19 : len<=5?15.5 : len<=6?13 : len<=7?11.2 : len<=10?15 : 12.5) * base;
+  const lines = (len>=8 && !wide) ? wrap2(n) : (len>=11 ? wrap2(n) : [n]);
+  const cy = wide ? 52 : 50;
+  const txt = lines.length===2
+    ? `<text x="50" y="${cy-2}" font-size="${fs}" fill="${col}">${esc(lines[0])}</text>
+       <text x="50" y="${cy-2+fs*1.18}" font-size="${fs}" fill="${col}">${esc(lines[1])}</text>`
+    : `<text x="50" y="${cy+fs*0.34}" font-size="${fs}" fill="${col}">${esc(n)}</text>`;
+
+  let frame="", arcs="";
+  if(shape==="circle" || shape==="circle-dot"){
+    frame = `<circle cx="50" cy="50" r="47" fill="none" stroke="${col}" stroke-width="2.6"/>
+             <circle cx="50" cy="50" r="42.5" fill="none" stroke="${col}" stroke-width="0.9"/>`;
+    if(shape==="circle-dot"){
+      frame += `<circle cx="50" cy="50" r="45" fill="none" stroke="${col}" stroke-width="2.4"
+                 stroke-dasharray="1.4 5" stroke-linecap="round"/>`;
+    }
+    arcs = `<defs>
+      <path id="${uid}t" d="M 50,50 m -34,0 a 34,34 0 0,1 68,0" fill="none"/>
+      <path id="${uid}b" d="M 50,50 m -34,0 a 34,34 0 0,0 68,0" fill="none"/>
+    </defs>`;
+  }else if(shape==="square"){
+    frame = `<rect x="4" y="4" width="92" height="92" rx="3" fill="none" stroke="${col}" stroke-width="3"/>
+             <rect x="9.5" y="9.5" width="81" height="81" rx="2" fill="none" stroke="${col}" stroke-width="0.9"/>`;
+  }else if(shape==="ticket"){
+    frame = `<rect x="2" y="19" width="96" height="62" rx="2" fill="none" stroke="${col}" stroke-width="2.6"/>
+             <rect x="6" y="23" width="88" height="54" rx="1.5" fill="none" stroke="${col}" stroke-width="0.8"/>
+             <circle cx="2" cy="50" r="4.6" fill="var(--paper)" stroke="${col}" stroke-width="1.6"/>
+             <circle cx="98" cy="50" r="4.6" fill="var(--paper)" stroke="${col}" stroke-width="1.6"/>`;
+  }else if(shape==="tag"){
+    frame = `<path d="M 16,8 H 92 a 4,4 0 0 1 4,4 V 88 a 4,4 0 0 1 -4,4 H 16 a 4,4 0 0 1 -3.6,-2.3 L 3,50 12.4,10.3 A 4,4 0 0 1 16,8 Z"
+                 fill="none" stroke="${col}" stroke-width="2.6"/>
+             <circle cx="17" cy="50" r="3.4" fill="none" stroke="${col}" stroke-width="1.6"/>`;
+  }else if(shape==="shield"){
+    frame = `<path d="M 50,4 L 93,17 V 52 C 93,76 73,89 50,96 27,89 7,76 7,52 V 17 Z"
+                 fill="none" stroke="${col}" stroke-width="2.8"/>
+             <path d="M 50,10.5 L 87,21.6 V 52 C 87,72.5 70,84 50,90.2 30,84 13,72.5 13,52 V 21.6 Z"
+                 fill="none" stroke="${col}" stroke-width="0.8"/>`;
+  }
+
+  // 上下の小さい字（丸は弧に沿って、ほかは直線で）
+  let tb="";
+  if(shape==="circle"||shape==="circle-dot"){
+    tb = `${top?`<text font-size="6.4" fill="${col}" letter-spacing="0.6"><textPath href="#${uid}t" startOffset="50%">${esc(top)}</textPath></text>`:""}
+          ${bot?`<text font-size="6" fill="${col}" letter-spacing="0.5"><textPath href="#${uid}b" startOffset="50%">${esc(bot)}</textPath></text>`:""}`;
+  }else{
+    const ty = shape==="ticket" ? 31 : (shape==="shield" ? 29 : 24);
+    const by = shape==="ticket" ? 72 : (shape==="shield" ? 80 : 81);
+    tb = `${top?`<text x="50" y="${ty}" font-size="6.4" fill="${col}" letter-spacing="0.8">${esc(top)}</text>`:""}
+          ${bot?`<text x="50" y="${by}" font-size="6" fill="${col}" letter-spacing="0.6">${esc(bot)}</text>`:""}`;
+  }
+
   return `
 <svg viewBox="0 0 100 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
-  <defs>
-    <path id="${uid}t" d="M 50,50 m -34,0 a 34,34 0 0,1 68,0" fill="none"/>
-    <path id="${uid}b" d="M 50,50 m -34,0 a 34,34 0 0,0 68,0" fill="none"/>
-  </defs>
-  <circle cx="50" cy="50" r="47" fill="none" stroke="${col}" stroke-width="2.6"/>
-  <circle cx="50" cy="50" r="42.5" fill="none" stroke="${col}" stroke-width="0.9"/>
+  ${arcs}${frame}
   <g text-anchor="middle" font-family="'Shippori Mincho','Hiragino Mincho ProN',serif" font-weight="600">
-    ${body}
-    ${top?`<text font-size="6.4" fill="${col}" letter-spacing="0.6"><textPath href="#${uid}t" startOffset="50%">${esc(top)}</textPath></text>`:""}
-    ${bot?`<text font-size="6" fill="${col}" letter-spacing="0.5"><textPath href="#${uid}b" startOffset="50%">${esc(bot)}</textPath></text>`:""}
+    ${txt}${tb}
   </g>
 </svg>`;
 }
@@ -806,7 +859,11 @@ function stampFor(name, rs, master, group){
   const fresh = done && justStamped === (cur+"\u0000"+name);
   const b=document.createElement("button");
   b.className="stamp"+(done?" done":"")+(fresh?" just":"");
+  const lvl = (cur==="pref"||cur==="city") && done
+    ? Math.max(...rs.map(r=>Number(r.level)||1)) : null;
   b.innerHTML = stampSVG(name, {
+    shape: SHAPE[cur] || "circle",
+    color: lvl ? LV_COLOR[lvl] : null,
     top: master && master.code ? master.code
          : ((sortBy==="area"||sortBy==="type") && master && master.area
              ? String(master.area).split(/[\s　]/)[0] : (group||"")),
@@ -820,6 +877,12 @@ function stampFor(name, rs, master, group){
     cap.appendChild(ken);
   }
   cap.appendChild(document.createTextNode(name));
+  if(lvl){
+    const lv=document.createElement("span"); lv.className="cap-lv";
+    lv.textContent=(LEVELS.find(x=>x.v===lvl)||{}).label||"";
+    lv.style.color=LV_COLOR[lvl];
+    cap.appendChild(lv);
+  }
   b.appendChild(cap);
   if(rs.length>1){
     const t=document.createElement("span"); t.className="stamp-times num";

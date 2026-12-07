@@ -600,6 +600,7 @@ body[data-app="keiken"] .row{gap:16px}
   text-align:center;overflow-wrap:anywhere;
 }
 .cap-ken{display:block;font-size:9px;letter-spacing:.1em;color:var(--sumi-3);opacity:.75}
+.cap-lv{display:block;font-size:9.5px;letter-spacing:.14em;font-weight:500;margin-top:1px}
 .stamp.done .cap-ken{color:var(--shu-ink);opacity:.9}
 .stamp.done .stamp-cap{color:var(--sumi-2)}
 .stamp-times{
@@ -768,3 +769,7 @@ body[data-app="sora"] .sheet-head{background:#fff}
   width:auto;min-width:34px;padding:0 10px;font-size:11px;letter-spacing:.12em;
   font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }
+
+body[data-app="tetsu"] .stamp-svg{aspect-ratio:1.32}
+body[data-app="tetsu"] .stamps{grid-template-columns:repeat(2,1fr);gap:16px 12px}
+body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
