@@ -369,6 +369,28 @@ let db=null, assets=null, sample=null, records=[], ready=false;
 let cur=(KINDS.find(k=>!k.isSpot)||KINDS[0]).id;
 let justStamped=null;   // さっき押したもの（印が落ちる動きに使う）
 let view = (()=>{ try{ return localStorage.getItem("keikencho.view")||"stamp"; }catch(e){ return "stamp"; } })();
+let sortBy = (()=>{ try{ return localStorage.getItem("keikencho.sort")||"kaku"; }catch(e){ return "kaku"; } })();
+function setSort(v){ sortBy=v; try{ localStorage.setItem("keikencho.sort",v); }catch(e){} render(true); }
+const SORTS=["kaku","area","type"];
+const SORT_LABEL={kaku:"格", area:"地域", type:"社寺"};
+function nextSort(k){
+  const avail=SORTS.filter(s=>{
+    if(s==="area") return k.master && k.master.some(m=>m.area);
+    if(s==="type") return k.id==="shrine";
+    return true;
+  });
+  const i=avail.indexOf(sortBy);
+  return avail[(i+1)%avail.length] || "kaku";
+}
+
+// 「三重県 伊勢市」→「近畿」
+const REGION_ORDER=["北海道","東北","関東","中部","近畿","中国","四国","九州","沖縄","そのほか"];
+function areaToRegion(area){
+  if(!area) return "そのほか";
+  const head=String(area).split(/[\s　]/)[0];
+  const p=PREFS.find(x=> head.indexOf(x.name)===0);
+  return p? p.group : "そのほか";
+}
 function setView(v){ view=v; try{ localStorage.setItem("keikencho.view",v); }catch(e){} render(true); }
 const LS="keikencho.records.v1";
 const YUKARI_ASK={
@@ -433,9 +455,6 @@ function sealPop(el){
   }
 
   pop.hidden=false; pop.classList.remove("on"); void pop.offsetWidth; pop.classList.add("on");
-  document.body.classList.remove("shake"); void document.body.offsetWidth;
-  document.body.classList.add("shake");
-  setTimeout(()=>document.body.classList.remove("shake"), 260);
   clearTimeout(sealT);
   sealT=setTimeout(()=>{ pop.classList.remove("on"); pop.hidden=true; }, 900);
 }
@@ -510,14 +529,14 @@ function stampSVG(name, opts){
   const done=!!o.done;
   const n=name.replace(/[（(].*$/,"");          // かっこの中は落とす
   const len=[...n].length;
-  const fs = len<=2?30 : len<=3?24 : len<=4?19 : len<=5?16 : len<=7?12.5 : len<=9?10 : 8.6;
+  const fs = len<=2?30 : len<=3?24 : len<=4?19 : len<=5?15.5 : len<=6?13 : len<=7?11.2 : len<=10?15 : 12.5;
   const uid="s"+Math.random().toString(36).slice(2,8);
   const col = done ? "var(--shu)" : "var(--sumi-3)";
   const op  = done ? "1" : ".42";
-  const lines = len>9 ? wrap2(n) : [n];
+  const lines = len>=8 ? wrap2(n) : [n];
   const body = lines.length===2
-    ? `<text x="50" y="${47}" font-size="${fs*1.08}" fill="${col}">${esc(lines[0])}</text>
-       <text x="50" y="${47+fs*1.25}" font-size="${fs*1.08}" fill="${col}">${esc(lines[1])}</text>`
+    ? `<text x="50" y="${48}" font-size="${fs}" fill="${col}">${esc(lines[0])}</text>
+       <text x="50" y="${48+fs*1.18}" font-size="${fs}" fill="${col}">${esc(lines[1])}</text>`
     : `<text x="50" y="${54+fs*0.06}" font-size="${fs}" fill="${col}">${esc(n)}</text>`;
   return `
 <svg viewBox="0 0 100 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
@@ -647,6 +666,19 @@ function render(swap){
       p.appendChild(t);
     }
     t.style.display = k.master ? "" : "none";
+
+    // 並べ方（格で／地域で）── 分母が場所を持っているときだけ
+    let s=document.getElementById("sortTog");
+    if(!s){
+      s=document.createElement("button"); s.id="sortTog"; s.className="view-tog sort-tog";
+      s.onclick=()=>setSort(nextSort(kind(cur)));
+      p.appendChild(s);
+    }
+    const canArea = k.master && (k.master.some(m=>m.area) || k.id==="shrine");
+    s.style.display = canArea ? "" : "none";
+    const cur2 = (sortBy==="type" && k.id!=="shrine") ? "kaku" : sortBy;
+    s.textContent = SORT_LABEL[cur2]||"格";
+    s.setAttribute("aria-label", "並べ方を変える（いまは"+(SORT_LABEL[cur2]||"格")+"）");
     t.setAttribute("aria-label", view==="stamp"?"一覧で見る":"スタンプ帳で見る");
     t.innerHTML = view==="stamp"
       ? '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
@@ -687,9 +719,16 @@ function render(swap){
   }
 
   if(k.master){
-    const groups=[...new Set(k.master.map(m=>m.group))];
+    const byArea = (sortBy==="area") && k.master.some(m=>m.area);
+    const byType = (sortBy==="type") && k.id==="shrine";
+    const keyOf = m => byType ? (m.group==="寺" ? "寺" : "神社")
+                     : byArea ? areaToRegion(m.area) : m.group;
+    let groups=[...new Set(k.master.map(keyOf))];
+    if(byArea) groups.sort((a,b)=>REGION_ORDER.indexOf(a)-REGION_ORDER.indexOf(b));
+    if(byType) groups.sort((a,b)=> a==="神社"? -1 : 1);
     groups.forEach(g=>{
-      const items=k.master.filter(m=>m.group===g);
+      const items=k.master.filter(m=>keyOf(m)===g);
+      if(byArea||byType) items.sort((a,b)=>String(a.area||"").localeCompare(String(b.area||""),"ja"));
       const sec=document.createElement("div"); sec.className="group";
       const h=document.createElement("h2");
       const gd=items.filter(m=>doneNames.has(m.name)).length;
@@ -768,7 +807,9 @@ function stampFor(name, rs, master, group){
   const b=document.createElement("button");
   b.className="stamp"+(done?" done":"")+(fresh?" just":"");
   b.innerHTML = stampSVG(name, {
-    top: master && master.code ? master.code : (group||""),
+    top: master && master.code ? master.code
+         : ((sortBy==="area"||sortBy==="type") && master && master.area
+             ? String(master.area).split(/[\s　]/)[0] : (group||"")),
     bot: done ? (rs.map(r=>r.date).sort().reverse()[0]||"").replace(/-/g,".") : "",
     done
   });
