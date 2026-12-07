@@ -318,6 +318,22 @@ function readTiff(v, base){
   return (r.date||r.lat!=null) ? r : null;
 }
 
+/* ---------- 綴じ込み（チケット・御朱印・パンフレット・景色） ---------- */
+const KIRINUKI = [
+  {v:"ticket", l:"切符・半券"},
+  {v:"stamp",  l:"スタンプ・御朱印"},
+  {v:"pamph",  l:"パンフレット"},
+  {v:"view",   l:"景色・車窓"},
+  {v:"other",  l:"そのほか"}
+];
+function kiriLabel(v){ const x=KIRINUKI.find(k=>k.v===v); return x?x.l:"そのほか"; }
+// 古い形（photoId 1枚）も読めるようにする
+function photosOf(rec){
+  if(Array.isArray(rec && rec.photos)) return rec.photos;
+  if(rec && rec.photoId) return [{id:rec.photoId, kind:"other"}];
+  return [];
+}
+
 /* ---------- 端末の中の写真置き場（assets が使えないとき） ---------- */
 const PHOTO_URLS={};
 function idbOpen(){
@@ -888,6 +904,11 @@ function stampFor(name, rs, master, group){
     const t=document.createElement("span"); t.className="stamp-times num";
     t.textContent=rs.length; b.appendChild(t);
   }
+  const np=rs.reduce((a,r)=>a+photosOf(r).length,0);
+  if(np){
+    const pc=document.createElement("span"); pc.className="stamp-photos num";
+    pc.textContent=np; b.appendChild(pc);
+  }
   b.onclick=()=> openSheet({name, master, existing: done? rs[0]: null});
   return b;
 }
@@ -954,7 +975,8 @@ function openSheet(opt){
     lat:(opt.existing&&opt.existing.lat)??(gpsPos?gpsPos.lat:null),
     lng:(opt.existing&&opt.existing.lng)??(gpsPos?gpsPos.lng:null),
     extra:Object.assign({}, (opt.existing&&opt.existing.extra)||{}),
-    photoId:(opt.existing&&opt.existing.photoId)||null,
+    photos: photosOf(opt.existing).slice(),
+    kiri: "other",
     yukari:(opt.existing&&opt.existing.yukari)||null,
     _id:(opt.existing&&opt.existing._id)||null,
     _isNew: !opt.existing,
@@ -1120,46 +1142,64 @@ function drawSheet(opt){
   });
   body.appendChild(grid);
 
-  // 写真
+  // 綴じ込み ── 何枚でも。あとでめくれる
   {
-    const f=field("写真（車窓・社殿・切符）");
-    const wrap=document.createElement("div"); wrap.className="photo";
-    if(S.photoId){
+    const f=field("綴じ込み（切符・御朱印・パンフレット・景色）");
+    const strip=document.createElement("div"); strip.className="strip";
+    S.photos.forEach((p,i)=>{
+      const cell=document.createElement("div"); cell.className="strip-cell";
       const img=document.createElement("img"); img.alt="";
-      if(String(S.photoId).indexOf("local:")===0){
-        photoURL(S.photoId).then(u=>{ if(u) img.src=u; });
-      }else{ img.src="/_blob/"+S.photoId; }
-      wrap.appendChild(img);
-      const x=document.createElement("button"); x.className="del"; x.textContent="写真を外す";
-      x.onclick=()=>{ S.photoId=null; drawSheet(opt); };
-      wrap.appendChild(x);
-    }
-    const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.setAttribute("capture","environment");
+      if(String(p.id).indexOf("local:")===0){ photoURL(p.id).then(u=>{ if(u) img.src=u; }); }
+      else img.src="/_blob/"+p.id;
+      img.onclick=()=>openViewer(S.photos, i);
+      cell.appendChild(img);
+      const sel=document.createElement("select"); sel.className="strip-kind";
+      KIRINUKI.forEach(k=>{ const o=document.createElement("option");
+        o.value=k.v; o.textContent=k.l; if((p.kind||"other")===k.v) o.selected=true; sel.appendChild(o); });
+      sel.onchange=e=>{ p.kind=e.target.value; };
+      cell.appendChild(sel);
+      const x=document.createElement("button"); x.className="strip-x"; x.textContent="×";
+      x.setAttribute("aria-label","この1枚を外す");
+      x.onclick=()=>{ S.photos.splice(i,1); drawSheet(opt); };
+      cell.appendChild(x);
+      strip.appendChild(cell);
+    });
+    const add=document.createElement("label"); add.className="strip-add";
+    add.innerHTML='<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>足す</span>';
+    const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.multiple=true;
     inp.onchange=async e=>{
-      const file=e.target.files&&e.target.files[0]; if(!file) return;
-      try{
-        // 写真から 撮った日と場所を読む
-        const ex=await readExif(file);
-        if(ex){
-          const bits=[];
-          if(ex.date && (S._isNew || !S.date)){ S.date=ex.date; bits.push(ex.date); }
-          else if(ex.date){ S.date=ex.date; bits.push(ex.date); }
-          if(ex.lat!=null){
-            S.lat=ex.lat; S.lng=ex.lng; S.proof="gps";
-            bits.push(nearestPref(ex.lat,ex.lng).name);
+      const files=[...(e.target.files||[])]; if(!files.length) return;
+      let read=null;
+      for(const file of files){
+        try{
+          if(!read){ read=await readExif(file); }
+          let id;
+          if(assets){ const r=await assets.upload(file); id=r.id; }
+          else{
+            const small=await shrink(file,1600);
+            id="local:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+            await photoPut(id,small);
           }
-          if(bits.length) toast("写真から読みました　"+bits.join("　"));
-        }
-        if(assets){ const r=await assets.upload(file); S.photoId=r.id; }
-        else{
-          const small=await shrink(file,1400);
-          const id="local:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-          await photoPut(id,small); S.photoId=id;
-        }
-        drawSheet(opt);
-      }catch(err){ alert("写真を入れられませんでした。"); }
+          S.photos.push({id, kind:"other"});
+        }catch(err){ toast("1枚 入れられませんでした"); }
+      }
+      // 最初の1枚から 撮った日と場所を読む
+      if(read){
+        const bits=[];
+        if(read.date){ S.date=read.date; bits.push(read.date); }
+        if(read.lat!=null){ S.lat=read.lat; S.lng=read.lng; S.proof="gps";
+                            bits.push(nearestPref(read.lat,read.lng).name); }
+        if(bits.length) toast("写真から読みました　"+bits.join("　"));
+      }
+      drawSheet(opt);
     };
-    wrap.appendChild(inp); f.appendChild(wrap); body.appendChild(f);
+    add.appendChild(inp);
+    strip.appendChild(add);
+    f.appendChild(strip);
+    const hint=document.createElement("small"); hint.className="hint";
+    hint.textContent="捨ててしまう紙も、ここに入れておけばあとでめくって見返せます。写真をタップすると大きくなります。";
+    f.appendChild(hint);
+    body.appendChild(f);
   }
 
   // 押す
@@ -1169,7 +1209,8 @@ function drawSheet(opt){
     if(!S.name.trim()){ alert("なまえを入れてください。"); return; }
     const rec={
       kind:S.kind, name:S.name.trim(), date:S.date, level:S.level,
-      proof:S.proof, lat:S.lat, lng:S.lng, extra:S.extra, photoId:S.photoId,
+      proof:S.proof, lat:S.lat, lng:S.lng, extra:S.extra,
+      photos:S.photos, photoId:(S.photos[0]&&S.photos[0].id)||null,
       yukari:S.yukari||null, _id:S._id, savedAt:new Date().toISOString()
     };
     if(await save(rec)){
@@ -1481,9 +1522,41 @@ function showHarvest(hits, total){
   document.getElementById("sheetBg").hidden=false;
 }
 
+/* ---------- 綴じ込みをめくる ---------- */
+function openViewer(list, start){
+  const v=document.getElementById("viewer");
+  const tr=document.getElementById("viewerTrack");
+  const dt=document.getElementById("viewerDots");
+  if(!v) return;
+  tr.textContent=""; dt.textContent="";
+  list.forEach((p,i)=>{
+    const page=document.createElement("div"); page.className="viewer-page";
+    const img=document.createElement("img"); img.alt="";
+    if(String(p.id).indexOf("local:")===0){ photoURL(p.id).then(u=>{ if(u) img.src=u; }); }
+    else img.src="/_blob/"+p.id;
+    page.appendChild(img);
+    const cap=document.createElement("span"); cap.className="viewer-cap";
+    cap.textContent=kiriLabel(p.kind); page.appendChild(cap);
+    tr.appendChild(page);
+    const d=document.createElement("i"); d.className="vdot"+(i===start?" on":""); dt.appendChild(d);
+  });
+  v.hidden=false;
+  requestAnimationFrame(()=>{ tr.scrollLeft = tr.clientWidth*(start||0); });
+  tr.onscroll=()=>{
+    const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
+    [...dt.children].forEach((d,k)=>d.classList.toggle("on", k===i));
+  };
+}
+function closeViewer(){ const v=document.getElementById("viewer"); if(v) v.hidden=true; }
+
+(function(){ const x=document.getElementById("viewerX"); if(x) x.onclick=closeViewer; })();
 document.getElementById("sheetX").onclick=closeSheet;
 document.getElementById("sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
-document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape") return;
+  const v=document.getElementById("viewer");
+  if(v && !v.hidden) closeViewer(); else closeSheet();
+});
 
 // 下までスクロールしたら帯を締める
 (function(){

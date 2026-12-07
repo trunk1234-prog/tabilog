@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f3ee">
+<meta name="theme-color" content="#f6fbfc">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="降り立った港と航路">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon-fune.png">
 <link rel="icon" href="icon-fune-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="app.css?v=26">
+<link rel="stylesheet" href="app.css?v=29">
 </head>
 <body data-app="fune" data-title="船旅" data-only="port">
 
@@ -83,10 +83,15 @@
     <span class="cel-txt"><b id="celTitle"></b><span id="celSub"></span></span>
   </div>
 </div>
+<div class="viewer" id="viewer" hidden>
+  <button class="viewer-x" id="viewerX" aria-label="閉じる">×</button>
+  <div class="viewer-track" id="viewerTrack"></div>
+  <div class="viewer-dots" id="viewerDots"></div>
+</div>
 <div class="toast" id="toast" hidden></div>
 <p class="status" id="status">読み込み中</p>
 
-<script src="app.js?v=26"></script>
+<script src="app.js?v=29"></script>
 <script>
 if("serviceWorker" in navigator){
   // 新しいものが入ったら1回だけ読み直す。
