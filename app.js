@@ -241,6 +241,7 @@ function shrink(file,max){
 
 /* ---------- 置き場。db があれば db、無ければこの端末の中 ---------- */
 let db=null, assets=null, sample=null, cur=KINDS[0].id, records=[], ready=false;
+let justStamped=null;   // さっき押したもの（印が落ちる動きに使う）
 const LS="keikencho.records.v1";
 const YUKARI_ASK={
   shrine:"この社寺について、祀られているもの（祭神・本尊）／由緒と歴史／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
@@ -286,6 +287,7 @@ async function save(rec){
     try{ await db.doc("records/"+id).set(body); }
     catch(e){ alert("保存できませんでした。もう一度押してください。"); return false; }
   }
+  justStamped = rec.kind+"\u0000"+rec.name;
   const i=records.findIndex(r=>r._id===id);
   if(i>=0) records[i]=rec; else records.unshift(rec);
   if(!db) lsWrite(records);
@@ -363,7 +365,7 @@ function render(){
     if(!mine.length){
       const li=document.createElement("li"); const p=document.createElement("p");
       p.className="empty";
-      p.textContent="まだありません。下の「スポット」を1おしすると、いまいる場所が残ります。";
+      p.textContent="まだ、どこにも。\n下の「スポット」を1おしすると、いまいる場所が残ります。";
       li.appendChild(p); ul.appendChild(li);
     }
     mine.slice().sort((a,b)=>String(b.savedAt||b.date).localeCompare(String(a.savedAt||a.date)))
@@ -379,7 +381,9 @@ function render(){
       const sec=document.createElement("div"); sec.className="group";
       const h=document.createElement("h2");
       const gd=items.filter(m=>doneNames.has(m.name)).length;
-      h.textContent=g+"　"+gd+" / "+items.length;
+      h.appendChild(document.createTextNode(g));
+      const gn=document.createElement("span"); gn.className="gn num";
+      gn.textContent=gd+" / "+items.length; h.appendChild(gn);
       sec.appendChild(h);
       const ul=document.createElement("ul");
       items.forEach(m=>{
@@ -438,7 +442,8 @@ function spotRow(r){
 function rowFor(name, rs, master){
   const k=kind(cur);
   const li=document.createElement("li");
-  const b=document.createElement("button"); b.className="row"+(rs.length?"":" pend");
+  const fresh = rs.length && justStamped === (cur+"\u0000"+name);
+  const b=document.createElement("button"); b.className="row"+(rs.length?"":" pend")+(fresh?" just":"");
   const mk=document.createElement("span"); mk.className="mark"+(rs.length?" done":"");
   b.appendChild(mk);
   const body=document.createElement("span"); body.className="body";

@@ -1,259 +1,293 @@
+/* ===========================================================
+   タビログ ── 墨と朱と紙。見出しは明朝、押したら印が落ちる
+   =========================================================== */
 :root{
-  --ground:#eef1f3;
-  --surface:#ffffff;
-  --surface-2:#f6f8f9;
-  --ink:#131d26;
-  --ink-2:#56666f;
-  --ink-3:#8697a0;
-  --line:#ccd6db;
-  --line-soft:#e0e7ea;
-  --accent:#8f2e22;
-  --accent-ink:#8f2e22;
-  --accent-soft:#f2e4e1;
-  --done-fill:#8f2e22;
-  --on-accent:#ffffff;
-  --shadow:0 1px 0 rgba(19,29,38,.06);
-  --r:4px;
+  --paper:#f6f3ee;          /* 紙 */
+  --paper-2:#efeae1;        /* 一段ふかい紙 */
+  --sumi:#1b1a17;           /* 墨 */
+  --sumi-2:#5d584e;         /* うすい墨 */
+  --sumi-3:#948d80;         /* もっとうすい墨 */
+  --keisen:#d8d1c4;         /* 罫線 */
+  --keisen-2:#e7e1d6;
+  --shu:#a8372a;            /* 朱（印） */
+  --shu-ink:#a8372a;
+  --shu-soft:#f0e3df;
+  --on-shu:#f6f3ee;
+  --r:2px;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --ground:#0e1317;
-    --surface:#161d22;
-    --surface-2:#1b242a;
-    --ink:#e6ecef;
-    --ink-2:#9aaab3;
-    --ink-3:#71838d;
-    --line:#2a353d;
-    --line-soft:#222c33;
-    --accent:#e07a66;
-    --accent-ink:#e88b78;
-    --accent-soft:#2e1d19;
-    --done-fill:#e07a66;
-    --on-accent:#15100f;
-    --shadow:0 1px 0 rgba(0,0,0,.4);
+    --paper:#15181b;
+    --paper-2:#1c2024;
+    --sumi:#e8e3d9;
+    --sumi-2:#a49d91;
+    --sumi-3:#776f63;
+    --keisen:#2c3137;
+    --keisen-2:#23272b;
+    --shu:#d9674f;
+    --shu-ink:#e07a62;
+    --shu-soft:#2b1e1a;
+    --on-shu:#15181b;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --ground:#0e1317;
-  --surface:#161d22;
-  --surface-2:#1b242a;
-  --ink:#e6ecef;
-  --ink-2:#9aaab3;
-  --ink-3:#71838d;
-  --line:#2a353d;
-  --line-soft:#222c33;
-  --accent:#e07a66;
-  --accent-ink:#e88b78;
-  --accent-soft:#2e1d19;
-  --done-fill:#e07a66;
-  --on-accent:#15100f;
-  --shadow:0 1px 0 rgba(0,0,0,.4);
+  --paper:#15181b;
+  --paper-2:#1c2024;
+  --sumi:#e8e3d9;
+  --sumi-2:#a49d91;
+  --sumi-3:#776f63;
+  --keisen:#2c3137;
+  --keisen-2:#23272b;
+  --shu:#d9674f;
+  --shu-ink:#e07a62;
+  --shu-soft:#2b1e1a;
+  --on-shu:#15181b;
   color-scheme:dark;
 }
+
 *{box-sizing:border-box}
 body{
-  margin:0;background:var(--ground);color:var(--ink);
+  margin:0;background:var(--paper);color:var(--sumi);
   font-family:"Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
-  font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%;
-  padding-bottom:88px;
+  font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%;
+  padding-bottom:96px;
 }
+.mincho{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",YuMincho,serif}
 .num{font-family:"Roboto Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
 
-/* ---- 上の帯 ---- */
+/* ---- 表紙の帯 ---- */
 header{
-  position:sticky;top:0;z-index:30;background:var(--surface);
-  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:30;background:var(--paper);
+  border-bottom:1px solid var(--keisen);
 }
-.head-row{
-  display:flex;align-items:baseline;gap:16px;
-  padding:16px 16px 8px;
+.head-row{display:flex;align-items:flex-end;gap:16px;padding:16px 16px 8px}
+h1{margin:0;font-size:20px;font-weight:600;letter-spacing:.18em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+h1 button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit}
+h1 button:focus-visible{outline:1px solid var(--shu);outline-offset:4px}
+.head-sub{font-size:11px;color:var(--sumi-3);letter-spacing:.2em;padding-bottom:3px}
+.head-score{margin-left:auto;text-align:right;line-height:1.1;padding-bottom:2px}
+.head-score b{
+  font-size:24px;font-weight:600;display:block;color:var(--shu-ink);
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }
-h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.04em}
-h1 button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;
-  border-bottom:1px dotted var(--line)}
-h1 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tool-rows{display:flex;flex-direction:column;gap:0;border:1px solid var(--line-soft);
-  border-radius:var(--r);overflow:hidden}
-.tool-rows div{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line-soft);
-  background:var(--surface);font-size:13px}
-.tool-rows div:first-child{border-top:0}
-.tool-rows div b{margin-left:auto;font-weight:500}
-.photo .del{margin-left:auto}
-.head-sub{font-size:12px;color:var(--ink-3);letter-spacing:.08em}
-.head-score{margin-left:auto;text-align:right;line-height:1.2}
-.head-score b{font-size:19px;font-weight:700;display:block}
-.head-score span{font-size:10px;color:var(--ink-3);letter-spacing:.1em}
+.head-score span{font-size:9px;color:var(--sumi-3);letter-spacing:.2em}
 
-/* ---- モードの帯 ---- */
-nav{
-  display:flex;gap:0;overflow-x:auto;scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;
-}
+/* ---- 章立て（モード） ---- */
+nav{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 nav::-webkit-scrollbar{display:none}
 nav button{
-  flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;
-  padding:8px 16px 10px;color:var(--ink-3);font-size:13px;white-space:nowrap;
+  flex:0 0 auto;background:none;border:0;border-bottom:1px solid transparent;
+  padding:6px 14px 10px;color:var(--sumi-3);font-size:13px;white-space:nowrap;
+  letter-spacing:.06em;
 }
-nav button .n{font-size:11px;color:var(--ink-3);margin-left:8px}
+nav button .n{font-size:10px;color:var(--sumi-3);margin-left:6px}
 nav button[aria-selected="true"]{
-  color:var(--ink);font-weight:700;border-bottom-color:var(--accent);
+  color:var(--sumi);font-weight:500;border-bottom:2px solid var(--shu);
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }
-nav button[aria-selected="true"] .n{color:var(--accent-ink)}
-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+nav button[aria-selected="true"] .n{color:var(--shu-ink)}
+nav button:focus-visible{outline:1px solid var(--shu);outline-offset:-3px}
 
-/* ---- 進み ---- */
-.progress{
-  padding:16px 16px 0;display:flex;align-items:center;gap:16px;
-}
+/* ---- 道のり（進み） ---- */
+.progress{padding:16px 16px 0;display:flex;align-items:baseline;gap:12px}
 .progress .bar{
-  flex:1;height:6px;background:var(--line-soft);border-radius:99px;overflow:hidden;
+  flex:1;height:1px;background:var(--keisen);position:relative;top:-4px;
 }
-.progress .bar i{display:block;height:100%;background:var(--done-fill);border-radius:99px}
-.progress .cnt{font-size:12px;color:var(--ink-2);letter-spacing:.04em}
-.progress .cnt b{color:var(--ink);font-size:14px}
+.progress .bar i{display:block;height:3px;background:var(--shu);margin-top:-1px}
+.progress .cnt{font-size:11px;color:var(--sumi-3);letter-spacing:.14em;white-space:nowrap}
+.progress .cnt b{
+  color:var(--sumi);font-size:17px;margin-right:2px;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600;
+}
 
 .note{
-  margin:16px 16px 0;padding:8px 12px;border-left:2px solid var(--line);
-  font-size:12px;color:var(--ink-2);
+  margin:16px 16px 0;padding:0 0 0 12px;border-left:1px solid var(--keisen);
+  font-size:11.5px;color:var(--sumi-2);line-height:1.9;
 }
 
-/* ---- 一覧 ---- */
-main{padding:16px}
-.group{margin-bottom:24px}
+/* ---- 道中記（一覧） ---- */
+main{padding:24px 16px 16px}
+.group{margin-bottom:32px}
 .group h2{
-  margin:0 0 8px;font-size:11px;font-weight:500;letter-spacing:.16em;
-  color:var(--ink-3);
+  margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.22em;
+  color:var(--sumi-2);padding-bottom:6px;border-bottom:1px solid var(--keisen);
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  display:flex;align-items:baseline;gap:10px;
 }
-ul{list-style:none;margin:0;padding:0;background:var(--surface);
-  border:1px solid var(--line-soft);border-radius:var(--r);overflow:hidden}
-li{border-top:1px solid var(--line-soft)}
-li:first-child{border-top:0}
+.group h2 .gn{margin-left:auto;font-size:10px;letter-spacing:.14em;color:var(--sumi-3);font-weight:400}
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--keisen-2)}
 .row{
-  display:flex;align-items:center;gap:12px;width:100%;
-  padding:12px 16px;background:none;border:0;text-align:left;
+  display:flex;align-items:center;gap:14px;width:100%;
+  padding:13px 2px;background:none;border:0;text-align:left;
 }
-.row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.row:focus-visible{outline:1px solid var(--shu);outline-offset:-2px}
+
+/* 朱の印 */
 .mark{
-  flex:0 0 auto;width:16px;height:16px;border-radius:99px;
-  border:1.5px solid var(--line);position:relative;
+  flex:0 0 auto;width:19px;height:19px;border-radius:99px;
+  border:1px solid var(--keisen);position:relative;
 }
-.mark.done{background:var(--done-fill);border-color:var(--done-fill)}
+.mark.done{border:1.5px solid var(--shu);background:transparent}
 .mark.done::after{
-  content:"";position:absolute;left:4px;top:7px;width:7px;height:3px;
-  border-left:1.5px solid var(--on-accent);border-bottom:1.5px solid var(--on-accent);
-  transform:rotate(-45deg);
+  content:"";position:absolute;inset:3px;border-radius:99px;background:var(--shu);
+}
+@media (prefers-reduced-motion:no-preference){
+  .just .mark.done{animation:stamp .3s cubic-bezier(.2,.9,.3,1)}
+  @keyframes stamp{
+    0%{transform:scale(1.9) rotate(-8deg);opacity:0}
+    55%{transform:scale(.9) rotate(2deg);opacity:1}
+    100%{transform:scale(1) rotate(0)}
+  }
 }
 .row .body{flex:1;min-width:0}
-.row .name{display:block;font-size:15px;overflow-wrap:anywhere}
-.row .meta{display:block;font-size:11px;color:var(--ink-3);letter-spacing:.04em}
-.row .right{flex:0 0 auto;text-align:right;font-size:11px;color:var(--ink-3)}
-.row .right b{display:block;font-size:12px;color:var(--ink-2)}
-.pend .name{color:var(--ink-2)}
+.row .name{
+  display:block;font-size:16.5px;overflow-wrap:anywhere;letter-spacing:.04em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+.row .meta{display:block;font-size:11px;color:var(--sumi-3);letter-spacing:.06em;margin-top:1px}
+.row .right{flex:0 0 auto;text-align:right;font-size:10px;color:var(--sumi-3);letter-spacing:.1em}
+.row .right b{display:block;font-size:11.5px;color:var(--sumi-2);font-weight:400;letter-spacing:.06em}
+.pend .name{color:var(--sumi-3);font-weight:400}
 .times{
-  display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--line);
-  border-radius:99px;font-size:10px;color:var(--ink-2);
+  display:inline-block;margin-left:8px;padding:0 5px;border:1px solid var(--keisen);
+  border-radius:99px;font-size:9.5px;color:var(--sumi-2);vertical-align:middle;
+  font-family:"Roboto Mono",monospace;
 }
 .lv{
-  display:inline-block;margin-left:8px;font-size:10px;letter-spacing:.08em;
-  color:var(--accent-ink);
+  display:inline-block;margin-left:8px;font-size:10px;letter-spacing:.14em;
+  color:var(--shu-ink);vertical-align:middle;
 }
-.empty{padding:24px 16px;color:var(--ink-3);font-size:13px;margin:0}
+.empty{padding:24px 0;color:var(--sumi-3);font-size:13px;margin:0;line-height:2}
 
-/* ---- 下のボタン ---- */
+/* ---- 手もと（下のボタン） ---- */
 .dock{
   position:fixed;left:0;right:0;bottom:0;z-index:40;
-  display:flex;gap:8px;padding:8px 16px 16px;
-  background:linear-gradient(to top,var(--ground) 60%,rgba(0,0,0,0));
+  display:flex;gap:8px;padding:10px 16px 18px;
+  background:linear-gradient(to top,var(--paper) 68%,rgba(0,0,0,0));
 }
 .dock button{
-  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:14px 8px;border-radius:var(--r);border:1px solid var(--line);
-  background:var(--surface);font-size:13px;font-weight:500;box-shadow:var(--shadow);
-  white-space:nowrap;
+  flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:13px 6px;border-radius:var(--r);border:1px solid var(--keisen);
+  background:var(--paper);font-size:13px;letter-spacing:.06em;white-space:nowrap;
 }
-.dock button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.dock button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ico{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.6}
+.dock button.primary{
+  background:var(--shu);border-color:var(--shu);color:var(--on-shu);font-weight:500;
+}
+.dock button:focus-visible{outline:1px solid var(--shu);outline-offset:3px}
+.ico{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.4}
 
-/* ---- シート ---- */
+/* ---- 栞（シート） ---- */
 .sheet-bg{
-  position:fixed;inset:0;z-index:50;background:rgba(10,16,20,.42);
+  position:fixed;inset:0;z-index:50;background:rgba(20,18,15,.46);
   display:flex;align-items:flex-end;justify-content:center;
 }
 .sheet-bg[hidden]{display:none!important}
 .sheet{
   width:100%;max-width:560px;max-height:88vh;overflow-y:auto;
-  background:var(--surface);border-top-left-radius:12px;border-top-right-radius:12px;
-  border:1px solid var(--line);border-bottom:0;
+  background:var(--paper);border-top:2px solid var(--shu);
+  border-left:1px solid var(--keisen);border-right:1px solid var(--keisen);
 }
 .sheet-head{
-  position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line-soft);
-  display:flex;align-items:center;gap:16px;padding:16px;
+  position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--keisen);
+  display:flex;align-items:center;gap:16px;padding:18px 16px 14px;
 }
-.sheet-head h3{margin:0;font-size:15px;font-weight:700}
-.sheet-head .x{margin-left:auto;background:none;border:0;padding:8px;color:var(--ink-3)}
-.sheet-body{padding:16px;display:flex;flex-direction:column;gap:16px}
+.sheet-head h3{
+  margin:0;font-size:19px;font-weight:600;letter-spacing:.1em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+.sheet-head .x{margin-left:auto;background:none;border:0;padding:8px;color:var(--sumi-3)}
+.sheet-body{padding:16px;display:flex;flex-direction:column;gap:24px}
 .f{display:flex;flex-direction:column;gap:8px}
-.f label{font-size:11px;letter-spacing:.12em;color:var(--ink-3)}
+.f label{font-size:10px;letter-spacing:.24em;color:var(--sumi-3)}
 .f input,.f select,.f textarea{
-  padding:12px;background:var(--surface-2);border:1px solid var(--line);
-  border-radius:var(--r);width:100%;
+  padding:11px 12px;background:var(--paper-2);border:0;border-bottom:1px solid var(--keisen);
+  border-radius:0;width:100%;
 }
-.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
-.f2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.f input:focus,.f select:focus,.f textarea:focus{
+  outline:0;border-bottom:1.5px solid var(--shu);background:var(--paper-2);
+}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{
-  padding:8px 12px;border:1px solid var(--line);border-radius:99px;
-  background:var(--surface-2);font-size:13px;
+  padding:7px 13px;border:1px solid var(--keisen);border-radius:99px;
+  background:transparent;font-size:12.5px;letter-spacing:.04em;
 }
 .chips button[aria-pressed="true"]{
-  background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink);font-weight:700;
+  background:var(--shu-soft);border-color:var(--shu);color:var(--shu-ink);font-weight:500;
 }
 .gps{
-  padding:12px;background:var(--surface-2);border:1px solid var(--line-soft);
-  border-radius:var(--r);font-size:12px;color:var(--ink-2);
+  padding:10px 12px;background:var(--paper-2);border-left:2px solid var(--keisen);
+  font-size:11.5px;color:var(--sumi-2);letter-spacing:.04em;line-height:1.9;
 }
-.gps b{color:var(--ink)}
+.gps b{color:var(--sumi)}
 .save{
-  padding:14px;border-radius:var(--r);border:1px solid var(--accent);
-  background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:700;width:100%;
+  padding:14px;border-radius:var(--r);border:1px solid var(--shu);
+  background:var(--shu);color:var(--on-shu);font-size:15px;font-weight:500;width:100%;
+  letter-spacing:.14em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }
-.near{display:flex;flex-direction:column;gap:0;border:1px solid var(--line-soft);border-radius:var(--r);overflow:hidden}
+.near{display:flex;flex-direction:column;border-top:1px solid var(--keisen-2)}
 .near button{
-  display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);
-  border:0;border-top:1px solid var(--line-soft);text-align:left;
+  display:flex;align-items:center;gap:12px;padding:12px 2px;background:none;
+  border:0;border-bottom:1px solid var(--keisen-2);text-align:left;
 }
-.near button:first-child{border-top:0}
-.near .km{margin-left:auto;font-size:11px;color:var(--ink-3);padding-left:8px;flex:0 0 auto}
-.near .kl{display:block;font-size:10px;color:var(--ink-3);letter-spacing:.08em;font-weight:400}
-.hint{font-size:11px;color:var(--ink-3);line-height:1.6}
-.del{background:none;border:0;padding:8px 0;color:var(--ink-3);font-size:12px;text-decoration:underline}
+.near button>span:first-child{
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:15px;
+}
+.near .km{margin-left:auto;font-size:10.5px;color:var(--sumi-3);padding-left:8px;flex:0 0 auto}
+.near .kl{display:block;font-size:9.5px;color:var(--sumi-3);letter-spacing:.18em;
+  font-weight:400;font-family:"Zen Kaku Gothic New",sans-serif}
+.hint{font-size:11px;color:var(--sumi-3);line-height:1.9}
+.del{background:none;border:0;padding:6px 0;color:var(--sumi-3);font-size:11.5px;
+  text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
+
+/* ---- ここですか（主役） ---- */
 .hero{
-  display:flex;flex-direction:column;gap:8px;padding:16px;
-  background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--r);
+  display:flex;flex-direction:column;gap:6px;padding:20px 18px;
+  background:var(--shu-soft);border:1px solid var(--shu);
 }
-.hero-l{font-size:11px;letter-spacing:.12em;color:var(--accent-ink)}
-.hero-n{font-size:21px;font-weight:700;line-height:1.3;text-wrap:balance}
-.hero-d{font-size:11px;color:var(--ink-2);margin-bottom:8px}
+.hero-l{font-size:10px;letter-spacing:.28em;color:var(--shu-ink)}
+.hero-n{
+  font-size:27px;font-weight:600;line-height:1.35;text-wrap:balance;letter-spacing:.06em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+.hero-d{font-size:10.5px;color:var(--sumi-2);letter-spacing:.08em;margin-bottom:10px}
+
+/* ---- ゆかり ---- */
 .yukari{
-  padding:12px 16px;background:var(--surface-2);border:1px solid var(--line-soft);
-  border-radius:var(--r);font-size:13px;line-height:1.8;white-space:pre-wrap;color:var(--ink);
+  padding:14px 16px;background:var(--paper-2);border-left:2px solid var(--shu);
+  font-size:13.5px;line-height:2.1;white-space:pre-wrap;color:var(--sumi);
+  letter-spacing:.03em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
 }
-.yukari.loading{color:var(--ink-3)}
-.yukari-src{display:block;margin-top:8px;font-size:10px;color:var(--ink-3);letter-spacing:.06em}
-.photo{display:flex;align-items:center;gap:16px}
-.photo img{width:72px;height:72px;object-fit:cover;border-radius:var(--r);border:1px solid var(--line)}
-.status{font-size:11px;color:var(--ink-3);padding:0 16px 16px}
+.yukari.loading{color:var(--sumi-3)}
+.yukari-src{display:block;margin-top:10px;font-size:9.5px;color:var(--sumi-3);
+  letter-spacing:.1em;font-family:"Zen Kaku Gothic New",sans-serif;line-height:1.7}
+
+/* ---- 帳面のしまつ ---- */
+.tool-rows{display:flex;flex-direction:column;border-top:1px solid var(--keisen-2)}
+.tool-rows div{display:flex;gap:16px;padding:9px 2px;border-bottom:1px solid var(--keisen-2);
+  font-size:13px}
+.tool-rows div b{margin-left:auto;font-weight:400;color:var(--sumi-2)}
+.photo{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.photo img{width:76px;height:76px;object-fit:cover;border:1px solid var(--keisen)}
+.photo .del{margin-left:auto}
+.status{font-size:10.5px;color:var(--sumi-3);padding:0 16px 24px;letter-spacing:.06em;
+  line-height:1.9;margin:0}
+
 @media (prefers-reduced-motion:no-preference){
-  .sheet{animation:up .18s ease-out}
-  @keyframes up{from{transform:translateY(16px)}to{transform:none}}
+  .sheet{animation:up .2s ease-out}
+  @keyframes up{from{transform:translateY(20px);opacity:.6}to{transform:none;opacity:1}}
 }
 @media (min-width:720px){
   body{padding-bottom:16px}
-  .wrap{max-width:720px;margin:0 auto}
-  .dock{position:sticky;bottom:0;max-width:720px;margin:0 auto}
+  .wrap{max-width:680px;margin:0 auto}
+  .dock{position:sticky;bottom:0;max-width:680px;margin:0 auto}
+  .status{max-width:680px;margin:0 auto}
 }

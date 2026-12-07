@@ -1,5 +1,5 @@
 /* タビログ ── 電波が無くても開けるようにする係 */
-const CACHE = "keikencho-v1";
+const CACHE = "keikencho-v2";
 const FILES = ["./","./index.html","./manifest.webmanifest",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 
