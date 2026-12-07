@@ -1295,3 +1295,30 @@ body[data-app="sora"] .stamp .stamp-svg{filter:drop-shadow(0 10px 22px rgba(10,4
     100%{transform:scale(1)}
   }
 }
+
+/* えらぶものが1つのとき ── 押すボタン */
+.quick-go{
+  width:100%;padding:15px 12px;margin-top:4px;border:1px solid var(--shu);
+  background:var(--shu);color:var(--on-shu);border-radius:var(--r);
+  font-size:16px;font-weight:600;letter-spacing:.16em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+body[data-app="sora"] .quick-go,
+body[data-app="michi"] .quick-go{
+  font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;border-radius:8px;
+}
+.quick-done{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  padding:14px 12px;margin-top:4px;border:1px solid var(--shu);border-radius:var(--r);
+  background:var(--shu-soft);color:var(--shu-ink);font-size:15.5px;font-weight:600;
+  letter-spacing:.14em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+.quick-done::before{
+  content:"";width:16px;height:9px;border-left:2.4px solid var(--shu-ink);
+  border-bottom:2.4px solid var(--shu-ink);transform:rotate(-45deg) translateY(-3px);
+}
+.quick-undo{
+  width:100%;padding:11px 0 4px;background:none;border:0;color:var(--sumi-3);
+  font-size:12px;letter-spacing:.1em;text-decoration:underline;text-underline-offset:3px;
+}

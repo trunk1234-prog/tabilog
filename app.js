@@ -1453,10 +1453,22 @@ function openQuick(anchor, opt){
     });
     mk("行ってない", now===0, async ()=>{ if(done) await quickRemove(opt); });
   }else{
+    // えらぶものが1つなら、チェックではなく ボタン
     const w=words(cur);
-    mkCheck(w.yes||"記録ずみ", done, async ()=>{
-      if(done) await quickRemove(opt); else await quickSet(opt, null, anchor);
-    });
+    if(done){
+      const st=document.createElement("div"); st.className="quick-done";
+      st.textContent=(w.yes||"記録ずみ");
+      list.appendChild(st);
+      const un=document.createElement("button"); un.className="quick-undo";
+      un.textContent="取り消す";
+      un.onclick=async ()=>{ closeQuick(); await quickRemove(opt); };
+      list.appendChild(un);
+    }else{
+      const go=document.createElement("button"); go.className="quick-go";
+      go.textContent=(w.yes||"記録ずみ");
+      go.onclick=async ()=>{ closeQuick(); await quickSet(opt, null, anchor); };
+      list.appendChild(go);
+    }
   }
 
   p.appendChild(list);
