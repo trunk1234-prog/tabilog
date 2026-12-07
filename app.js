@@ -699,7 +699,7 @@ const SHAPE = {
   pref:"square", city:"square",
   line:"rail", station:"kippu",
   flight:"boarding", airport:"boarding",
-  expressway:"shield", michinoeki:"shield", sapa:"shield"
+  expressway:"sign", michinoeki:"sign", sapa:"sign"
 };
 // 経県値の5段階（色は飾り。段階の言葉も必ず出す＝色だけに頼らない）
 const LV_COLOR = {5:"#b5362a", 4:"#c47a1c", 3:"#3f7f4c", 2:"#2d6f99", 1:"#7d8288"};
@@ -802,8 +802,39 @@ function railSVG(name, o){
   </g>
 </svg>`;
 }
+function signSVG(name, o){
+  // 高速道路の案内標識 ── 緑地に白フチ・白文字
+  const done=!!o.done;
+  const GREEN="#1a6b4a", ink = done ? "#fff" : "var(--sumi-3)";
+  const op = done ? "1" : ".5";
+  const n=name.replace(/(自動車道|道路|高速道路)$/,"").replace(/^道の駅/,"");
+  const len=[...n].length;
+  const fs = len<=3?21 : len<=4?17.5 : len<=5?14.8 : len<=6?12.6 : len<=8?10.2 : len<=10?8.6 : 7.4;
+  const sub=(o.top||""), memo=(o.memo||""), date=(o.bot||"");
+  const face = done ? GREEN : "none";
+  const edge = done ? "#fff" : "var(--sumi-3)";
+  const lines = len>=11 ? wrap2(n) : [n];
+  const txt = lines.length===2
+    ? `<text x="65" y="${52}" font-size="${fs}" fill="${ink}">${esc(lines[0])}</text>
+       <text x="65" y="${52+fs*1.22}" font-size="${fs}" fill="${ink}">${esc(lines[1])}</text>`
+    : `<text x="65" y="${58+fs*0.12}" font-size="${fs}" fill="${ink}">${esc(n)}</text>`;
+  return `
+<svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+  <rect x="3" y="8" width="124" height="84" rx="8" fill="${face}" stroke="${edge}" stroke-width="3"/>
+  <rect x="8.5" y="13.5" width="113" height="73" rx="5" fill="none" stroke="${edge}" stroke-width="1.3"/>
+  <g text-anchor="middle" font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">
+    ${sub?`<text x="65" y="30" font-size="7" fill="${ink}" letter-spacing="1.2" font-weight="500">${esc(sub)}</text>`:""}
+    ${txt}
+    ${(memo||date)?`<text x="65" y="80" font-size="6.2" fill="${ink}" letter-spacing="0.6" font-weight="400" opacity=".9">${esc(date||memo)}</text>`:""}
+  </g>
+  <path d="M104 24 h12 M110 20 l6 4 -6 4" fill="none" stroke="${ink}" stroke-width="1.6"
+        stroke-linecap="round" stroke-linejoin="round" opacity="${done?'.9':'.6'}"/>
+</svg>`;
+}
+
 function stampSVG(name, opts){
   if((opts&&opts.shape)==="boarding") return boardingSVG(name, opts||{});
+  if((opts&&opts.shape)==="sign") return signSVG(name, opts||{});
   if((opts&&opts.shape)==="kippu") return kippuSVG(name, opts||{});
   if((opts&&opts.shape)==="rail") return railSVG(name, opts||{});
   const o=opts||{};
