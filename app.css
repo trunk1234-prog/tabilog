@@ -1322,3 +1322,24 @@ body[data-app="michi"] .quick-go{
   width:100%;padding:11px 0 4px;background:none;border:0;color:var(--sumi-3);
   font-size:12px;letter-spacing:.1em;text-decoration:underline;text-underline-offset:3px;
 }
+
+/* ポップアップの後ろを触れなくする */
+.quick-veil{
+  position:fixed;inset:0;z-index:64;background:rgba(20,18,15,.28);
+  backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);opacity:0;
+}
+@media (prefers-reduced-motion:no-preference){ .quick-veil{transition:opacity .16s ease} }
+.quick-veil.on{opacity:1}
+.quick-h{display:flex;align-items:center;gap:10px}
+.quick-h>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.quick-x{
+  flex:0 0 auto;width:28px;height:28px;border-radius:99px;border:1px solid var(--keisen);
+  background:var(--paper);color:var(--sumi-2);display:flex;align-items:center;justify-content:center;
+  margin:-2px -2px 0 0;
+}
+.quick-x:active{background:var(--paper-2)}
+.quick-cancel{
+  width:100%;margin-top:2px;padding:11px 4px;background:none;border:0;
+  border-top:1px solid var(--keisen-2);color:var(--sumi-2);font-size:13px;letter-spacing:.14em;
+}
+.quick-cancel:active{background:var(--paper-2)}

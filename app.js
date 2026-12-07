@@ -1387,6 +1387,8 @@ function kenOf(master, lat, lng){
    ---------------------------------------------------------- */
 let quickEl=null;
 function closeQuick(){
+  const veil=document.getElementById("quickVeil");
+  if(veil) veil.remove();
   if(!quickEl) return;
   quickEl.classList.remove("on");
   const el=quickEl; quickEl=null;
@@ -1395,6 +1397,13 @@ function closeQuick(){
 }
 function quickOutside(e){
   if(quickEl && !quickEl.contains(e.target)) closeQuick();
+}
+function quickVeil(){
+  let v=document.getElementById("quickVeil");
+  if(!v){ v=document.createElement("div"); v.id="quickVeil"; v.className="quick-veil";
+          v.onclick=closeQuick; document.body.appendChild(v); }
+  requestAnimationFrame(()=>v.classList.add("on"));
+  return v;
 }
 function openQuick(anchor, opt){
   closeQuick();
@@ -1406,7 +1415,11 @@ function openQuick(anchor, opt){
 
   const p=document.createElement("div"); p.className="quick";
   const h=document.createElement("div"); h.className="quick-h";
-  h.textContent=opt.name; p.appendChild(h);
+  const ht=document.createElement("span"); ht.textContent=opt.name; h.appendChild(ht);
+  const hx=document.createElement("button"); hx.className="quick-x"; hx.setAttribute("aria-label","閉じる");
+  hx.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  hx.onclick=closeQuick; h.appendChild(hx);
+  p.appendChild(h);
 
   // どこ ── チェックの上に小さな地図でピン
   const mm=miniMap(kenOf(opt.master, opt.master&&opt.master.lat, opt.master&&opt.master.lng));
@@ -1478,6 +1491,12 @@ function openQuick(anchor, opt){
   more.onclick=()=>{ closeQuick(); openSheet({name:opt.name, master:opt.master, existing: done? rs[0]: null, all:rs}); };
   p.appendChild(more);
 
+  const cancel=document.createElement("button"); cancel.className="quick-cancel";
+  cancel.textContent="閉じる";
+  cancel.onclick=closeQuick;
+  p.appendChild(cancel);
+
+  quickVeil();
   document.body.appendChild(p);
   // 画面のまんなかに統一 ── 毎回おなじ場所なので、トンタントンと続けて押せる
   quickEl=p;
