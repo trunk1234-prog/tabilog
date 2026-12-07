@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon-tetsu.png">
 <link rel="icon" href="icon-tetsu-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="app.css?v=29">
+<link rel="stylesheet" href="app.css?v=34">
 </head>
 <body data-app="tetsu" data-title="鉄道手帳" data-only="station,line">
 
@@ -34,8 +34,8 @@
 </header>
 
 <div class="progress">
-  <div class="bar"><i id="bar" style="width:0%"></i></div>
-  <div class="cnt"><b class="num" id="cntDone">0</b><span id="cntUnit">件</span>　／　<span class="num" id="cntAll">0</span></div>
+  <div class="cnt"><b class="num" id="cntDone">0</b><span id="cntUnit">件</span></div>
+  <div class="bar" hidden><i id="bar"></i></div>
 </div>
 
 <div class="note" id="note" hidden></div>
@@ -91,7 +91,7 @@
 <div class="toast" id="toast" hidden></div>
 <p class="status" id="status">読み込み中</p>
 
-<script src="app.js?v=29"></script>
+<script src="app.js?v=34"></script>
 <script>
 if("serviceWorker" in navigator){
   // 新しいものが入ったら1回だけ読み直す。

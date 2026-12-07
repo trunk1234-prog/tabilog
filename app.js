@@ -491,9 +491,9 @@ function checkMilestone(kindId){
   const names=new Set(records.filter(r=>r.kind===kindId && r.name).map(r=>r.name));
   const n=k.master ? k.master.filter(m=>names.has(m.name)).length : names.size;
   if(k.master && n===k.master.length && n>0){
-    celebrate(k.label+" ぜんぶ", "分母 "+n+" "+k.unit+" を踏破"); return;
+    celebrate(k.label+" ぜんぶ", n+" "+k.unit+" 集まりました"); return;
   }
-  if(MARKS.indexOf(n)>=0) celebrate(k.label+" "+n+" "+k.unit, "達成");
+  if(MARKS.indexOf(n)>=0) celebrate(k.label+" "+n+" "+k.unit, "集まりました");
   if(kindId==="pref"){
     const p=keikenchi();
     [50,100,150,200,235].forEach(t=>{ if(p===t) celebrate("経県値 "+t, "満点は 235"); });
@@ -538,6 +538,9 @@ async function remove(rec){
    1個ずつ絵を描く代わりに、名前をデカデカと入れて、まわりを同じ意匠で囲む。
    形は種類ごとに変える（丸・角印・硬券・荷札・盾）。
    ---------------------------------------------------------- */
+// 何度も乗る／通るものは、アプリ上は「乗ったか乗っていないか」だけ出す。
+// 日づけ・座席・切符は記録には残る（くわしく から入れる）
+const PLAIN = {line:true, expressway:true};
 const SHAPE = {
   shrine:"circle", spot:"circle", port:"circle-dot",
   pref:"square", city:"square",
@@ -709,20 +712,15 @@ function render(swap){
   const all = k.master ? k.master.length : doneNames.size;
   const done = k.master ? k.master.filter(m=>doneNames.has(m.name)).length : doneNames.size;
   countUp(document.getElementById("cntDone"), done);
-  document.getElementById("cntAll").textContent=String(all);
   document.getElementById("cntUnit").textContent=k.unit;
-  document.getElementById("bar").style.width = all? Math.round(done/all*100)+"%" : "0%";
   document.querySelector(".progress").style.display = k.isSpot ? "none" : "flex";
 
   // 乗った距離（路線に km があるとき）
   if(k.master && k.master.some(m=>m.km)){
     const got=k.master.filter(m=>doneNames.has(m.name)).reduce((a,m)=>a+(m.km||0),0);
     const all2=k.master.reduce((a,m)=>a+(m.km||0),0);
-    const cu=document.getElementById("cntUnit");
     document.getElementById("cntDone").textContent=Math.round(got).toLocaleString();
-    cu.textContent="km";
-    document.getElementById("cntAll").textContent=Math.round(all2).toLocaleString();
-    document.getElementById("bar").style.width = all2? Math.round(got/all2*100)+"%" : "0%";
+    document.getElementById("cntUnit").textContent="km";
   }
 
   // 見せ方の切り替え
@@ -802,8 +800,10 @@ function render(swap){
       const h=document.createElement("h2");
       const gd=items.filter(m=>doneNames.has(m.name)).length;
       h.appendChild(document.createTextNode(g));
-      const gn=document.createElement("span"); gn.className="gn num";
-      gn.textContent=gd+" / "+items.length; h.appendChild(gn);
+      if(gd){
+        const gn=document.createElement("span"); gn.className="gn num";
+        gn.textContent=String(gd); h.appendChild(gn);
+      }
       sec.appendChild(h);
       if(view==="stamp"){
         const grid=document.createElement("div"); grid.className="stamps";
@@ -883,7 +883,7 @@ function stampFor(name, rs, master, group){
     top: master && master.code ? master.code
          : ((sortBy==="area"||sortBy==="type") && master && master.area
              ? String(master.area).split(/[\s　]/)[0] : (group||"")),
-    bot: done ? (rs.map(r=>r.date).sort().reverse()[0]||"").replace(/-/g,".") : "",
+    bot: (done && !PLAIN[cur]) ? (rs.map(r=>r.date).sort().reverse()[0]||"").replace(/-/g,".") : "",
     done
   });
   const cap=document.createElement("span"); cap.className="stamp-cap";
@@ -900,7 +900,7 @@ function stampFor(name, rs, master, group){
     cap.appendChild(lv);
   }
   b.appendChild(cap);
-  if(rs.length>1){
+  if(rs.length>1 && !PLAIN[cur]){
     const t=document.createElement("span"); t.className="stamp-times num";
     t.textContent=rs.length; b.appendChild(t);
   }
@@ -909,7 +909,7 @@ function stampFor(name, rs, master, group){
     const pc=document.createElement("span"); pc.className="stamp-photos num";
     pc.textContent=np; b.appendChild(pc);
   }
-  b.onclick=()=> openSheet({name, master, existing: done? rs[0]: null});
+  b.onclick=()=> openQuick(b, {name, master, rs});
   return b;
 }
 
@@ -930,7 +930,7 @@ function rowFor(name, rs, master){
     cd.textContent=master.code; b.appendChild(cd);
   }
   const nm=document.createElement("span"); nm.className="name"; nm.textContent=name;
-  if(rs.length>1){ const t=document.createElement("span"); t.className="times num"; t.textContent=rs.length+"回"; nm.appendChild(t); }
+  if(rs.length>1 && !PLAIN[cur]){ const t=document.createElement("span"); t.className="times num"; t.textContent=rs.length+"回"; nm.appendChild(t); }
   if(k.graded && rs.length){
     const top=Math.max(...rs.map(r=>Number(r.level)||1));
     const lv=document.createElement("span"); lv.className="lv";
@@ -950,15 +950,124 @@ function rowFor(name, rs, master){
   if(meta.textContent) body.appendChild(meta);
   b.appendChild(body);
   const right=document.createElement("span"); right.className="right";
-  if(rs.length){
+  if(rs.length && !PLAIN[cur]){
     const d=document.createElement("b"); d.className="num";
     d.textContent=(rs.map(r=>r.date).sort().reverse()[0]||"").replace(/-/g,".");
     right.appendChild(d);
 
   }
   b.appendChild(right);
-  b.onclick=()=> openSheet({name, master, existing: rs.length? rs[0]: null});
+  b.onclick=()=> openQuick(b, {name, master, rs});
   li.appendChild(b); return li;
+}
+
+
+/* ---------- その場で決める（決定ボタンを押さない） ----------
+   タップ → 小さく出る → 選ぶと即きまる → 外を押すと閉じる
+   同じものをもう一度押すと 取り消し
+   ---------------------------------------------------------- */
+let quickEl=null;
+function closeQuick(){
+  if(!quickEl) return;
+  quickEl.classList.remove("on");
+  const el=quickEl; quickEl=null;
+  setTimeout(()=>{ if(el && el.parentNode) el.remove(); }, 180);
+  document.removeEventListener("pointerdown", quickOutside, true);
+}
+function quickOutside(e){
+  if(quickEl && !quickEl.contains(e.target)) closeQuick();
+}
+function openQuick(anchor, opt){
+  closeQuick();
+  const k=kind(cur);
+  const rs=opt.rs||[];
+  const done=rs.length>0;
+  const graded=!!k.graded;
+  const now = done ? Math.max(...rs.map(r=>Number(r.level)||1)) : 0;
+
+  const p=document.createElement("div"); p.className="quick";
+  const h=document.createElement("div"); h.className="quick-h";
+  h.textContent=opt.name; p.appendChild(h);
+
+  const list=document.createElement("div"); list.className="quick-list";
+
+  const mk=(label, on, fn, tint)=>{
+    const b=document.createElement("button"); b.className="quick-b"+(on?" on":"");
+    const dot=document.createElement("i"); dot.className="qdot";
+    if(tint && on) dot.style.background=tint;
+    if(tint && on) b.style.color=tint;
+    b.appendChild(dot);
+    b.appendChild(document.createTextNode(label));
+    b.onclick=async ()=>{ closeQuick(); await fn(); };
+    list.appendChild(b);
+  };
+
+  if(graded){
+    LEVELS.forEach(l=>{
+      mk(l.label, now===l.v, async ()=>{
+        if(now===l.v){ await quickRemove(opt); }       // 同じものをもう一度＝取り消し
+        else await quickSet(opt, l.v, anchor);
+      }, LV_COLOR[l.v]);
+    });
+  }else{
+    mk(done ? (PLAIN[cur] ? "乗ってある" : "押してある") : (W.go||"ここに押す"), done, async ()=>{
+      if(done) await quickRemove(opt);
+      else await quickSet(opt, null, anchor);
+    });
+  }
+
+  p.appendChild(list);
+
+  const more=document.createElement("button"); more.className="quick-more";
+  more.textContent = done ? "くわしく見る・直す" : "日づけや写真も入れる";
+  more.onclick=()=>{ closeQuick(); openSheet({name:opt.name, master:opt.master, existing: done? rs[0]: null, all:rs}); };
+  p.appendChild(more);
+
+  document.body.appendChild(p);
+  // 押したものの近くに置く
+  const r=anchor.getBoundingClientRect();
+  const w=Math.min(250, window.innerWidth-24);
+  p.style.width=w+"px";
+  let left=r.left+r.width/2-w/2;
+  left=Math.max(12, Math.min(left, window.innerWidth-w-12));
+  p.style.left=Math.round(left)+"px";
+  const ph=p.offsetHeight;
+  let top=r.bottom+8;
+  if(top+ph > window.innerHeight-12) top=Math.max(12, r.top-ph-8);
+  p.style.top=Math.round(top)+"px";
+
+  quickEl=p;
+  requestAnimationFrame(()=>p.classList.add("on"));
+  setTimeout(()=>document.addEventListener("pointerdown", quickOutside, true), 0);
+}
+async function quickSet(opt, level, anchor){
+  const rs=opt.rs||[];
+  const old=rs[0];
+  const rec={
+    kind:cur, name:opt.name, date:(old&&old.date)||today(), level,
+    proof:"hand", lat:(old&&old.lat)??null, lng:(old&&old.lng)??null,
+    extra:(old&&old.extra)||{}, photos:(old&&photosOf(old))||[],
+    photoId:(old&&old.photoId)||null, yukari:(old&&old.yukari)||null,
+    _id:(old&&old._id)||null, savedAt:new Date().toISOString()
+  };
+  const isNew=!old;
+  if(await save(rec)){
+    if(isNew||level){
+      requestAnimationFrame(()=>{
+        const el=document.querySelector("main .just") || anchor;
+        if(el) sealPop(el);
+      });
+      toast((level? (LEVELS.find(x=>x.v===level)||{}).label+"　" : W.done+"　")+rec.name);
+      if(isNew) checkMilestone(cur);
+    }
+  }
+}
+async function quickRemove(opt){
+  const rs=opt.rs||[];
+  if(!rs.length) return;
+  const newest=rs.slice().sort((a,b)=>String(b.savedAt||b.date).localeCompare(String(a.savedAt||a.date)))[0];
+  await remove({_id:newest._id});
+  toast("取り消しました　"+opt.name);
 }
 
 /* ---------- 入力のシート ---------- */
@@ -1010,6 +1119,49 @@ function closeSheet(){ document.getElementById("sheetBg").hidden=true; sheetStat
 function drawSheet(opt){
   const S=sheetState, k=kind(S.kind), body=document.getElementById("sheetBody");
   body.textContent="";
+
+  // これまで ── 何回 乗ったか・参ったか（切符つきで ざっと並ぶ）
+  const all = (opt.all||[]).slice()
+    .sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+  if(all.length){
+    const fl=field("これまで　"+all.length+" 回");
+    const log=document.createElement("div"); log.className="log";
+    all.forEach(r=>{
+      const row=document.createElement("button");
+      row.className="log-row"+(r._id===S._id?" on":"");
+      const d=document.createElement("span"); d.className="log-d num";
+      d.textContent=(r.date||"").replace(/-/g,"."); row.appendChild(d);
+      const mid=document.createElement("span"); mid.className="log-m";
+      const e=r.extra||{};
+      const bits=[(e.from&&e.to)?(e.from+"→"+e.to):"", e.train||"", e.car?e.car+"号車":"",
+                  e.seat||"", e.flight||"", e.route||"", (e.in&&e.out)?(e.in+"→"+e.out):"",
+                  r.level?((LEVELS.find(x=>x.v===r.level)||{}).label||""):""]
+                 .filter(Boolean);
+      mid.textContent=bits.join("　");
+      row.appendChild(mid);
+      const ph=photosOf(r);
+      if(ph.length){
+        const t=document.createElement("span"); t.className="log-th";
+        ph.slice(0,3).forEach(p=>{
+          const im=document.createElement("img"); im.alt="";
+          if(String(p.id).indexOf("local:")===0){ photoURL(p.id).then(u=>{ if(u) im.src=u; }); }
+          else im.src="/_blob/"+p.id;
+          t.appendChild(im);
+        });
+        if(ph.length>3){ const n=document.createElement("i"); n.className="log-more num";
+                         n.textContent="+"+(ph.length-3); t.appendChild(n); }
+        row.appendChild(t);
+      }
+      row.onclick=()=>{ openSheet({name:opt.name, master:opt.master, existing:r, all:opt.all}); };
+      log.appendChild(row);
+    });
+    fl.appendChild(log);
+    const again=document.createElement("button"); again.className="del";
+    again.textContent="もう1回ぶんを足す";
+    again.onclick=()=>{ openSheet({name:opt.name, master:opt.master, existing:null, all:opt.all}); };
+    fl.appendChild(again);
+    body.appendChild(fl);
+  }
 
   // 名前
   const fName=field("なまえ");

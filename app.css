@@ -85,13 +85,15 @@ nav button:focus-visible{outline:1px solid var(--shu);outline-offset:-3px}
 
 /* ---- 道のり（進み） ---- */
 .progress{padding:20px 20px 0;display:flex;align-items:baseline;gap:14px}
+.progress .bar[hidden]{display:none!important}
+.progress .cnt{margin-right:auto}
 .progress .bar{
   flex:1;height:1px;background:var(--keisen);position:relative;top:-4px;
 }
 .progress .bar i{display:block;height:2px;background:var(--shu);margin-top:-0.5px}
 .progress .cnt{font-size:11px;color:var(--sumi-3);letter-spacing:.14em;white-space:nowrap}
 .progress .cnt b{
-  color:var(--sumi);font-size:17px;margin-right:2px;
+  color:var(--sumi);font-size:22px;margin-right:3px;
   font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600;
 }
 
@@ -953,3 +955,56 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
   position:absolute;right:12px;top:12px;z-index:1;width:38px;height:38px;border-radius:99px;
   border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:17px;
 }
+
+
+/* ===========================================================
+   その場で決める ── 決定ボタンを押さない
+   =========================================================== */
+.quick{
+  position:fixed;z-index:65;background:var(--paper);
+  border:1px solid var(--keisen);border-radius:10px;
+  box-shadow:0 22px 48px -22px rgba(27,26,23,.62), 0 2px 0 rgba(27,26,23,.04);
+  padding:12px 12px 10px;opacity:0;transform:translateY(-6px) scale(.97);
+}
+@media (prefers-reduced-motion:no-preference){
+  .quick{transition:opacity .16s ease, transform .18s cubic-bezier(.2,.9,.3,1)}
+}
+.quick.on{opacity:1;transform:none}
+.quick-h{
+  font-size:13px;letter-spacing:.08em;color:var(--sumi);padding:0 2px 8px;
+  border-bottom:1px solid var(--keisen-2);margin-bottom:6px;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:600;
+  overflow-wrap:anywhere;
+}
+.quick-list{display:flex;flex-direction:column}
+.quick-b{
+  display:flex;align-items:center;gap:10px;padding:9px 4px;background:none;border:0;
+  text-align:left;font-size:14px;color:var(--sumi-2);letter-spacing:.04em;width:100%;
+}
+.quick-b .qdot{
+  width:15px;height:15px;border-radius:99px;border:1.5px solid var(--keisen);flex:0 0 auto;
+}
+.quick-b.on{color:var(--shu-ink);font-weight:500}
+.quick-b.on .qdot{border-color:currentColor;background:currentColor;box-shadow:inset 0 0 0 2.5px var(--paper)}
+.quick-b:active{background:var(--paper-2)}
+.quick-more{
+  width:100%;margin-top:6px;padding:9px 4px;background:none;border:0;
+  border-top:1px solid var(--keisen-2);color:var(--sumi-3);font-size:11.5px;letter-spacing:.08em;
+  text-align:left;
+}
+.quick-more:active{color:var(--sumi-2)}
+
+
+/* これまでの記録が ざっと並ぶ */
+.log{display:flex;flex-direction:column;border-top:1px solid var(--keisen-2)}
+.log-row{
+  display:flex;align-items:center;gap:10px;padding:10px 2px;background:none;border:0;
+  border-bottom:1px solid var(--keisen-2);text-align:left;width:100%;
+}
+.log-row.on{background:var(--shu-soft)}
+.log-d{font-size:11.5px;color:var(--sumi-2);flex:0 0 auto;letter-spacing:.04em}
+.log-m{font-size:11.5px;color:var(--sumi-3);flex:1;min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.log-th{display:flex;gap:3px;flex:0 0 auto;align-items:center}
+.log-th img{width:26px;height:26px;object-fit:cover;border:1px solid var(--keisen)}
+.log-more{font-size:9.5px;color:var(--sumi-3);font-style:normal}
