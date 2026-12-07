@@ -805,7 +805,7 @@ function railSVG(name, o){
 function signSVG(name, o){
   // 高速道路の案内標識 ── 白い外枠に緑の板。少し浮いて見える
   const done=!!o.done;
-  const GREEN="#2e8f57", DEEP="#226e42";
+  const GREEN="var(--road-green)", DEEP="var(--road-green-deep)";
   const op = done ? "1" : ".52";
   const ink = done ? "#fff" : "var(--sumi-3)";
   const plate = done ? GREEN : "none";
@@ -840,7 +840,7 @@ function signSVG(name, o){
 function sapaSVG(name, o){
   // 道路の案内標識 ── 白地の板／色の四角にピクト／色の帯／名前
   const done=!!o.done;
-  const GREEN="#0f8a4a", BLUE="#0b5fa5";
+  const GREEN="var(--road-green)", BLUE="var(--road-blue)";
   const isMich = /道の駅/.test(name) || cur==="michinoeki";
   const isWay  = cur==="expressway";
   const isSA   = /SA|サービスエリア/.test(name);

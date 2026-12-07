@@ -15,6 +15,10 @@
   --shu-soft:#f6eae6;
   --on-shu:#fbfaf7;
   --r:2px;
+  /* 道路標識の色 ── ここだけで決める。SVG もここから引く */
+  --road-green:#0f8a4a;
+  --road-green-deep:#0a6e3a;
+  --road-blue:#0b5fa5;
   color-scheme:light;
 }
 
@@ -492,8 +496,9 @@ body[data-app="michi"]{
   --paper:#f9faf8; --paper-2:#eef2ee;
   --sumi:#1d211d; --sumi-2:#525a51; --sumi-3:#879086;
   --keisen:#d7ded6; --keisen-2:#e8ece7;
-  --shu:#1a6b4a; --shu-ink:#175e41; --shu-soft:#e3efe8; --on-shu:#f9faf8;
-  --kisetsu:#1a6b4a;
+  --shu:var(--road-green); --shu-ink:var(--road-green-deep);
+  --shu-soft:#e4f1ea; --on-shu:#ffffff;
+  --kisetsu:var(--road-green);
 }
 body[data-app="michi"] h1{letter-spacing:.2em}
 body[data-app="michi"] .group h2{
