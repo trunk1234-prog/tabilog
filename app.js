@@ -1460,6 +1460,16 @@ async function quickRemove(opt){
 
 /* ---------- 入力のシート ---------- */
 let gpsPos=null, sheetState=null;
+// 一度とった位置を 5分だけ覚えておく（続けて押すときに毎回きかれないように）
+let lastFix=null;
+function getFix(cb, err){
+  if(lastFix && Date.now()-lastFix.t < 300000){ cb({coords:{latitude:lastFix.lat, longitude:lastFix.lng}}); return; }
+  if(!navigator.geolocation){ err&&err(); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    lastFix={lat:pos.coords.latitude, lng:pos.coords.longitude, t:Date.now()};
+    cb(pos);
+  }, err, {enableHighAccuracy:true, timeout:10000, maximumAge:300000});
+}
 
 function openSheet(opt){
   const k=kind(cur);
@@ -1812,16 +1822,16 @@ document.getElementById("btnGps").onclick=function(){
   btn.classList.add("busy"); btn.disabled=true;
   setStatus("位置を取っています…");
   const done=()=>{ btn.classList.remove("busy"); btn.disabled=false; };
-  navigator.geolocation.getCurrentPosition(pos=>{
+  getFix(pos=>{
     done();
     gpsPos={lat:pos.coords.latitude, lng:pos.coords.longitude};
-    setStatus("位置が取れました。");
+    setStatus("");
     showNear();
-  },err=>{
+  },()=>{
     done();
     setStatus("位置が取れませんでした（許可されていないか、電波が届いていません）。");
     toast("位置が取れませんでした");
-  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+  });
 };
 
 function showNear(){
@@ -1878,7 +1888,7 @@ document.getElementById("btnSpot").onclick=function(){
   if(!navigator.geolocation){ toast("この端末では位置が取れません"); return; }
   btn.classList.add("busy"); btn.disabled=true;
   setStatus("ピンを打っています…");
-  navigator.geolocation.getCurrentPosition(async pos=>{
+  getFix(async pos=>{
     const lat=pos.coords.latitude, lng=pos.coords.longitude;
 
     // まわりの場所を地図のデータから引く
@@ -1897,11 +1907,11 @@ document.getElementById("btnSpot").onclick=function(){
       toast(W.pin+"　"+nearestPref(lat,lng).name);
       setStatus("名前はあとでつけられます。");
     }
-  },err=>{
+  },()=>{
     btn.classList.remove("busy"); btn.disabled=false;
     setStatus("位置が取れませんでした（許可されていないか、電波が届いていません）。");
     toast("位置が取れませんでした");
-  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+  });
 };
 
 document.getElementById("btnAdd").onclick=()=>{ gpsPos=null; openSheet({name:"", master:null}); };
