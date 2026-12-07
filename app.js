@@ -633,6 +633,75 @@ function esc(s){
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
+
+/* ---------- 日本地図（タイル） ----------
+   県を日本の形に並べたもの。タップで色がつく。
+   ------------------------------------------------- */
+const JP_TILE = {
+ "北海道":[11,0],"青森":[10,2],"秋田":[10,3],"岩手":[11,3],"山形":[10,4],"宮城":[11,4],
+ "新潟":[10,5],"福島":[11,5],"群馬":[10,6],"栃木":[11,6],"茨城":[12,6],
+ "富山":[9,6],"石川":[8,6],"福井":[8,7],"長野":[9,7],"京都":[7,7],
+ "埼玉":[11,7],"千葉":[12,7],"鳥取":[5,7],"島根":[4,7],
+ "岐阜":[9,8],"山梨":[10,8],"東京":[11,8],"滋賀":[8,8],"兵庫":[6,8],
+ "岡山":[5,8],"広島":[4,8],"山口":[3,8],"福岡":[2,8],"佐賀":[1,8],"長崎":[0,8],
+ "愛知":[9,9],"静岡":[10,9],"神奈川":[11,9],"三重":[8,9],"大阪":[7,9],
+ "香川":[5,9],"愛媛":[4,9],"大分":[2,9],"熊本":[1,9],
+ "奈良":[8,10],"和歌山":[7,10],"徳島":[5,10],"高知":[4,10],"宮崎":[2,10],"鹿児島":[1,10],
+ "沖縄":[0,12]
+};
+const JP_COLS=13, JP_ROWS=13;
+
+function drawMap(mine){
+  const wrap=document.createElement("div"); wrap.className="jpmap-wrap";
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 "+JP_COLS+" "+JP_ROWS);
+  svg.setAttribute("class","jpmap");
+  const lvOf = name => {
+    const rs=mine.filter(r=>r.name===name);
+    return rs.length ? Math.max(...rs.map(r=>Number(r.level)||1)) : 0;
+  };
+  PREFS.forEach(p=>{
+    const t=JP_TILE[p.name]; if(!t) return;
+    const lv=lvOf(p.name);
+    const g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("class","jp-cell"+(lv?" on":""));
+    g.setAttribute("transform","translate("+t[0]+","+t[1]+")");
+    const r=document.createElementNS("http://www.w3.org/2000/svg","rect");
+    r.setAttribute("x","0.06"); r.setAttribute("y","0.06");
+    r.setAttribute("width","0.88"); r.setAttribute("height","0.88");
+    r.setAttribute("rx","0.1");
+    r.setAttribute("fill", lv ? LV_COLOR[lv] : "transparent");
+    r.setAttribute("stroke", lv ? LV_COLOR[lv] : "var(--keisen)");
+    r.setAttribute("stroke-width","0.045");
+    g.appendChild(r);
+    const tx=document.createElementNS("http://www.w3.org/2000/svg","text");
+    tx.setAttribute("x","0.5"); tx.setAttribute("y","0.66");
+    tx.setAttribute("text-anchor","middle");
+    tx.setAttribute("font-size","0.46");
+    tx.setAttribute("fill", lv ? "#fff" : "var(--sumi-3)");
+    tx.setAttribute("font-family","'Shippori Mincho','Hiragino Mincho ProN',serif");
+    tx.textContent=[...p.name].slice(0,2).join("");
+    g.appendChild(tx);
+    g.addEventListener("click", ()=>{
+      const rs=mine.filter(x=>x.name===p.name);
+      openQuick(g, {name:p.name, master:p, rs});
+    });
+    svg.appendChild(g);
+  });
+  wrap.appendChild(svg);
+
+  // 色の見かた
+  const leg=document.createElement("div"); leg.className="jp-legend";
+  LEVELS.forEach(l=>{
+    const s=document.createElement("span");
+    const i=document.createElement("i"); i.style.background=LV_COLOR[l.v];
+    s.appendChild(i); s.appendChild(document.createTextNode(l.label));
+    leg.appendChild(s);
+  });
+  wrap.appendChild(leg);
+  return wrap;
+}
+
 /* ---------- 画面 ---------- */
 function kind(id){ return ALL_KINDS.find(k=>k.id===id); }
 function today(){ const d=new Date(); return d.toISOString().slice(0,10); }
@@ -729,7 +798,11 @@ function render(swap){
     let t=document.getElementById("viewTog");
     if(!t){
       t=document.createElement("button"); t.id="viewTog"; t.className="view-tog";
-      t.onclick=()=>setView(view==="stamp"?"list":"stamp");
+      t.onclick=()=>{
+        const avail = (cur==="pref") ? ["stamp","map","list"] : ["stamp","list"];
+        const i=avail.indexOf(view);
+        setView(avail[(i+1)%avail.length] || "stamp");
+      };
       p.appendChild(t);
     }
     t.style.display = k.master ? "" : "none";
@@ -747,9 +820,15 @@ function render(swap){
     s.textContent = SORT_LABEL[cur2]||"格";
     s.setAttribute("aria-label", "並べ方を変える（いまは"+(SORT_LABEL[cur2]||"格")+"）");
     t.setAttribute("aria-label", view==="stamp"?"一覧で見る":"スタンプ帳で見る");
-    t.innerHTML = view==="stamp"
-      ? '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
-      : '<svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.4"/><circle cx="16" cy="8" r="3.4"/><circle cx="8" cy="16" r="3.4"/><circle cx="16" cy="16" r="3.4"/></svg>';
+    const ICONS={
+      stamp:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 20h14M7 16h10l-.7-3.4a2 2 0 0 0-2-1.6H10a2 2 0 0 0-2 1.6Z"/><path d="M12 11V8a2 2 0 1 1 2-2"/></svg>',
+      map:  '<svg class="ico" viewBox="0 0 24 24"><path d="M9 4 3 6.4v13L9 17l6 2.6 6-2.4v-13L15 6.4Z"/><path d="M9 4v13M15 6.4v13"/></svg>',
+      list: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+    };
+    const nextV = (cur==="pref")
+      ? ({stamp:"map", map:"list", list:"stamp"})[view]
+      : (view==="stamp"?"list":"stamp");
+    t.innerHTML = ICONS[nextV] || ICONS.list;
   })();
 
   const note=document.getElementById("note");
@@ -763,6 +842,12 @@ function render(swap){
       li.style.animationDelay=(i*22)+"ms";
     });
   },0);
+
+  // 日本地図（都道府県のときだけ）
+  if(cur==="pref" && view==="map"){
+    main.appendChild(drawMap(mine));
+    return;
+  }
 
   if(k.isSpot){
     const sec=document.createElement("div"); sec.className="group";

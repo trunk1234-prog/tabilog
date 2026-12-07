@@ -1008,3 +1008,20 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 .log-th{display:flex;gap:3px;flex:0 0 auto;align-items:center}
 .log-th img{width:26px;height:26px;object-fit:cover;border:1px solid var(--keisen)}
 .log-more{font-size:9.5px;color:var(--sumi-3);font-style:normal}
+
+
+/* 日本地図（タイル） */
+.jpmap-wrap{margin-top:8px}
+.jpmap{width:100%;height:auto;display:block;overflow:visible}
+.jp-cell{cursor:pointer}
+@media (prefers-reduced-motion:no-preference){
+  .jp-cell rect{transition:fill .22s ease, stroke .22s ease}
+  .jp-cell:active rect{opacity:.7}
+}
+.jp-legend{
+  display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:18px;padding-top:14px;
+  border-top:1px solid var(--keisen-2);
+}
+.jp-legend span{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--sumi-2);
+  letter-spacing:.08em}
+.jp-legend i{width:11px;height:11px;border-radius:2px;flex:0 0 auto}
