@@ -1253,13 +1253,13 @@ function spotRow(r){
   del.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M9.4 7V4.8h5.2V7M6.4 7l1 13.2h9.2L17.6 7"/><path d="M10.2 10.6v6.4M13.8 10.6v6.4"/></svg>';
   del.onclick=async (e)=>{
     e.stopPropagation();
-    dropRing(li);
     lastRemoved=Object.assign({}, r);
-    li.classList.add("gone");
+    li.classList.add("suck");                 // ゴミ箱に吸い込まれる
+    setTimeout(()=>li.classList.add("gone"), 180);
     setTimeout(async ()=>{
       await remove({_id:r._id});
       toast("消しました", undoRemove, "もどす");
-    }, 230);
+    }, 330);
   };
   li.appendChild(del);
   const b=document.createElement("button"); b.className="row swipe-body"+(r.name?"":" pend");
@@ -1293,17 +1293,30 @@ function spotRow(r){
   // 横にずらすと ゴミ箱が出る
   let x0=null, dx=0, moving=false;
   b.addEventListener("touchstart",e=>{ x0=e.touches[0].clientX; dx=0; moving=false; b.style.transition="none"; },{passive:true});
+  const OPEN=78;
+  // ゴムで引っぱられる手ごたえ（開ききった先は だんだん重くなる）
+  const rubber=t=>{
+    if(t<=0) return 0;
+    if(t<=OPEN) return t;
+    const over=t-OPEN;
+    return OPEN + over/(1+over/34);          // 行くほど効かなくなる
+  };
   b.addEventListener("touchmove",e=>{
     if(x0==null) return;
     dx=e.touches[0].clientX-x0;
-    if(dx<-6){ moving=true; b.style.transform="translateX("+Math.max(dx,-86)+"px)"; }
-    else if(dx>6 && li.classList.contains("open")){ b.style.transform="translateX("+Math.min(-78+dx,0)+"px)"; moving=true; }
+    const base = li.classList.contains("open") ? OPEN : 0;
+    const pull = base - dx;                   // 左へ引いた量
+    if(Math.abs(dx)>4) moving=true;
+    b.style.transform="translateX("+(-rubber(pull))+"px)";
   },{passive:true});
   b.addEventListener("touchend",()=>{
     b.style.transition="";
     if(moving){
-      if(dx<-40){ li.classList.add("open"); b.style.transform=""; }
-      else { li.classList.remove("open"); b.style.transform=""; }
+      const base = li.classList.contains("open") ? OPEN : 0;
+      const pull = base - dx;
+      if(pull>OPEN*0.52){ li.classList.add("open"); }
+      else { li.classList.remove("open"); }
+      b.style.transform="";
       setTimeout(()=>{ moving=false; }, 0);
     }
     x0=null;

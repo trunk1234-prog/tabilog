@@ -1436,3 +1436,19 @@ body[data-app="tetsu"] .stamps.lines .stamp-svg{aspect-ratio:1}
   @keyframes pinpop{0%{transform:translateY(-22px) scale(.6);opacity:0}
     65%{transform:translateY(0) scale(1.15);opacity:1}100%{transform:none}}
 }
+
+/* ゴミ箱に吸い込まれて シュパッと消える */
+@media (prefers-reduced-motion:no-preference){
+  .swipe.suck .swipe-body{
+    animation:suckin .26s cubic-bezier(.45,0,.75,.2) forwards;
+    transform-origin:100% 50%;
+  }
+  @keyframes suckin{
+    0%  {transform:translateX(-78px) scale(1);opacity:1}
+    70% {transform:translateX(-30px) scale(.26);opacity:.5}
+    100%{transform:translateX(-18px) scale(.04);opacity:0}
+  }
+  .swipe.suck .swipe-del svg{animation:lid .3s cubic-bezier(.3,.9,.3,1)}
+  @keyframes lid{0%{transform:scale(1)}36%{transform:scale(1.22)}100%{transform:scale(1)}}
+  .swipe.gone{animation:gone .2s cubic-bezier(.5,0,.8,.3) forwards;overflow:hidden}
+}
