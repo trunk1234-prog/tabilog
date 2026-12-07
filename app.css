@@ -1384,3 +1384,16 @@ body[data-app="tetsu"] .stamps.lines{grid-template-columns:1fr;gap:12px}
   background:var(--paper);color:var(--sumi);padding:2px 6px;border-radius:3px;
   border:1px solid var(--keisen);font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .leaflet-container{font-family:"Zen Kaku Gothic New",sans-serif}
+
+/* 横にずらすと ゴミ箱 */
+.swipe{position:relative;overflow:hidden}
+.swipe-body{position:relative;z-index:1;background:var(--paper);width:100%}
+@media (prefers-reduced-motion:no-preference){
+  .swipe-body{transition:transform .22s cubic-bezier(.2,.9,.3,1)}
+}
+.swipe.open .swipe-body{transform:translateX(-78px)}
+.swipe-del{
+  position:absolute;right:0;top:0;bottom:0;width:78px;border:0;border-radius:0;
+  background:#a8372a;color:#fff;display:flex;align-items:center;justify-content:center;
+}
+.swipe-del:active{background:#8c2c21}

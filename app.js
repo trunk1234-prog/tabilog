@@ -1215,8 +1215,13 @@ function render(swap){
 }
 
 function spotRow(r){
-  const li=document.createElement("li");
-  const b=document.createElement("button"); b.className="row"+(r.name?"":" pend");
+  const li=document.createElement("li"); li.className="swipe";
+  const del=document.createElement("button"); del.className="swipe-del";
+  del.setAttribute("aria-label","このピンを消す");
+  del.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M9.4 7V4.8h5.2V7M6.4 7l1 13.2h9.2L17.6 7"/><path d="M10.2 10.6v6.4M13.8 10.6v6.4"/></svg>';
+  del.onclick=async (e)=>{ e.stopPropagation(); await remove({_id:r._id}); toast("消しました"); };
+  li.appendChild(del);
+  const b=document.createElement("button"); b.className="row swipe-body"+(r.name?"":" pend");
   const mk=document.createElement("span"); mk.className="mark"+(r.name?" done":"");
   b.appendChild(mk);
   const body=document.createElement("span"); body.className="body";
@@ -1242,7 +1247,26 @@ function spotRow(r){
   t.textContent=(r.savedAt||"").slice(11,16)||"GPS";
   right.appendChild(t);
   b.appendChild(right);
-  b.onclick=()=>openSheet({name:r.name||"", master:null, existing:r});
+  b.onclick=()=>{ if(li.classList.contains("open")){ li.classList.remove("open"); return; }
+                  openSheet({name:r.name||"", master:null, existing:r}); };
+  // 横にずらすと ゴミ箱が出る
+  let x0=null, dx=0, moving=false;
+  b.addEventListener("touchstart",e=>{ x0=e.touches[0].clientX; dx=0; moving=false; b.style.transition="none"; },{passive:true});
+  b.addEventListener("touchmove",e=>{
+    if(x0==null) return;
+    dx=e.touches[0].clientX-x0;
+    if(dx<-6){ moving=true; b.style.transform="translateX("+Math.max(dx,-86)+"px)"; }
+    else if(dx>6 && li.classList.contains("open")){ b.style.transform="translateX("+Math.min(-78+dx,0)+"px)"; moving=true; }
+  },{passive:true});
+  b.addEventListener("touchend",()=>{
+    b.style.transition="";
+    if(moving){
+      if(dx<-40){ li.classList.add("open"); b.style.transform=""; }
+      else { li.classList.remove("open"); b.style.transform=""; }
+      setTimeout(()=>{ moving=false; }, 0);
+    }
+    x0=null;
+  });
   li.appendChild(b); return li;
 }
 
