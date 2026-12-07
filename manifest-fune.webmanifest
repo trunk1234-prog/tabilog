@@ -1,0 +1,33 @@
+{
+  "id": "tabilog-fune",
+  "name": "船旅",
+  "short_name": "船旅",
+  "description": "降り立った港と航路",
+  "start_url": "./fune.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15181b",
+  "theme_color": "#15181b",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-fune-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-fune-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-fune-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

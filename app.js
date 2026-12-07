@@ -137,7 +137,7 @@ const LEVELS = [
   {v:2,label:"降り立った"},{v:1,label:"通過した"}
 ];
 
-const KINDS = [
+const ALL_KINDS = [
  {id:"spot", label:"ピン", unit:"件", master:null, isSpot:true,
   note:"いまいる場所を1おしで残したピン。名前はあとで。写真のGPSの代わりに使えます。",
   fields:[{k:"memo",l:"ひとこと"}]},
@@ -186,12 +186,18 @@ const KINDS = [
   fields:[{k:"in",l:"入口IC"},{k:"out",l:"出口IC"},{k:"memo",l:"ひとこと"}]}
 ];
 
+/* ---------- どのアプリとして開いているか（入口ごとに中身を絞る） ---------- */
+const ONLY = (document.body.getAttribute("data-only")||"").split(",").map(s=>s.trim()).filter(Boolean);
+const KINDS = ONLY.length ? ALL_KINDS.filter(k=>k.isSpot || ONLY.indexOf(k.id)>=0) : ALL_KINDS;
+const APP_TITLE = document.body.getAttribute("data-title") || "タビログ";
+
 /* ---------- すり合わせ用。座標を持っている分母を全部つなげたもの ---------- */
-const ALL_PLACES = [].concat(
+const ALL_PLACES_RAW = [].concat(
   SHRINES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"shrine", kindLabel:"神社・お寺"})),
   AIRPORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"airport", kindLabel:"空港"})),
   PORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"port", kindLabel:"港"}))
 );
+const ALL_PLACES = ONLY.length ? ALL_PLACES_RAW.filter(p=>ONLY.indexOf(p.kind)>=0) : ALL_PLACES_RAW;
 
 /* ---------- 端末の中の写真置き場（assets が使えないとき） ---------- */
 const PHOTO_URLS={};
@@ -240,7 +246,8 @@ function shrink(file,max){
 }
 
 /* ---------- 置き場。db があれば db、無ければこの端末の中 ---------- */
-let db=null, assets=null, sample=null, cur=KINDS[0].id, records=[], ready=false;
+let db=null, assets=null, sample=null, records=[], ready=false;
+let cur=(KINDS.find(k=>!k.isSpot)||KINDS[0]).id;
 let justStamped=null;   // さっき押したもの（印が落ちる動きに使う）
 const LS="keikencho.records.v1";
 const YUKARI_ASK={
@@ -301,7 +308,7 @@ async function remove(rec){
 }
 
 /* ---------- 画面 ---------- */
-function kind(id){ return KINDS.find(k=>k.id===id); }
+function kind(id){ return ALL_KINDS.find(k=>k.id===id); }
 function esc(s){ return String(s==null?"":s); }
 function today(){ const d=new Date(); return d.toISOString().slice(0,10); }
 function hav(a,b,c,d){
@@ -337,7 +344,12 @@ function keikenchi(){
 function render(){
   const k=kind(cur);
   document.getElementById("kindLabel").textContent=k.label;
+  const hasPref = KINDS.some(x=>x.id==="pref");
+  const hs=document.querySelector(".head-score");
+  if(hs) hs.style.display = hasPref ? "" : "none";
   document.getElementById("score").textContent=String(keikenchi());
+  const t=document.querySelector("h1 button");
+  if(t && t.textContent!==APP_TITLE) t.textContent=APP_TITLE;
   buildNav();
 
   const mine=records.filter(r=>r.kind===cur);

@@ -1,0 +1,33 @@
+{
+  "id": "tabilog-tetsu",
+  "name": "鉄道手帳",
+  "short_name": "鉄道手帳",
+  "description": "降り立った駅と乗った路線",
+  "start_url": "./tetsu.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15181b",
+  "theme_color": "#15181b",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-tetsu-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-tetsu-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-tetsu-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

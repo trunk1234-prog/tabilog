@@ -1,0 +1,33 @@
+{
+  "id": "tabilog-keiken",
+  "name": "経県値",
+  "short_name": "経県値",
+  "description": "都道府県と市町村の経県値",
+  "start_url": "./keiken.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15181b",
+  "theme_color": "#15181b",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-keiken-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-keiken-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-keiken-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

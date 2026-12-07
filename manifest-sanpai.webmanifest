@@ -1,0 +1,33 @@
+{
+  "id": "tabilog-sanpai",
+  "name": "参拝手帳",
+  "short_name": "参拝手帳",
+  "description": "神社とお寺の参拝記録",
+  "start_url": "./sanpai.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#15181b",
+  "theme_color": "#15181b",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-sanpai-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-sanpai-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-sanpai-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
