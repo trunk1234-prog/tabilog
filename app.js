@@ -114,6 +114,24 @@ const SHINKANSEN = [
 ].map(([name,co,seg,km])=>({name,group:co,memo:seg,km}));
 
 // 愛称（下に小さく出す）
+const EX_NO = {
+ "道央自動車道":"E5","道東自動車道":"E38","札樽自動車道":"E5A","日高自動車道":"E59",
+ "東北自動車道":"E4","八戸自動車道":"E4A","秋田自動車道":"E46","山形自動車道":"E48",
+ "磐越自動車道":"E49","日本海東北自動車道":"E7","常磐自動車道":"E6","東関東自動車道":"E51",
+ "館山自動車道":"E14","京葉道路":"E14","東京外環自動車道":"C3","首都高速道路":"C1",
+ "首都圏中央連絡自動車道":"C4","関越自動車道":"E17","上信越自動車道":"E18","北関東自動車道":"E50",
+ "東北中央自動車道":"E13","東名高速道路":"E1","新東名高速道路":"E1A","中央自動車道":"E20",
+ "小田原厚木道路":"E85","東富士五湖道路":"E68","中部横断自動車道":"E52","東海環状自動車道":"C3",
+ "東海北陸自動車道":"E41","北陸自動車道":"E8","伊勢湾岸自動車道":"E1A","名神高速道路":"E1",
+ "新名神高速道路":"E1A","名古屋高速道路":"","阪神高速道路":"","近畿自動車道":"E26",
+ "西名阪自動車道":"E25","東名阪自動車道":"E23","京滋バイパス":"E88","第二京阪道路":"E89",
+ "舞鶴若狭自動車道":"E27","阪和自動車道":"E42","紀勢自動車道":"E42","中国自動車道":"E2A",
+ "山陽自動車道":"E2","米子自動車道":"E73","岡山自動車道":"E73","松江自動車道":"E54",
+ "浜田自動車道":"E74","広島自動車道":"E74","山陰自動車道":"E9","瀬戸中央自動車道":"E30",
+ "神戸淡路鳴門自動車道":"E28","西瀬戸自動車道":"E76","徳島自動車道":"E32","高松自動車道":"E11",
+ "松山自動車道":"E11","高知自動車道":"E32","九州自動車道":"E3","東九州自動車道":"E10",
+ "長崎自動車道":"E34","大分自動車道":"E34","宮崎自動車道":"E10","沖縄自動車道":"E58"
+};
 const EX_NICK = {
  "首都圏中央連絡自動車道":"圏央道","西瀬戸自動車道":"しまなみ海道",
  "神戸淡路鳴門自動車道":"本四道路","瀬戸中央自動車道":"瀬戸大橋",
@@ -888,8 +906,39 @@ function sapaSVG(name, o){
         font-family="'Zen Kaku Gothic New',sans-serif" font-weight="500">${foot}</text>
 </svg>`;
 }
+function waySignSVG(name, o){
+  // 高速道路の案内標識 ── 緑地に白文字、左に路線番号
+  const done=!!o.done;
+  const G="var(--road-green)";
+  const op = done ? "1" : ".5";
+  const face = done ? G : "none";
+  const ink  = done ? "#fff" : "var(--sumi-3)";
+  const line = done ? "#fff" : "var(--sumi-3)";
+  const no = (typeof EX_NO!=="undefined" && EX_NO[name]) || "";
+  const n = name.replace(/(自動車道|高速道路)$/,"");
+  const len=[...n].length;
+  const fs = len<=3?21 : len<=4?18 : len<=5?15.4 : len<=6?13.4 : len<=8?10.8 : 9.2;
+  const seg = o.memo || "";
+  const nx = no ? 76 : 65;
+  return `
+<svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+  <rect x="3" y="10" width="124" height="80" rx="5" fill="${face}" stroke="${line}" stroke-width="2.4"/>
+  <rect x="7.5" y="14.5" width="115" height="71" rx="3" fill="none" stroke="${line}" stroke-width="1.2"/>
+  ${no?`<path d="M14 50 L22 33 h18 l8 17 -8 17 h-18 Z" fill="none" stroke="${line}" stroke-width="2"/>
+        <text x="31" y="56" font-size="${no.length>=3?12:15}" fill="${ink}" text-anchor="middle"
+          font-family="'Roboto Mono',monospace" font-weight="500" letter-spacing="0.5">${esc(no)}</text>`:""}
+  <text x="${nx}" y="${seg?52:56}" font-size="${fs}" fill="${ink}" text-anchor="middle"
+        font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700" letter-spacing="1">${esc(n)}</text>
+  ${seg?`<text x="${nx}" y="66" font-size="6.4" fill="${ink}" text-anchor="middle" opacity=".9"
+        font-family="'Zen Kaku Gothic New',sans-serif" letter-spacing="0.5">${esc(seg)}</text>`:""}
+  ${o.bot?`<text x="${nx}" y="78" font-size="6" fill="${ink}" text-anchor="middle" opacity=".8"
+        font-family="'Roboto Mono',monospace">${esc(o.bot)}</text>`:""}
+</svg>`;
+}
+
 function stampSVG(name, opts){
   if((opts&&opts.shape)==="boarding") return boardingSVG(name, opts||{});
+  if(cur==="expressway") return waySignSVG(name, opts||{});
   if((opts&&opts.shape)==="sign") return signSVG(name, opts||{});
   if((opts&&opts.shape)==="sapa") return sapaSVG(name, opts||{});
   if((opts&&opts.shape)==="kippu") return kippuSVG(name, opts||{});
