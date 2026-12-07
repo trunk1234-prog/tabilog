@@ -1133,3 +1133,101 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
   color:var(--on-shu);border-radius:var(--r);font-size:11.5px;letter-spacing:.08em;white-space:nowrap;
 }
 .find-add[hidden]{display:none!important}
+
+
+/* ===========================================================
+   入口で手応えを変える
+   スタンプの入口＝画面じゅうから収束して、斜めに ドスン
+   道路＝波紋が画面いっぱいに広がる
+   =========================================================== */
+@media (prefers-reduced-motion:no-preference){
+  /* 収束の粒を太く・速く（スタンプの入口） */
+  .seal-pop .rush{width:7px;height:7px}
+  body[data-app="michi"] .seal-pop .rush{width:4px;height:4px}
+  .seal-pop.on .rush{animation-duration:.26s}
+
+  /* スタンプ ── 斜めに入って、斜めのまま決まる */
+  body[data-app="sanpai"] .seal-pop.on .seal,
+  body[data-app="index"]  .seal-pop.on .seal,
+  body[data-app="tetsu"]  .seal-pop.on .seal,
+  body[data-app="keiken"] .seal-pop.on .seal{
+    animation-name:seal-press;animation-duration:.66s;
+  }
+  @keyframes seal-press{
+    0%  {transform:scale(4.6) rotate(-13deg);opacity:0;filter:blur(5px)}
+    14% {opacity:1}
+    27% {transform:scale(.8) rotate(-4.5deg);filter:blur(0)}   /* 紙に当たる */
+    36% {transform:scale(.9) rotate(-4deg)}                     /* 押し込む */
+    50% {transform:scale(1.05) rotate(-3.6deg)}                 /* 離れる */
+    64% {transform:scale(.985) rotate(-3.4deg)}
+    80% {transform:scale(1) rotate(-3.4deg);opacity:1}
+    100%{transform:scale(1.18) rotate(-3.4deg);opacity:0}
+  }
+  /* スタンプの入口は波紋を控えめに（紙の上だから広がらない） */
+  body[data-app="sanpai"] .seal-pop.on .ring,
+  body[data-app="index"]  .seal-pop.on .ring,
+  body[data-app="tetsu"]  .seal-pop.on .ring,
+  body[data-app="keiken"] .seal-pop.on .ring{
+    animation-name:shock-paper;animation-duration:.5s;animation-delay:.26s;
+  }
+  @keyframes shock-paper{
+    0%{transform:scale(.7);opacity:.7;border-width:4px}
+    100%{transform:scale(2.6);opacity:0;border-width:1px}
+  }
+  body[data-app="sanpai"] .seal-pop.on .ring.r2,
+  body[data-app="index"]  .seal-pop.on .ring.r2,
+  body[data-app="tetsu"]  .seal-pop.on .ring.r2,
+  body[data-app="keiken"] .seal-pop.on .ring.r2{display:none}
+
+  /* 押されたスタンプも、わずかに斜めのまま残る */
+  body[data-app="sanpai"] .stamp.just .stamp-svg,
+  body[data-app="index"]  .stamp.just .stamp-svg,
+  body[data-app="tetsu"]  .stamp.just .stamp-svg,
+  body[data-app="keiken"] .stamp.just .stamp-svg{
+    animation:settle-press .66s cubic-bezier(.5,.02,.12,1) .19s backwards;
+  }
+  @keyframes settle-press{
+    0%{transform:scale(1) rotate(0)} 24%{transform:scale(.82) rotate(-2.4deg)}
+    38%{transform:scale(.92) rotate(-2deg)} 54%{transform:scale(1.07) rotate(-1.2deg)}
+    72%{transform:scale(.99) rotate(-.6deg)} 100%{transform:scale(1) rotate(0)}
+  }
+
+  /* 道路 ── 波紋が画面いっぱいに */
+  body[data-app="michi"] .seal-pop.on .ring{animation-duration:1.15s}
+  body[data-app="michi"] .seal-pop.on .ring.r2{display:block;animation-duration:1.35s}
+}
+
+/* 航空券（空旅） */
+body[data-app="sora"] .stamp-svg{aspect-ratio:1.32}
+body[data-app="sora"] .stamps{grid-template-columns:repeat(2,1fr);gap:16px 12px}
+body[data-app="sora"] .code{display:none}
+
+/* チェックは1つだけ */
+.quick-check{font-size:15.5px}
+.quick-check .qbox{
+  width:20px;height:20px;border-radius:4px;border:2px solid var(--keisen);flex:0 0 auto;
+  position:relative;
+}
+.quick-check.on{color:var(--shu-ink);font-weight:600}
+.quick-check.on .qbox{background:var(--shu);border-color:var(--shu)}
+.quick-check.on .qbox::after{
+  content:"";position:absolute;left:5.5px;top:9px;width:8px;height:4px;
+  border-left:2px solid var(--on-shu);border-bottom:2px solid var(--on-shu);
+  transform:rotate(-45deg);
+}
+
+.minimap{width:100%;max-width:230px;height:auto;display:block;margin:2px auto 6px}
+
+.quick-map{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0 8px;
+  border-bottom:1px solid var(--keisen-2);margin-bottom:6px}
+.quick-map .minimap{max-width:150px}
+.quick-map small{font-size:10px;color:var(--sumi-3);letter-spacing:.1em}
+@media (prefers-reduced-motion:no-preference){
+  .quick-map .mini-pin{animation:pindrop .42s cubic-bezier(.3,.9,.3,1) .06s backwards;
+    transform-origin:center;transform-box:fill-box}
+  @keyframes pindrop{
+    0%{transform:translateY(-60px) scale(1.3);opacity:0}
+    60%{transform:translateY(0) scale(.92);opacity:1}
+    100%{transform:translateY(0) scale(1)}
+  }
+}

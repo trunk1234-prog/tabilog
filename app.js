@@ -113,12 +113,19 @@ const SHINKANSEN = [
  ["西九州新幹線","JR九州","武雄温泉〜長崎",66.0]
 ].map(([name,co,seg,km])=>({name,group:co,memo:seg,km}));
 
+// 愛称（下に小さく出す）
+const EX_NICK = {
+ "首都圏中央連絡自動車道":"圏央道","西瀬戸自動車道":"しまなみ海道",
+ "神戸淡路鳴門自動車道":"本四道路","瀬戸中央自動車道":"瀬戸大橋",
+ "伊勢湾岸自動車道":"湾岸","東京外環自動車道":"外環道",
+ "日本海東北自動車道":"日東道","東海北陸自動車道":"東海北陸道"
+};
 const EXPRESSWAYS = [
  ["道央自動車道","北海道"],["道東自動車道","北海道"],["札樽自動車道","北海道"],["日高自動車道","北海道"],
  ["東北自動車道","東北"],["八戸自動車道","東北"],["秋田自動車道","東北"],["山形自動車道","東北"],
  ["磐越自動車道","東北"],["日本海東北自動車道","東北"],["常磐自動車道","関東"],["東関東自動車道","関東"],
  ["館山自動車道","関東"],["京葉道路","関東"],["東京外環自動車道","関東"],["首都高速道路","関東"],
- ["圏央道（首都圏中央連絡）","関東"],["関越自動車道","関東"],["上信越自動車道","関東"],["北関東自動車道","関東"],
+ ["首都圏中央連絡自動車道","関東"],["関越自動車道","関東"],["上信越自動車道","関東"],["北関東自動車道","関東"],
  ["東北中央自動車道","東北"],["東名高速道路","中部"],["新東名高速道路","中部"],["中央自動車道","中部"],
  ["小田原厚木道路","中部"],["東富士五湖道路","中部"],["中部横断自動車道","中部"],["東海環状自動車道","中部"],
  ["東海北陸自動車道","中部"],["北陸自動車道","中部"],["伊勢湾岸自動車道","中部"],["名神高速道路","近畿"],
@@ -127,7 +134,7 @@ const EXPRESSWAYS = [
  ["舞鶴若狭自動車道","近畿"],["阪和自動車道","近畿"],["紀勢自動車道","近畿"],["中国自動車道","中国"],
  ["山陽自動車道","中国"],["米子自動車道","中国"],["岡山自動車道","中国"],["松江自動車道","中国"],
  ["浜田自動車道","中国"],["広島自動車道","中国"],["山陰自動車道","中国"],["瀬戸中央自動車道","中国"],
- ["神戸淡路鳴門自動車道","四国"],["西瀬戸自動車道（しまなみ海道）","四国"],["徳島自動車道","四国"],
+ ["神戸淡路鳴門自動車道","四国"],["西瀬戸自動車道","四国"],["徳島自動車道","四国"],
  ["高松自動車道","四国"],["松山自動車道","四国"],["高知自動車道","四国"],["九州自動車道","九州"],
  ["東九州自動車道","九州"],["長崎自動車道","九州"],["大分自動車道","九州"],["宮崎自動車道","九州"],
  ["沖縄自動車道","沖縄"]
@@ -268,6 +275,51 @@ function words(kindId){
   const g=document.getElementById("lblGps"), a=document.getElementById("lblAdd");
   if(g) g.textContent=W.gps;
   if(a) a.textContent=W.add;
+})();
+
+
+/* ---------- 手もとのアイコン（入口ごと） ----------
+   道路なら交通標識のピクトグラム、鉄道なら電車、空なら機首。
+   ------------------------------------------------- */
+const DOCK_ICON = {
+  michi: {
+    // 正面から見た車
+    gps:'<path d="M5 17v2.2M19 17v2.2"/><path d="M4 16.4V12l1.9-4.4A2 2 0 0 1 7.7 6.4h8.6a2 2 0 0 1 1.8 1.2L20 12v4.4a.6.6 0 0 1-.6.6H4.6a.6.6 0 0 1-.6-.6Z"/><path d="M4.4 12h15.2"/><circle cx="7.4" cy="14.3" r=".9"/><circle cx="16.6" cy="14.3" r=".9"/>',
+    // 標識のポール
+    spot:'<rect x="4.6" y="4" width="14.8" height="9.2" rx="1.4"/><path d="M12 13.2V21"/><path d="M8.6 8.6h6.8M12 6.4v4.4"/>'
+  },
+  tetsu: {
+    // 電車の前面
+    gps:'<rect x="5.6" y="3.4" width="12.8" height="14" rx="3"/><path d="M5.6 11.6h12.8"/><circle cx="9" cy="14.5" r="1"/><circle cx="15" cy="14.5" r="1"/><path d="M8 17.4 6 21M16 17.4 18 21"/>',
+    spot:'<path d="M9.4 3.6 8 20.4M14.6 3.6 16 20.4"/><path d="M6.4 8h11.2M5.6 13.4h12.8M4.8 18.8h14.4"/>'
+  },
+  sora: {
+    gps:'<path d="M12 2.6 13.6 10l7.4 3.4v1.8L13.6 13v4.6l2.6 2v1.6L12 20l-4.2 1.2v-1.6l2.6-2V13L3 15.2v-1.8L10.4 10Z"/>',
+    spot:'<path d="M3 19h18"/><path d="M5.6 15.4h12.8"/><path d="M12 3.6v11.8"/><circle cx="12" cy="3.6" r="1.1"/>'
+  },
+  fune: {
+    gps:'<path d="M3.6 16.4 5 11.4a1.6 1.6 0 0 1 1.5-1.2h11a1.6 1.6 0 0 1 1.5 1.2l1.4 5"/><path d="M12 10.2V4.6M8.4 7h7.2"/><path d="M2.6 18.6c1.6 0 1.6 1.4 3.2 1.4s1.6-1.4 3.2-1.4 1.6 1.4 3.2 1.4 1.6-1.4 3.2-1.4 1.6 1.4 3.2 1.4 1.6-1.4 3.2-1.4"/>',
+    spot:'<path d="M12 3.4v17.2"/><circle cx="12" cy="5.4" r="1.8"/><path d="M5.6 12.6c0 4 2.9 6.4 6.4 6.4s6.4-2.4 6.4-6.4"/><path d="M3.6 12.6h4M16.4 12.6h4"/>'
+  },
+  sanpai: {
+    // 鳥居
+    gps:'<path d="M3.6 5.4h16.8M5.6 8.6h12.8"/><path d="M6.6 5.4V20M17.4 5.4V20"/>',
+    spot:'<path d="M12 21s6.4-5.6 6.4-11a6.4 6.4 0 1 0-12.8 0c0 5.4 6.4 11 6.4 11z"/><path d="M8.8 8.4h6.4M9.8 10.6h4.4"/>'
+  },
+  keiken: {
+    gps:'<path d="M9 4 3.4 6.2v13.4L9 17.4l6 2.2 6-2.2V4L15 6.2Z"/><path d="M9 4v13.4M15 6.2v13.4"/>',
+    spot:'<path d="M12 21s6.4-5.6 6.4-11a6.4 6.4 0 1 0-12.8 0c0 5.4 6.4 11 6.4 11z"/><circle cx="12" cy="9.8" r="2.3"/>'
+  }
+};
+(function(){
+  const set=(id,d)=>{
+    const b=document.getElementById(id); if(!b||!d) return;
+    const svg=b.querySelector("svg"); if(!svg) return;
+    svg.innerHTML=d;
+  };
+  const ic=DOCK_ICON[APP]; if(!ic) return;
+  set("btnGps", ic.gps);
+  set("btnSpot", ic.spot);
 })();
 
 /* ---------- 季節（夏は涼やかに、冬は暖かく） ---------- */
@@ -516,13 +568,14 @@ function sealPop(el){
   // 画面の外から集まってくる粒
   [...pop.querySelectorAll(".sp,.rush")].forEach(n=>n.remove());
   const far=Math.max(window.innerWidth, window.innerHeight)*0.9;
-  for(let i=0;i<12;i++){
-    const a=(Math.PI*2/12)*i + 0.26;
+  const RUSH = (APP==='michi') ? 10 : 18;
+  for(let i=0;i<RUSH;i++){
+    const a=(Math.PI*2/RUSH)*i + 0.26;
     const d=far*(0.72+Math.random()*0.5);
     const s=document.createElement("span"); s.className="rush";
     s.style.setProperty("--fx", Math.round(Math.cos(a)*d)+"px");
     s.style.setProperty("--fy", Math.round(Math.sin(a)*d)+"px");
-    s.style.animationDelay=(i*9)+"ms";
+    s.style.animationDelay=(i*6)+"ms";
     pop.appendChild(s);
   }
   // 着弾の飛沫
@@ -621,7 +674,7 @@ const SHAPE = {
   shrine:"circle", spot:"circle", port:"circle-dot",
   pref:"square", city:"square",
   line:"ticket", station:"ticket",
-  flight:"tag", airport:"tag",
+  flight:"ticket", airport:"ticket",
   expressway:"shield", michinoeki:"shield", sapa:"shield"
 };
 // 経県値の5段階（色は飾り。段階の言葉も必ず出す＝色だけに頼らない）
@@ -1047,12 +1100,13 @@ function render(swap){
     });
   }else{
     const sec=document.createElement("div"); sec.className="group";
-    const h=document.createElement("h2"); h.textContent="押したもの"; sec.appendChild(h);
+    const h=document.createElement("h2"); h.textContent=(words(cur).yes||"記録ずみ"); sec.appendChild(h);
     const ul=document.createElement("ul");
     const names=[...doneNames];
     if(!names.length){
       const li=document.createElement("li"); const p=document.createElement("p");
-      p.className="empty"; p.textContent="まだ1つもありません。下の「いまここで押す」か「手で足す」から。";
+      p.className="empty";
+      p.textContent=(W.empty||"まだ、ひとつも。")+"\n下の「"+W.gps+"」か「"+W.add+"」から。";
       li.appendChild(p); ul.appendChild(li);
     }
     names.forEach(nm=>ul.appendChild(rowFor(nm, mine.filter(r=>r.name===nm), null)));
@@ -1116,7 +1170,8 @@ function stampFor(name, rs, master, group){
     cap.appendChild(ken);
   }
   cap.appendChild(document.createTextNode(name));
-  const nick = (typeof AP_NICK!=="undefined") && AP_NICK[name];
+  const nick = ((typeof AP_NICK!=="undefined") && AP_NICK[name])
+            || ((typeof EX_NICK!=="undefined") && EX_NICK[name]) || null;
   if(nick){
     const nk=document.createElement("span"); nk.className="cap-nick";
     nk.textContent=nick; cap.appendChild(nk);
@@ -1190,6 +1245,50 @@ function rowFor(name, rs, master){
 }
 
 
+/* ---------- 小さな地図（ここ、が分かる） ---------- */
+function miniMap(ken){
+  if(typeof JP_GEO==="undefined" || !ken || !JP_GEO.pref[ken]) return null;
+  const NS="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","238 -10 772 1290");
+  svg.setAttribute("class","minimap");
+  PREFS.forEach(p=>{
+    const g0=JP_GEO.pref[p.name]; if(!g0) return;
+    const on=(p.name===ken);
+    const g=document.createElementNS(NS,"g");
+    if(p.name==="沖縄") g.setAttribute("transform","translate(252,-409) scale(1.5)");
+    g0.p.forEach(dstr=>{
+      const path=document.createElementNS(NS,"path");
+      path.setAttribute("d",dstr);
+      path.setAttribute("fill", on ? "var(--shu)" : "var(--paper-2)");
+      path.setAttribute("stroke","var(--keisen)");
+      path.setAttribute("stroke-width","2.4");
+      g.appendChild(path);
+    });
+    svg.appendChild(g);
+  });
+  // ピンを落とす
+  const c=JP_GEO.pref[ken].c;
+  const px = (ken==="沖縄") ? c[0]*1.5+252 : c[0];
+  const py = (ken==="沖縄") ? c[1]*1.5-409 : c[1];
+  const pin=document.createElementNS(NS,"path");
+  pin.setAttribute("d","M "+px+" "+py+" m 0,-74 a 26,26 0 1 1 -0.1,0 Z M "+(px-13)+" "+(py-56)+" L "+px+" "+py+" L "+(px+13)+" "+(py-56)+" Z");
+  pin.setAttribute("fill","var(--sumi)");
+  pin.setAttribute("class","mini-pin");
+  svg.appendChild(pin);
+  const dot=document.createElementNS(NS,"circle");
+  dot.setAttribute("cx",px); dot.setAttribute("cy",py-74); dot.setAttribute("r","10");
+  dot.setAttribute("fill","var(--paper)");
+  svg.appendChild(dot);
+  return svg;
+}
+function kenOf(master, lat, lng){
+  if(master && master.area) return String(master.area).split(/[\s　]/)[0].replace(/[都道府県]$/,"");
+  if(master && master.group && PREFS.some(p=>p.name===master.group)) return master.group;
+  if(lat!=null) return nearestPref(lat,lng).name;
+  return null;
+}
+
 /* ---------- その場で決める（決定ボタンを押さない） ----------
    タップ → 小さく出る → 選ぶと即きまる → 外を押すと閉じる
    同じものをもう一度押すと 取り消し
@@ -1217,7 +1316,27 @@ function openQuick(anchor, opt){
   const h=document.createElement("div"); h.className="quick-h";
   h.textContent=opt.name; p.appendChild(h);
 
+  // どこ ── チェックの上に小さな地図でピン
+  const mm=miniMap(kenOf(opt.master, opt.master&&opt.master.lat, opt.master&&opt.master.lng));
+  if(mm){
+    const box=document.createElement("div"); box.className="quick-map";
+    box.appendChild(mm);
+    if(opt.master && opt.master.area){
+      const t=document.createElement("small"); t.textContent=opt.master.area; box.appendChild(t);
+    }
+    p.appendChild(box);
+  }
+
   const list=document.createElement("div"); list.className="quick-list";
+
+  // チェックは1つ ── 入れるか外すかだけ
+  const mkCheck=(label, on, fn)=>{
+    const b=document.createElement("button"); b.className="quick-b quick-check"+(on?" on":"");
+    const box=document.createElement("i"); box.className="qbox";
+    b.appendChild(box); b.appendChild(document.createTextNode(label));
+    b.onclick=async ()=>{ closeQuick(); await fn(); };
+    list.appendChild(b);
+  };
 
   const mk=(label, on, fn, tint)=>{
     const b=document.createElement("button"); b.className="quick-b"+(on?" on":"");
@@ -1243,8 +1362,9 @@ function openQuick(anchor, opt){
     mk("行ってない", now===0, async ()=>{ if(done) await quickRemove(opt); });
   }else{
     const w=words(cur);
-    mk(w.yet||"まだ", !done, async ()=>{ if(done) await quickRemove(opt); });
-    mk(w.yes||"記録ずみ", done, async ()=>{ if(!done) await quickSet(opt, null, anchor); });
+    mkCheck(w.yes||"記録ずみ", done, async ()=>{
+      if(done) await quickRemove(opt); else await quickSet(opt, null, anchor);
+    });
   }
 
   p.appendChild(list);
@@ -1439,6 +1559,20 @@ function drawSheet(opt){
       f.appendChild(hint);
     }
     body.appendChild(f);
+  }
+
+  // どこか
+  {
+    const ken=kenOf(opt.master, S.lat, S.lng);
+    const mm2=miniMap(ken);
+    if(mm2){
+      const f=field("どこ");
+      f.appendChild(mm2);
+      const cap=document.createElement("small"); cap.className="hint";
+      cap.textContent=(opt.master&&opt.master.area) ? opt.master.area : (ken+"のあたり");
+      f.appendChild(cap);
+      body.appendChild(f);
+    }
   }
 
   // ゆかり（Claude が出す。保存すると記録に残る）
