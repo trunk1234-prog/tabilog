@@ -599,6 +599,7 @@ body[data-app="keiken"] .row{gap:16px}
   text-align:center;overflow-wrap:anywhere;
 }
 .cap-ken{display:block;font-size:9px;letter-spacing:.1em;color:var(--sumi-3);opacity:.75}
+.cap-nick{display:block;font-size:9px;color:var(--sumi-3);letter-spacing:.1em;opacity:.8}
 .cap-lv{display:block;font-size:9.5px;letter-spacing:.14em;font-weight:500;margin-top:1px}
 .stamp.done .cap-ken{color:var(--shu-ink);opacity:.9}
 .stamp.done .stamp-cap{color:var(--sumi-2)}
@@ -1024,6 +1025,7 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 /* 日本地図（タイル） */
 .jpmap-wrap{margin-top:8px}
 .jpmap{width:100%;height:auto;display:block;overflow:visible}
+.jp-src{display:block;margin-top:10px;font-size:9.5px;color:var(--sumi-3);letter-spacing:.06em}
 .jp-cell{cursor:pointer}
 @media (prefers-reduced-motion:no-preference){
   .jp-cell rect{transition:fill .22s ease, stroke .22s ease}
@@ -1117,3 +1119,17 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
     100%{transform:scale(1)}
   }
 }
+
+/* さがす */
+.find-row{display:flex;gap:8px;align-items:center;padding:14px 20px 0}
+.find-row[hidden]{display:none!important}
+.find-row input{
+  flex:1;padding:10px 12px;background:var(--paper-2);border:0;
+  border-bottom:1px solid var(--keisen);border-radius:0;font-size:14px;
+}
+.find-row input:focus{outline:0;border-bottom:1.5px solid var(--shu)}
+.find-add{
+  flex:0 0 auto;padding:9px 12px;border:1px solid var(--shu);background:var(--shu);
+  color:var(--on-shu);border-radius:var(--r);font-size:11.5px;letter-spacing:.08em;white-space:nowrap;
+}
+.find-add[hidden]{display:none!important}

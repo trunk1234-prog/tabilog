@@ -1,7 +1,7 @@
 {
   "id": "tabilog-index",
-  "name": "タビログ",
-  "short_name": "タビログ",
+  "name": "旅ログ",
+  "short_name": "旅ログ",
   "description": "行った・乗った・参拝した をぜんぶ",
   "start_url": "./index.html",
   "scope": "./",

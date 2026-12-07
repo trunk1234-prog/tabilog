@@ -1,8 +1,8 @@
 {
   "id": "tabilog-michi",
-  "name": "道中記",
-  "short_name": "道中記",
-  "description": "走った高速と寄った道の駅",
+  "name": "ドライブ手帳",
+  "short_name": "ドライブ手帳",
+  "description": "走った高速と寄った道の駅・SA PA",
   "start_url": "./michi.html",
   "scope": "./",
   "display": "standalone",
