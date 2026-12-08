@@ -1641,7 +1641,7 @@ function openGeoMap(lat,lng){
       '<div class="geomap-canvas" id="geomapCanvas"></div>'+
       '<div class="geomap-foot">'+
         '<button class="geomap-find" id="geomapFind">このへんをさがす</button>'+
-        '<small>地図＝OpenStreetMap</small>'+
+        '<small>地図＝OpenStreetMap / CARTO</small>'+
       '</div>';
     document.body.appendChild(box);
     box.querySelector(".geomap-x").onclick=()=>{ box.hidden=true; };
@@ -1650,7 +1650,7 @@ function openGeoMap(lat,lng){
   box.querySelector(".geomap-t").textContent=kind(cur).label+"をさがす";
   if(!LMAP){
     LMAP=L.map("geomapCanvas",{zoomControl:true,attributionControl:false}).setView([lat,lng],15);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(LMAP);
+    L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",{maxZoom:20}).addTo(LMAP);
     LLAYER=L.layerGroup().addTo(LMAP);
     document.getElementById("geomapFind").onclick=()=>loadGeoMarks();
   }else{
@@ -1699,7 +1699,7 @@ function miniLeaflet(lat,lng){
       const m=L.map(d,{zoomControl:false,attributionControl:false,
         dragging:false,scrollWheelZoom:false,doubleClickZoom:false,
         touchZoom:false,keyboard:false,tap:false}).setView([lat,lng],16);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(m);
+      L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",{maxZoom:20}).addTo(m);
       L.marker([lat,lng],{icon:L.divIcon({className:"here-pin",html:'<i></i>',iconSize:[1,1]})}).addTo(m);
       setTimeout(()=>m.invalidateSize(),80);
     }catch(e){}
