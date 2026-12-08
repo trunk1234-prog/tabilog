@@ -199,10 +199,6 @@ const LEVELS = [
 ];
 
 const ALL_KINDS = [
- {id:"spot", label:"ピン", unit:"件", master:null, isSpot:true,
-  note:"いまいる場所を1おしで残したピン。名前はあとで。写真のGPSの代わりに使えます。",
-  fields:[{k:"memo",l:"ひとこと"}]},
-
  {id:"station", label:"降り立った駅", unit:"駅", master:null,
   note:"全国9,706駅の分母は、あとで国のデータから流し込みます。いまは押したぶんが溜まります。",
   fields:[{k:"line",l:"路線"},{k:"company",l:"会社"},{k:"memo",l:"ひとこと"}]},
@@ -241,6 +237,10 @@ const ALL_KINDS = [
  {id:"port", label:"港", unit:"港", master:PORTS,
   note:"港の記録アプリは世に無かったので、ここが初めてです。",
   fields:[{k:"route",l:"航路"},{k:"ship",l:"船名"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"spot", label:"ピン", unit:"件", master:null, isSpot:true,
+  note:"いまいる場所を1おしで残したピン。名前はあとで。写真のGPSの代わりに使えます。",
+  fields:[{k:"memo",l:"ひとこと"}]},
 
  {id:"expressway", label:"高速道路", unit:"路線", master:EXPRESSWAYS,
   note:"高速道路そのものの記録アプリも世に無かったので、ここが初めてです。",
@@ -293,6 +293,8 @@ function words(kindId){
   const g=document.getElementById("lblGps"), a=document.getElementById("lblAdd");
   if(g) g.textContent=W.gps;
   if(a) a.textContent=W.add;
+  const sp=document.getElementById("btnSpot");
+  if(sp) sp.remove();                     // 「スポット」は GPSチェックイン に一本化した
 })();
 
 
@@ -1641,6 +1643,7 @@ function openGeoMap(lat,lng){
       '<div class="geomap-canvas" id="geomapCanvas"></div>'+
       '<div class="geomap-foot">'+
         '<button class="geomap-find" id="geomapFind">このへんをさがす</button>'+
+        '<button class="geomap-pin" id="geomapPin">名前なしで、いまの場所だけ残す</button>'+
         '<small>地図＝OpenStreetMap / CARTO</small>'+
       '</div>';
     document.body.appendChild(box);
@@ -1653,6 +1656,14 @@ function openGeoMap(lat,lng){
     L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",{maxZoom:20}).addTo(LMAP);
     LLAYER=L.layerGroup().addTo(LMAP);
     document.getElementById("geomapFind").onclick=()=>loadGeoMarks();
+    document.getElementById("geomapPin").onclick=async ()=>{
+      const c=LMAP.getCenter();
+      box.hidden=true;
+      await save({kind:"spot", name:"", date:today(), level:null, proof:"gps",
+                  lat:c.lat, lng:c.lng, extra:{}, photos:[], photoId:null, yukari:null,
+                  _id:null, savedAt:new Date().toISOString()});
+      cur="spot"; render(true); toast(W.pin+"　"+nearestPref(c.lat,c.lng).name);
+    };
   }else{
     LMAP.setView([lat,lng],15);
     setTimeout(()=>LMAP.invalidateSize(),60);
@@ -1671,7 +1682,15 @@ async function loadGeoMarks(){
   const btn=document.getElementById("geomapFind");
   btn.disabled=true; btn.textContent="さがしています…";
   try{
-    const list=await nearbyOSM(c.lat,c.lng,cur,r);
+    const osm=await nearbyOSM(c.lat,c.lng,cur,r);
+    // 分母（持っている一覧）のうち、見えているところにあるもの
+    const k=kind(cur);
+    const mine=(k.master||[]).filter(m=>m.lat!=null && hav(c.lat,c.lng,m.lat,m.lng)*1000<r)
+      .map(m=>({name:m.name, lat:m.lat, lng:m.lng, sub:(m.area||m.group||""), known:true,
+                d:hav(c.lat,c.lng,m.lat,m.lng)}));
+    const seen={}; const list=[];
+    mine.concat(osm).forEach(x=>{ if(seen[x.name]) return; seen[x.name]=1; list.push(x); });
+    list.sort((a,b)=>a.d-b.d);
     LLAYER.clearLayers();
     L.circleMarker([c.lat,c.lng],{radius:5,color:"#8a98ab",fillOpacity:.6,weight:1}).addTo(LLAYER);
     list.forEach(m=>{
@@ -2284,7 +2303,8 @@ document.getElementById("btnGps").onclick=function(){
     done();
     gpsPos={lat:pos.coords.latitude, lng:pos.coords.longitude};
     setStatus("");
-    showNear();
+    if(openGeoMap(gpsPos.lat, gpsPos.lng)) return;   // 地図があれば地図
+    showNear();                                       // 無ければ いちばん近いもの
   },()=>{
     done();
     setStatus("位置が取れませんでした（許可されていないか、電波が届いていません）。");

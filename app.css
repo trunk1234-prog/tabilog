@@ -1507,3 +1507,14 @@ body[data-app="sora"] .head-row,
 body[data-app="sora"] nav{position:relative;z-index:1}
 body[data-app="sora"] h1 button{letter-spacing:.46em;font-size:21px}
 body[data-app="sora"] .head-sub{letter-spacing:.34em}
+
+/* 横には動かさない。縦のスクロールだけ */
+.swipe-body{touch-action:pan-y}
+main{overflow-x:hidden}
+.stamps{max-width:100%}
+/* ボタンが2つになったぶん、ゆったり */
+.dock{gap:0}
+
+.geomap-pin{width:100%;max-width:420px;padding:10px;background:none;border:0;
+  color:var(--sumi-3);font-size:11.5px;letter-spacing:.08em;text-decoration:underline;
+  text-underline-offset:3px}
