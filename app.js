@@ -723,214 +723,55 @@ const SHAPE = {
 const LV_COLOR = {5:"#b5362a", 4:"#c47a1c", 3:"#3f7f4c", 2:"#2d6f99", 1:"#7d8288"};
 
 function boardingSVG(name, o){
-  // 搭乗券 ── 帯・3レターコード・ミシン目・半券
+  // 搭乗券 ── 海の上に機影。名前は明朝で大きく
   const done=!!o.done;
   const code=(o.code||"").slice(0,4);
   const date=(o.bot||"");
   const area=(o.area||"");
-  const ink  = done ? "var(--shu)" : "var(--sumi-3)";
-  const band = done ? "var(--shu)" : "var(--keisen)";
+  const ink  = done ? "#0d2b47" : "var(--sumi-3)";
+  const sea  = done ? "#1d7fc4" : "var(--sumi-3)";
+  const band = done ? "#1d7fc4" : "var(--keisen)";
   const onBand = done ? "#fff" : "var(--sumi-3)";
-  const op = done ? "1" : ".5";
+  const op = done ? "1" : ".46";
   const n=name.replace(/空港$/,"");
   const len=[...n].length;
-  const fs = len<=3?15 : len<=4?13 : len<=5?11 : len<=7?9 : 7.6;
-  const bars = done
-    ? Array.from({length:13},(_,i)=>`<rect x="${9+i*2.6}" y="40" width="${i%3?0.9:1.7}" height="42" fill="${ink}"/>`).join("")
-    : "";
+  const fs = len<=3?21 : len<=4?18 : len<=5?15 : len<=7?12 : 10;
+  const uid="b"+Math.random().toString(36).slice(2,7);
+  const waves = [0,1,2].map(i=>
+    `<path d="M14 ${74+i*7} q10 -3.4 20 0 t20 0 t20 0 t20 0 t20 0" fill="none"
+       stroke="${sea}" stroke-width="${1.5-i*0.35}" opacity="${0.3-i*0.07}" stroke-linecap="round"/>`
+  ).join("");
   return `
-<svg viewBox="0 0 200 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true"
-     font-family="'Zen Kaku Gothic New',sans-serif">
-  <rect x="2" y="2" width="196" height="96" rx="7" fill="${done?'#fff':'none'}" stroke="${ink}" stroke-width="2"/>
-  <path d="M2 24 H198" stroke="none"/>
-  <path d="M9 2 H191 a7 7 0 0 1 7 7 V24 H2 V9 a7 7 0 0 1 7 -7 Z" fill="${band}"/>
-  <text x="12" y="17" font-size="8.4" fill="${onBand}" letter-spacing="1.6" font-weight="700">BOARDING PASS</text>
-  <path d="M190 10 l-9 4 4 1 1 4 4 -9Z" fill="${onBand}"/>
-  <!-- 半券の切れ目 -->
-  <path d="M140 24 V98" stroke="${ink}" stroke-width="1.2" stroke-dasharray="3 3"/>
-  <!-- 左 ── コードと名前 -->
-  <text x="54" y="58" font-size="25" fill="${ink}" font-weight="700" letter-spacing="1"
+<svg viewBox="0 0 200 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
+  <defs>
+    <clipPath id="${uid}c"><rect x="2" y="2" width="196" height="96" rx="7"/></clipPath>
+  </defs>
+  <rect x="2" y="2" width="196" height="96" rx="7" fill="${done?'#fff':'none'}" stroke="${ink}" stroke-width="1.6"/>
+  <g clip-path="url(#${uid}c)">
+    ${done?`<rect x="2" y="60" width="196" height="38" fill="${sea}" opacity=".07"/>`:""}
+    ${waves}
+    <ellipse cx="150" cy="83" rx="23" ry="4.4" fill="${sea}" opacity="${done?'.17':'.1'}"/>
+    <path d="M150 22 l2.6 13.4 16 7v2.6l-16-2.6v9.6l6 4v2l-8.6-2.4-8.6 2.4v-2l6-4v-9.6l-16 2.6v-2.6l16-7Z"
+          fill="${sea}" opacity="${done?'.9':'.5'}" transform="rotate(22 150 40)"/>
+  </g>
+  <path d="M9 2 H191 a7 7 0 0 1 7 7 V18 H2 V9 a7 7 0 0 1 7 -7 Z" fill="${band}"/>
+  <text x="11" y="13.4" font-size="6.6" fill="${onBand}" letter-spacing="2" font-weight="600"
+        font-family="'Zen Kaku Gothic New',sans-serif">BOARDING PASS</text>
+  <path d="M134 30 V96" stroke="${ink}" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>
+  <text x="14" y="48" font-size="27" fill="${ink}" font-weight="500" letter-spacing="2"
         font-family="'Roboto Mono',monospace">${esc(code)}</text>
-  <text x="54" y="74" font-size="${fs}" fill="${ink}" letter-spacing="0.6">${esc(n)}</text>
-  ${area?`<text x="54" y="86" font-size="6.4" fill="${ink}" opacity=".75" letter-spacing="0.5">${esc(area)}</text>`:""}
-  ${bars}
-  <!-- 右 ── 半券 -->
-  <text x="148" y="40" font-size="5.6" fill="${ink}" opacity=".8" letter-spacing="1">AIRPORT</text>
-  <text x="148" y="56" font-size="15" fill="${ink}" font-weight="700"
+  <text x="14" y="${67+fs*0.1}" font-size="${fs}" fill="${ink}" letter-spacing="2"
+        font-family="'Shippori Mincho','Hiragino Mincho ProN',serif" font-weight="600">${esc(n)}</text>
+  ${area?`<text x="14" y="80" font-size="6" fill="${ink}" opacity=".6" letter-spacing="1"
+        font-family="'Zen Kaku Gothic New',sans-serif">${esc(area)}</text>`:""}
+  <text x="167" y="36" font-size="5.2" fill="${ink}" opacity=".55" letter-spacing="1.6"
+        text-anchor="middle" font-family="'Zen Kaku Gothic New',sans-serif">AIRPORT</text>
+  <text x="167" y="54" font-size="17" fill="${ink}" font-weight="500" text-anchor="middle"
         font-family="'Roboto Mono',monospace">${esc(code)}</text>
-  ${date?`<text x="148" y="72" font-size="5.6" fill="${ink}" opacity=".8" letter-spacing="1">DATE</text>
-          <text x="148" y="84" font-size="7.4" fill="${ink}" font-family="'Roboto Mono',monospace">${esc(date)}</text>`:""}
-</svg>`;
-}
-
-function kippuSVG(name, o){
-  // 硬券 ── 厚紙の切符。左右に改札鋏の切り欠き
-  const done=!!o.done, ink = done ? "var(--shu)" : "var(--sumi-3)";
-  const op = done ? "1" : ".48";
-  const n=name.replace(/駅$/,"");
-  const len=[...n].length;
-  const fs = len<=2?30 : len<=3?25 : len<=4?20 : len<=5?16.5 : len<=7?13 : 11;
-  const sub=(o.top||""), date=(o.bot||"");
-  return `
-<svg viewBox="0 0 160 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
-  <rect x="3" y="3" width="154" height="94" fill="${done?'var(--paper-2)':'none'}" stroke="${ink}" stroke-width="2.4"/>
-  <rect x="8" y="8" width="144" height="84" fill="none" stroke="${ink}" stroke-width="0.8"/>
-  <path d="M3 38 a7 7 0 0 0 0 24" fill="var(--paper)" stroke="${ink}" stroke-width="2"/>
-  <path d="M157 38 a7 7 0 0 1 0 24" fill="var(--paper)" stroke="${ink}" stroke-width="2"/>
-  <g text-anchor="middle" font-family="'Shippori Mincho','Hiragino Mincho ProN',serif" font-weight="600">
-    ${sub?`<text x="80" y="26" font-size="7.2" fill="${ink}" letter-spacing="1.4">${esc(sub)}</text>`:""}
-    <text x="80" y="${56+fs*0.16}" font-size="${fs}" fill="${ink}" letter-spacing="1.4">${esc(n)}</text>
-    <text x="80" y="72" font-size="7" fill="${ink}" letter-spacing="2">駅</text>
-    ${date?`<text x="80" y="86" font-size="7" fill="${ink}" font-family="'Roboto Mono',monospace">${esc(date)}</text>`:""}
-  </g>
-</svg>`;
-}
-function railSVG(name, o){
-  // 線路の輪 ── 外周がレールと枕木になった丸いスタンプ
-  const done=!!o.done, ink = done ? "var(--shu)" : "var(--sumi-3)";
-  const op = done ? "1" : ".48";
-  const n=name.replace(/新幹線$/,"");
-  const isSk = /新幹線$/.test(name);
-  const len=[...n].length;
-  const fs = len<=2?28 : len<=3?23 : len<=4?18.5 : len<=5?15.5 : len<=7?12.5 : 10.5;
-  const sub=(o.top||""), memo=(o.memo||"");
-  const R1=46.5, R2=37.5;
-  let ties="";
-  for(let i=0;i<40;i++){
-    const a=(Math.PI*2/40)*i;
-    const x1=50+Math.cos(a)*R2, y1=50+Math.sin(a)*R2;
-    const x2=50+Math.cos(a)*R1, y2=50+Math.sin(a)*R1;
-    ties+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${ink}" stroke-width="1.5" opacity=".6"/>`;
-  }
-  const uid="r"+Math.random().toString(36).slice(2,7);
-  return `
-<svg viewBox="0 0 100 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
-  <defs><path id="${uid}b" d="M 50,50 m -28,0 a 28,28 0 0,0 56,0" fill="none"/></defs>
-  ${ties}
-  <circle cx="50" cy="50" r="${R1}" fill="none" stroke="${ink}" stroke-width="2.6"/>
-  <circle cx="50" cy="50" r="${R2}" fill="none" stroke="${ink}" stroke-width="2.6"/>
-  <circle cx="50" cy="50" r="33" fill="${done?'var(--paper)':'none'}" stroke="none"/>
-  <g text-anchor="middle" font-family="'Shippori Mincho','Hiragino Mincho ProN',serif" font-weight="600">
-    ${isSk?`<text x="50" y="35" font-size="6.6" fill="${ink}" letter-spacing="1.6">新幹線</text>`:""}
-    <text x="50" y="${(isSk?54:53)+fs*0.14}" font-size="${fs}" fill="${ink}" letter-spacing="1">${esc(n)}</text>
-    ${sub?`<text x="50" y="68" font-size="5.8" fill="${ink}" letter-spacing="0.8"
-        font-family="'Zen Kaku Gothic New',sans-serif" opacity=".85">${esc(sub)}</text>`:""}
-    ${memo?`<text font-size="5.2" fill="${ink}" letter-spacing="0.4" opacity=".8"
-        font-family="'Zen Kaku Gothic New',sans-serif"><textPath href="#${uid}b" startOffset="50%">${esc(memo)}</textPath></text>`:""}
-  </g>
-</svg>`;
-}
-function signSVG(name, o){
-  // 高速道路の案内標識 ── 白い外枠に緑の板。少し浮いて見える
-  const done=!!o.done;
-  const GREEN="var(--road-green)", DEEP="var(--road-green-deep)";
-  const op = done ? "1" : ".52";
-  const ink = done ? "#fff" : "var(--sumi-3)";
-  const plate = done ? GREEN : "none";
-  const frame = done ? "#ffffff" : "var(--keisen)";
-  const edge  = done ? "rgba(255,255,255,.55)" : "var(--sumi-3)";
-  const n=name.replace(/(自動車道|道路|高速道路)$/,"").replace(/^道の駅/,"");
-  const len=[...n].length;
-  const fs = len<=3?22 : len<=4?18.5 : len<=5?15.6 : len<=6?13.2 : len<=8?10.8 : len<=10?9 : 7.8;
-  const sub=(o.top||""), memo=(o.memo||""), date=(o.bot||"");
-  const lines = len>=11 ? wrap2(n) : [n];
-  const txt = lines.length===2
-    ? `<text x="65" y="51" font-size="${fs}" fill="${ink}">${esc(lines[0])}</text>
-       <text x="65" y="${51+fs*1.2}" font-size="${fs}" fill="${ink}">${esc(lines[1])}</text>`
-    : `<text x="65" y="${57+fs*0.12}" font-size="${fs}" fill="${ink}">${esc(n)}</text>`;
-  return `
-<svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
-  <rect x="2" y="5" width="126" height="90" rx="13" fill="${frame}"
-        stroke="${done?'none':'var(--keisen)'}" stroke-width="2"/>
-  <rect x="8" y="11" width="114" height="78" rx="8" fill="${plate}"
-        stroke="${done?'none':'var(--sumi-3)'}" stroke-width="${done?0:1.4}"/>
-  ${done?`<rect x="8" y="78" width="114" height="11" rx="0" fill="${DEEP}" opacity=".45"/>
-          <rect x="8" y="11" width="114" height="78" rx="8" fill="none" stroke="${edge}" stroke-width="1.4"/>`:""}
-  <g text-anchor="middle" font-family="'Zen Kaku Gothic New',sans-serif" font-weight="700">
-    ${sub?`<text x="65" y="29" font-size="7.2" fill="${ink}" letter-spacing="1.4" font-weight="500" opacity=".95">${esc(sub)}</text>`:""}
-    ${txt}
-    ${(date||memo)?`<text x="65" y="83" font-size="6.2" fill="${ink}" letter-spacing="0.6" font-weight="400" opacity=".92">${esc(date||memo)}</text>`:""}
-  </g>
-  <path d="M101 27 h13 M108 22.6 l6.4 4.4 -6.4 4.4" fill="none" stroke="${ink}" stroke-width="1.7"
-        stroke-linecap="round" stroke-linejoin="round" opacity="${done?'.95':'.55'}"/>
-</svg>`;
-}
-function sapaSVG(name, o){
-  // 道路の案内標識 ── 白地の板／色の四角にピクト／色の帯／名前
-  const done=!!o.done;
-  const GREEN="var(--road-green)", BLUE="var(--road-blue)";
-  const isMich = /道の駅/.test(name) || cur==="michinoeki";
-  const isWay  = cur==="expressway";
-  const isSA   = /SA|サービスエリア/.test(name);
-  const C = isMich ? BLUE : GREEN;
-  const c = done ? C : "var(--sumi-3)";
-  const paper = done ? "#fff" : "none";
-  const ink = done ? "#1b1a17" : "var(--sumi-3)";
-  const on = done ? "#fff" : c;
-  const op = done ? "1" : ".5";
-  const badge = isMich ? "道の駅" : isWay ? "高速道路" : (isSA ? "サービスエリア" : "パーキングエリア");
-  const n = name.replace(/^道の駅\s*/,"")
-                .replace(/(サービスエリア|SA|パーキングエリア|PA)$/,"")
-                .replace(/(自動車道|高速道路|道路)$/,"");
-  const len=[...n].length;
-  const fs = len<=4?15 : len<=6?12.4 : len<=8?10.2 : len<=10?8.6 : 7.4;
-  const bs = badge.length>=6 ? 6.6 : 8.4;
-  // 四角の中のピクト
-  let pic="";
-  if(isWay){
-    pic = `<g stroke="${on}" stroke-width="2" fill="none" stroke-linejoin="round">
-      <path d="M20 46 L26 20 h8 l6 26"/><path d="M30 24 v4 M30 32 v4 M30 40 v4"/></g>`;
-  }else{
-    pic = `<text x="21" y="44" font-size="20" fill="${on}" font-weight="700"
-            font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" text-anchor="middle">P</text>
-      <g stroke="${on}" stroke-width="1.8" stroke-linecap="round" fill="none">
-        <path d="M34 24 v7 a2.4 2.4 0 0 0 2.4 2.4 v14"/><path d="M31.4 24 v6"/><path d="M36.6 24 v6"/>
-        <path d="M44 24 c2.4 1.6 2.4 6.6 0 8.2 v15.2"/></g>`;
-  }
-  const foot = isWay ? (done?"走ったことがある":"まだ") : (done?"立ち寄りずみ":"この先");
-  return `
-<svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
-  <rect x="3" y="8" width="124" height="84" rx="2" fill="${paper}" stroke="${c}" stroke-width="2.2"/>
-  <rect x="9" y="16" width="40" height="40" rx="2" fill="${done?c:'none'}" stroke="${c}" stroke-width="1.6"/>
-  ${pic}
-  <rect x="55" y="16" width="66" height="13" rx="1.6" fill="${done?c:'none'}" stroke="${c}" stroke-width="1.2"/>
-  <text x="88" y="26" font-size="${bs}" fill="${on}" text-anchor="middle"
-        letter-spacing="${badge.length>=6?'1':'2.4'}"
-        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(badge)}</text>
-  <text x="88" y="${len<=6?46:44}" font-size="${fs}" fill="${ink}" text-anchor="middle"
-        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(n)}</text>
-  ${o.bot?`<text x="88" y="56" font-size="6" fill="${c}" text-anchor="middle"
-        font-family="'Roboto Mono',monospace" opacity=".85">${esc(o.bot)}</text>`:""}
-  <rect x="9" y="64" width="112" height="20" rx="1.6" fill="none" stroke="${c}" stroke-width="1.2"/>
-  <text x="65" y="78" font-size="8" fill="${ink}" text-anchor="middle" letter-spacing="1"
-        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="500">${foot}</text>
-</svg>`;
-}
-function waySignSVG(name, o){
-  // 高速道路の標識 ── 上は白地に緑の路線番号、下は緑地に白の路線名
-  const done=!!o.done;
-  const G="var(--road-green)";
-  const op = done ? "1" : ".5";
-  const g  = done ? G : "var(--sumi-3)";
-  const face = done ? G : "none";
-  const onFace = done ? "#fff" : "var(--sumi-3)";
-  const no = (typeof EX_NO!=="undefined" && EX_NO[name]) || "";
-  const nick = (typeof EX_NICK!=="undefined" && EX_NICK[name]) || "";
-  const sh = nick || name.replace(/自動車道$/,"道").replace(/高速道路$/,"").replace(/道路$/,"");
-  const len=[...sh].length;
-  const fs = len<=2?30 : len<=3?26 : len<=4?21 : len<=5?17.5 : len<=6?15 : len<=8?11.6 : 9.8;
-  const top = no || "高速";
-  return `
-<svg viewBox="0 0 130 100" class="stamp-svg" style="opacity:${op}" aria-hidden="true">
-  <rect x="4" y="9" width="122" height="82" fill="none" stroke="${g}" stroke-width="2.2"/>
-  <rect x="4" y="9" width="122" height="27" fill="${done?'#fff':'none'}" stroke="${g}" stroke-width="2.2"/>
-  <text x="65" y="28" font-size="14" fill="${g}" text-anchor="middle" letter-spacing="1.4"
-        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(top)}</text>
-  <rect x="4" y="36" width="122" height="55" fill="${face}" stroke="${g}" stroke-width="2.2"/>
-  <text x="65" y="${68+fs*0.12}" font-size="${fs}" fill="${onFace}" text-anchor="middle" letter-spacing="2"
-        font-family="'BIZ UDPGothic','Hiragino Sans','Zen Kaku Gothic New',sans-serif" font-weight="700">${esc(sh)}</text>
-  ${o.bot?`<text x="65" y="86" font-size="6" fill="${onFace}" text-anchor="middle" opacity=".85"
-        font-family="'Roboto Mono',monospace">${esc(o.bot)}</text>`:""}
+  ${date?`<text x="167" y="70" font-size="5.2" fill="${ink}" opacity=".55" letter-spacing="1.6"
+          text-anchor="middle" font-family="'Zen Kaku Gothic New',sans-serif">DATE</text>
+          <text x="167" y="82" font-size="7.6" fill="${ink}" text-anchor="middle"
+          font-family="'Roboto Mono',monospace">${esc(date)}</text>`:""}
 </svg>`;
 }
 function stampSVG(name, opts){
