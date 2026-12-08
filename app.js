@@ -1701,7 +1701,7 @@ async function loadGeoMarks(){
       }).addTo(LLAYER);
       mk.on("click", ()=>{
         document.getElementById("geomap").hidden=true;
-        openQuick(document.getElementById("btnSpot"), {name:m.name, master:{lat:m.lat,lng:m.lng}, rs:records.filter(x=>x.kind===cur&&x.name===m.name)});
+        openQuick(document.getElementById("btnGps"), {name:m.name, master:{lat:m.lat,lng:m.lng}, rs:records.filter(x=>x.kind===cur&&x.name===m.name)});
       });
     });
     btn.textContent = list.length? ("このへんをさがす（"+list.length+"）") : "このへんには見つかりません";
@@ -2361,7 +2361,8 @@ function showNear(){
   document.getElementById("sheetBg").hidden=false;
 }
 
-document.getElementById("btnSpot").onclick=function(){
+const _btnSpot=document.getElementById("btnSpot");
+if(_btnSpot) _btnSpot.onclick=function(){
   const btn=this;
   if(!navigator.geolocation){ toast("この端末では位置が取れません"); return; }
   btn.classList.add("busy"); btn.disabled=true;

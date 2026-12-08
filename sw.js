@@ -1,6 +1,6 @@
 /* 旅ログ ── 電波が無くても開けるようにする係 */
-const CACHE = "keikencho-v94";
-const FILES = ["./","./index.html","./sanpai.html","./sora.html","./tetsu.html","./michi.html","./fune.html","./keiken.html","./app.css?v=94","./app.js?v=94","./manifest.webmanifest","./manifest-sanpai.webmanifest","./manifest-sora.webmanifest","./manifest-tetsu.webmanifest","./manifest-michi.webmanifest","./manifest-fune.webmanifest","./manifest-keiken.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./apple-touch-icon-sanpai.png","./apple-touch-icon-sora.png","./apple-touch-icon-tetsu.png","./apple-touch-icon-michi.png","./apple-touch-icon-fune.png","./apple-touch-icon-keiken.png","./icon-sanpai-192.png","./icon-sora-192.png","./icon-tetsu-192.png","./icon-michi-192.png","./icon-fune-192.png","./icon-keiken-192.png"];
+const CACHE = "keikencho-v95";
+const FILES = ["./","./index.html","./sanpai.html","./sora.html","./tetsu.html","./michi.html","./fune.html","./keiken.html","./app.css?v=95","./app.js?v=95","./manifest.webmanifest","./manifest-sanpai.webmanifest","./manifest-sora.webmanifest","./manifest-tetsu.webmanifest","./manifest-michi.webmanifest","./manifest-fune.webmanifest","./manifest-keiken.webmanifest","./icon-192.png","./icon-512.png","./apple-touch-icon.png","./apple-touch-icon-sanpai.png","./apple-touch-icon-sora.png","./apple-touch-icon-tetsu.png","./apple-touch-icon-michi.png","./apple-touch-icon-fune.png","./apple-touch-icon-keiken.png","./icon-sanpai-192.png","./icon-sora-192.png","./icon-tetsu-192.png","./icon-michi-192.png","./icon-fune-192.png","./icon-keiken-192.png"];
 
 self.addEventListener("install", e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
