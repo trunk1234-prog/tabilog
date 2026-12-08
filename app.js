@@ -293,8 +293,6 @@ function words(kindId){
   const g=document.getElementById("lblGps"), a=document.getElementById("lblAdd");
   if(g) g.textContent=W.gps;
   if(a) a.textContent=W.add;
-  const sp=document.getElementById("btnSpot");
-  if(sp) sp.remove();                     // 「スポット」は GPSチェックイン に一本化した
 })();
 
 
@@ -1125,10 +1123,7 @@ function buildNav(){
     b.setAttribute("role","tab");
     b.setAttribute("aria-selected", k.id===cur ? "true":"false");
     b.appendChild(document.createTextNode(k.label));
-    if(!COUNTLESS[k.id] && n){
-      const s=document.createElement("span"); s.className="n num"; s.textContent=String(n);
-      b.appendChild(s);
-    }
+
     b.onclick=()=>{ cur=k.id; render(true); window.scrollTo({top:0}); };
     nav.appendChild(b);
   });
@@ -1187,14 +1182,9 @@ function render(swap){
   const doneNames=new Set(mine.map(r=>r.name));
   const all = k.master ? k.master.length : doneNames.size;
   const done = k.master ? k.master.filter(m=>doneNames.has(m.name)).length : doneNames.size;
-  const cntBox=document.querySelector(".progress .cnt");
-  if(COUNTLESS[cur]){ if(cntBox) cntBox.style.visibility="hidden"; }
-  else{
-    if(cntBox) cntBox.style.visibility="visible";
-    countUp(document.getElementById("cntDone"), done);
-    document.getElementById("cntUnit").textContent=k.unit;
-  }
-  { const p0=document.querySelector(".progress"); if(p0) p0.style.display = k.isSpot ? "none" : "flex"; }
+  // 件数は出さない（数えてはいる）── 本人＝「人生を焦らせるようなことをしないで」
+  { const p0=document.querySelector(".progress"); if(p0) p0.style.display="none"; }
+
 
   // 乗った距離（路線に km があるとき）
   if(k.master && k.master.some(m=>m.km)){
@@ -1204,61 +1194,50 @@ function render(swap){
     document.getElementById("cntUnit").textContent="km";
   }
 
-  // 見せ方の切り替え
+  // 道具（さがす・並べ方）はヘッダの右に、見かたは下のボタンに
   (function(){
-    const p=document.querySelector(".progress");
-    let t=document.getElementById("viewTog");
-    if(!t){
-      t=document.createElement("button"); t.id="viewTog"; t.className="view-tog";
-      t.onclick=()=>{
-        const avail = (cur==="pref") ? ["stamp","map","list"] : ["stamp","list"];
-        const i=avail.indexOf(view);
-        setView(avail[(i+1)%avail.length] || "stamp");
-      };
-      p.appendChild(t);
-    }
-    t.style.display = k.master ? "" : "none";
-
-    // 並べ方（格で／地域で）── 分母が場所を持っているときだけ
-    let s=document.getElementById("sortTog");
-    if(!s){
-      s=document.createElement("button"); s.id="sortTog"; s.className="view-tog sort-tog";
-      s.onclick=()=>setSort(nextSort(kind(cur)));
-      p.appendChild(s);
-    }
-    const canArea = k.master && (k.master.some(m=>m.area) || k.id==="shrine");
-    s.style.display = canArea ? "" : "none";
-    const cur2 = (sortBy==="type" && k.id!=="shrine") ? "kaku" : sortBy;
-    s.textContent = SORT_LABEL[cur2]||"格";
-    s.setAttribute("aria-label", "並べ方を変える（いまは"+(SORT_LABEL[cur2]||"格")+"）");
-    t.setAttribute("aria-label", view==="stamp"?"一覧で見る":"スタンプ帳で見る");
-    const ICONS={
-      stamp:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 20h14M7 16h10l-.7-3.4a2 2 0 0 0-2-1.6H10a2 2 0 0 0-2 1.6Z"/><path d="M12 11V8a2 2 0 1 1 2-2"/></svg>',
-      map:  '<svg class="ico" viewBox="0 0 24 24"><path d="M9 4 3 6.4v13L9 17l6 2.6 6-2.4v-13L15 6.4Z"/><path d="M9 4v13M15 6.4v13"/></svg>',
-      list: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
-    };
-    const nextV = (cur==="pref")
-      ? ({stamp:"map", map:"list", list:"stamp"})[view]
-      : (view==="stamp"?"list":"stamp");
-    t.innerHTML = ICONS[nextV] || ICONS.list;
-  })();
-
-  // さがす ── 分母が何千・何万あっても たどり着けるように
-  (function(){
-    const p=document.querySelector(".progress");
-    let sb=document.getElementById("findBtn");
-    if(!sb){
-      sb=document.createElement("button"); sb.id="findBtn"; sb.className="view-tog";
+    const row=document.getElementById("headTools");
+    if(!row) return;
+    row.textContent="";
+    const k2=kind(cur);
+    // さがす
+    if(!k2.isSpot){
+      const sb=document.createElement("button"); sb.className="view-tog";
+      sb.setAttribute("aria-label","さがす");
       sb.innerHTML='<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
       sb.onclick=()=>{
-        const row=document.getElementById("findRow");
-        const on=row.hasAttribute("hidden");
-        if(on){ row.removeAttribute("hidden"); row.querySelector("input").focus(); }
-        else{ row.setAttribute("hidden",""); q=""; row.querySelector("input").value=""; render(); }
+        const r=document.getElementById("findRow");
+        if(r.hasAttribute("hidden")){ r.removeAttribute("hidden"); r.querySelector("input").focus(); }
+        else { r.setAttribute("hidden",""); q=""; r.querySelector("input").value=""; render(); }
       };
-      p.appendChild(sb);
+      row.appendChild(sb);
     }
-    sb.style.display = kind(cur).isSpot ? "none" : "";
+    // 並べ方
+    if(k2.master && (k2.master.some(m=>m.area) || k2.id==="shrine")){
+      const s2=document.createElement("button"); s2.className="view-tog sort-tog";
+      const cur2=(sortBy==="type" && k2.id!=="shrine") ? "kaku" : sortBy;
+      s2.textContent=SORT_LABEL[cur2]||"格";
+      s2.setAttribute("aria-label","並べ方をかえる");
+      s2.onclick=()=>setSort(nextSort(k2));
+      row.appendChild(s2);
+    }
+    // 見かた（下のボタン）
+    const vb=document.getElementById("btnView");
+    const vl=document.getElementById("lblView");
+    if(vb){
+      vb.style.visibility = k2.master||!k2.isSpot ? "visible" : "hidden";
+      const avail = (cur==="pref") ? ["stamp","map","list"] : ["stamp","list"];
+      const nextV = avail[(avail.indexOf(view)+1)%avail.length] || "stamp";
+      const ICONS={
+        stamp:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 20h14M7 16h10l-.7-3.4a2 2 0 0 0-2-1.6H10a2 2 0 0 0-2 1.6Z"/><path d="M12 11V8a2 2 0 1 1 2-2"/></svg>',
+        map:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 4 3 6.4v13L9 17l6 2.6 6-2.4v-13L15 6.4Z"/><path d="M9 4v13M15 6.4v13"/></svg>',
+        list:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+      };
+      const NAME={stamp:"スタンプ", map:"地図", list:"一覧"};
+      vb.querySelector(".btn-circle").innerHTML=ICONS[nextV]||ICONS.list;
+      if(vl) vl.textContent=NAME[nextV]||"見かた";
+      vb.onclick=()=>setView(nextV);
+    }
   })();
 
   const note=document.getElementById("note");
@@ -1337,10 +1316,7 @@ function render(swap){
       const h=document.createElement("h2");
       const gd=items.filter(m=>doneNames.has(m.name)).length;
       h.appendChild(document.createTextNode(g));
-      if(gd && !COUNTLESS[cur]){
-        const gn=document.createElement("span"); gn.className="gn num";
-        gn.textContent=String(gd); h.appendChild(gn);
-      }
+
       sec.appendChild(h);
       if(vw==="stamp"){
         const grid=document.createElement("div"); grid.className="stamps";
@@ -1923,7 +1899,6 @@ async function quickSet(opt, level, anchor){
         if(el) sealPop(el);
       });
       toast((level? (LEVELS.find(x=>x.v===level)||{}).label+"　" : W.done+"　")+rec.name);
-      if(isNew) checkMilestone(cur);
     }
   }
 }
@@ -2268,7 +2243,6 @@ function drawSheet(opt){
             else sealPop(null);
           }
         });
-        checkMilestone(rec.kind);
       }
       else toast("直しました");
       closeSheet();
