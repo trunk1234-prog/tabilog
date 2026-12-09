@@ -944,6 +944,30 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
   background:var(--paper-2);
 }
 .strip-add input{display:none}
+
+/* ===========================================================
+   写真 ── 3つ並びのマス。1枚目がおもて（サムネイル）
+   =========================================================== */
+.ph-count{float:right;font-size:10px;letter-spacing:.08em;color:var(--sumi-3);
+  font-family:"Roboto Mono",monospace}
+.phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.phcell{position:relative;background:var(--paper-2);border:1px solid var(--keisen);
+  aspect-ratio:1/1;overflow:visible}
+.phcell img{width:100%;height:100%;object-fit:cover;display:block}
+.phempty{border-style:dashed;opacity:.5}
+.phadd{border-style:dashed;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:6px;color:var(--sumi-3);font-size:10.5px;
+  letter-spacing:.1em;cursor:pointer}
+.phadd input{display:none}
+.phadd .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.1;
+  stroke-linejoin:round}
+.ph-omote{position:absolute;left:0;bottom:0;padding:3px 7px;font-size:9.5px;
+  letter-spacing:.14em;background:var(--shu);color:var(--on-shu)}
+.ph-mv{position:absolute;left:0;bottom:0;padding:3px 7px;font-size:9.5px;
+  letter-spacing:.14em;border:0;background:rgba(27,26,23,.46);color:#fff}
+.ph-x{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:99px;
+  border:0;background:rgba(27,26,23,.5);color:#fff;
+  font-size:13px;line-height:22px;padding:0;text-align:center}
 .stamp-photos{
   position:absolute;left:2px;top:2px;min-width:17px;height:17px;border-radius:99px;
   background:var(--sumi);color:var(--paper);font-size:9.5px;line-height:17px;text-align:center;

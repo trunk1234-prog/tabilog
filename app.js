@@ -217,7 +217,7 @@ const ALL_KINDS = [
 
  {id:"shrine", label:"神社・お寺", unit:"社", master:SHRINES,
   note:"分母は主要な社寺だけ（二十二社・一の宮・勅祭社・熊野三山・出羽三山・有名な寺）。御朱印をもらっていなくても押せます。",
-  fields:[{k:"goshuin",l:"御朱印をもらった（はい／いいえ）"},{k:"memo",l:"ひとこと"}]},
+  fields:[{k:"memo",l:"ひとこと"}]},
 
  {id:"flight", label:"飛行機", unit:"便", master:null,
   fields:[{k:"airline",l:"航空会社"},{k:"flight",l:"便名"},{k:"model",l:"機種"},
@@ -2158,62 +2158,82 @@ function drawSheet(opt){
   });
   body.appendChild(grid);
 
-  // 綴じ込み ── 何枚でも。あとでめくれる
+  // 写真 ── 1枚目がおもて（サムネイル）になる
   {
-    const f=field("綴じ込み（切符・御朱印・パンフレット・景色）");
-    const strip=document.createElement("div"); strip.className="strip";
-    S.photos.forEach((p,i)=>{
-      const cell=document.createElement("div"); cell.className="strip-cell";
-      const img=document.createElement("img"); img.alt="";
-      if(String(p.id).indexOf("local:")===0){ photoURL(p.id).then(u=>{ if(u) img.src=u; }); }
-      else img.src="/_blob/"+p.id;
-      img.onclick=()=>openViewer(S.photos, i);
-      cell.appendChild(img);
-      const sel=document.createElement("select"); sel.className="strip-kind";
-      KIRINUKI.forEach(k=>{ const o=document.createElement("option");
-        o.value=k.v; o.textContent=k.l; if((p.kind||"other")===k.v) o.selected=true; sel.appendChild(o); });
-      sel.onchange=e=>{ p.kind=e.target.value; };
-      cell.appendChild(sel);
-      const x=document.createElement("button"); x.className="strip-x"; x.textContent="×";
-      x.setAttribute("aria-label","この1枚を外す");
-      x.onclick=()=>{ S.photos.splice(i,1); drawSheet(opt); };
-      cell.appendChild(x);
-      strip.appendChild(cell);
-    });
-    const add=document.createElement("label"); add.className="strip-add";
-    add.innerHTML='<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>足す</span>';
-    const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.multiple=true;
-    inp.onchange=async e=>{
-      const files=[...(e.target.files||[])]; if(!files.length) return;
-      let read=null;
-      for(const file of files){
-        try{
-          if(!read){ read=await readExif(file); }
-          let id;
-          if(assets){ const r=await assets.upload(file); id=r.id; }
-          else{
-            const small=await shrink(file,1600);
-            id="local:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-            await photoPut(id,small);
+    const isSanpai = (S.kind==="shrine");
+    const MAXP = isSanpai ? 3 : 8;
+    const f=field(isSanpai ? "写真" : "綴じ込み（切符・パンフレット・景色）");
+    const cnt=document.createElement("span"); cnt.className="ph-count";
+    cnt.textContent=S.photos.length+" / "+MAXP;
+    f.firstChild.appendChild(cnt);
+
+    const grid=document.createElement("div"); grid.className="phgrid";
+    const slots=Math.max(MAXP, S.photos.length);
+    for(let i=0;i<slots;i++){
+      const p=S.photos[i];
+      if(p){
+        const cell=document.createElement("div"); cell.className="phcell";
+        const img=document.createElement("img"); img.alt="";
+        if(String(p.id).indexOf("local:")===0){ photoURL(p.id).then(u=>{ if(u) img.src=u; }); }
+        else img.src="/_blob/"+p.id;
+        img.onclick=()=>openViewer(S.photos, i);
+        cell.appendChild(img);
+        if(i===0){
+          const tag=document.createElement("span"); tag.className="ph-omote"; tag.textContent="おもて";
+          cell.appendChild(tag);
+        }else{
+          const mv=document.createElement("button"); mv.className="ph-mv"; mv.type="button";
+          mv.textContent="おもてに"; mv.setAttribute("aria-label","この1枚をおもてにする");
+          mv.onclick=()=>{ const [x]=S.photos.splice(i,1); S.photos.unshift(x); drawSheet(opt); };
+          cell.appendChild(mv);
+        }
+        const x=document.createElement("button"); x.className="ph-x"; x.type="button"; x.textContent="×";
+        x.setAttribute("aria-label","この1枚を外す");
+        x.onclick=()=>{ S.photos.splice(i,1); drawSheet(opt); };
+        cell.appendChild(x);
+        grid.appendChild(cell);
+      }else if(i===S.photos.length){
+        const add=document.createElement("label"); add.className="phcell phadd";
+        add.innerHTML='<svg class="ico" viewBox="0 0 24 24"><path d="M3 7.5h3.6L8.2 5h7.6l1.6 2.5H21v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg><span>追加</span>';
+        const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.multiple=true;
+        inp.onchange=async e=>{
+          const files=[...(e.target.files||[])]; if(!files.length) return;
+          let read=null, over=false;
+          for(const file of files){
+            if(S.photos.length>=MAXP){ over=true; break; }
+            try{
+              if(!read){ read=await readExif(file); }
+              let id;
+              if(assets){ const r=await assets.upload(file); id=r.id; }
+              else{
+                const small=await shrink(file,1600);
+                id="local:"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+                await photoPut(id,small);
+              }
+              S.photos.push({id, kind:"other"});
+            }catch(err){ toast("1枚 入れられませんでした"); }
           }
-          S.photos.push({id, kind:"other"});
-        }catch(err){ toast("1枚 入れられませんでした"); }
+          if(over) toast(MAXP+"枚までです");
+          if(read){
+            const bits=[];
+            if(read.date){ S.date=read.date; bits.push(read.date); }
+            if(read.lat!=null){ S.lat=read.lat; S.lng=read.lng; S.proof="gps";
+                                bits.push(nearestPref(read.lat,read.lng).name); }
+            if(bits.length) toast("写真から読みました　"+bits.join("　"));
+          }
+          drawSheet(opt);
+        };
+        add.appendChild(inp);
+        grid.appendChild(add);
+      }else{
+        const e2=document.createElement("div"); e2.className="phcell phempty"; grid.appendChild(e2);
       }
-      // 最初の1枚から 撮った日と場所を読む
-      if(read){
-        const bits=[];
-        if(read.date){ S.date=read.date; bits.push(read.date); }
-        if(read.lat!=null){ S.lat=read.lat; S.lng=read.lng; S.proof="gps";
-                            bits.push(nearestPref(read.lat,read.lng).name); }
-        if(bits.length) toast("写真から読みました　"+bits.join("　"));
-      }
-      drawSheet(opt);
-    };
-    add.appendChild(inp);
-    strip.appendChild(add);
-    f.appendChild(strip);
+    }
+    f.appendChild(grid);
     const hint=document.createElement("small"); hint.className="hint";
-    hint.textContent="捨ててしまう紙も、ここに入れておけばあとでめくって見返せます。写真をタップすると大きくなります。";
+    hint.textContent = isSanpai
+      ? "御朱印でも、鳥居でも、境内の景色でも。1枚目がおもてに出ます。"
+      : "捨ててしまう紙も、ここに入れておけばあとでめくって見返せます。1枚目がおもてに出ます。";
     f.appendChild(hint);
     body.appendChild(f);
   }
@@ -2615,7 +2635,7 @@ function openViewer(list, start){
     else img.src="/_blob/"+p.id;
     page.appendChild(img);
     const cap=document.createElement("span"); cap.className="viewer-cap";
-    cap.textContent=kiriLabel(p.kind); page.appendChild(cap);
+    if(p.kind && p.kind!=="other"){ cap.textContent=kiriLabel(p.kind); page.appendChild(cap); }
     tr.appendChild(page);
     const d=document.createElement("i"); d.className="vdot"+(i===start?" on":""); dt.appendChild(d);
   });
