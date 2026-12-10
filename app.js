@@ -509,6 +509,11 @@ const KIRINUKI = [
 ];
 function kiriLabel(v){ const x=KIRINUKI.find(k=>k.v===v); return x?x.l:"そのほか"; }
 // 古い形（photoId 1枚）も読めるようにする
+function photoSrc(id){
+  // 名前にスラッシュか拡張子が入っていたら、このサイトの中のファイル（goshuin/01_….jpg）
+  if(/[\/.]/.test(String(id))) return String(id);
+  return "/_blob/"+id;
+}
 function photosOf(rec){
   if(Array.isArray(rec && rec.photos)) return rec.photos;
   if(rec && rec.photoId) return [{id:rec.photoId, kind:"other"}];
@@ -2068,7 +2073,7 @@ function drawSheet(opt){
         ph.slice(0,3).forEach(p=>{
           const im=document.createElement("img"); im.alt="";
           if(String(p.id).indexOf("local:")===0){ photoURL(p.id).then(u=>{ if(u) im.src=u; }); }
-          else im.src="/_blob/"+p.id;
+          else im.src=photoSrc(p.id);
           t.appendChild(im);
         });
         if(ph.length>3){ const n=document.createElement("i"); n.className="log-more num";
@@ -2266,7 +2271,7 @@ function drawSheet(opt){
         const cell=document.createElement("div"); cell.className="phcell";
         const img=document.createElement("img"); img.alt="";
         if(String(p.id).indexOf("local:")===0){ photoURL(p.id).then(u=>{ if(u) img.src=u; }); }
-        else img.src="/_blob/"+p.id;
+        else img.src=photoSrc(p.id);
         img.onclick=()=>openViewer(S.photos, i);
         cell.appendChild(img);
         if(i===0){
@@ -2728,7 +2733,7 @@ function openViewer(list, start){
     const page=document.createElement("div"); page.className="viewer-page";
     const img=document.createElement("img"); img.alt="";
     if(String(p.id).indexOf("local:")===0){ photoURL(p.id).then(u=>{ if(u) img.src=u; }); }
-    else img.src="/_blob/"+p.id;
+    else img.src=photoSrc(p.id);
     page.appendChild(img);
     const cap=document.createElement("span"); cap.className="viewer-cap";
     if(p.kind && p.kind!=="other"){ cap.textContent=kiriLabel(p.kind); page.appendChild(cap); }
