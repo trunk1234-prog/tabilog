@@ -615,6 +615,31 @@ const YUKARI_ASK={
 function lsRead(){ try{ return JSON.parse(localStorage.getItem(LS)||"[]"); }catch(e){ return []; } }
 function lsWrite(rows){ try{ localStorage.setItem(LS,JSON.stringify(rows)); }catch(e){} }
 
+/* ---------- 同梱の御朱印 ──────────────────────────────────
+   iPhone 版（GitHub Pages）は db が無く、記録はこの端末の中に溜まる。
+   まっさらな端末でも御朱印が並ぶように、同梱の goshuin.json を
+   いちどだけ流し込む。消したものが返ってこないよう、印を残す。
+   ------------------------------------------------------ */
+const SEEDED = "keikencho.seeded.goshuin";
+async function seedGoshuin(now){
+  try{
+    if(localStorage.getItem(SEEDED)) return now;
+  }catch(e){ return now; }
+  try{
+    const r = await fetch("goshuin.json", {cache:"no-store"});
+    if(!r.ok) return now;
+    const d = await r.json();
+    const rows = (d.records || d || []).filter(x => x && x.kind && x.name);
+    if(!rows.length) return now;
+    const have = new Set(now.map(x => x._id));
+    const add = rows.filter(x => !have.has(x._id));
+    const next = add.length ? now.concat(add) : now;
+    if(add.length) lsWrite(next);
+    try{ localStorage.setItem(SEEDED, "1"); }catch(e){}
+    return next;
+  }catch(e){ return now; }
+}
+
 async function boot(){
   try{ db = await window.claude?.use?.("db") ?? null; }catch(e){ db=null; }
   try{ assets = await window.claude?.use?.("assets") ?? null; }catch(e){ assets=null; }
@@ -629,7 +654,7 @@ async function boot(){
       setStatus("保存先につながらないので、この端末の中に溜めています。");
     }
   }else{
-    records=lsRead();
+    records=await seedGoshuin(lsRead());
     setStatus("この端末の中に溜めています（ブラウザのデータを消すと消えます）。");
   }
   // 前からある記録のうち、お寺のものを「お寺」に移す（2026-12-10 に神社と分けたため）

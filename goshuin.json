@@ -1,0 +1,526 @@
+{
+ "v": 1,
+ "note": "御朱印帳から入れた参拝の記録。端末に何も入っていないときだけ、いちど読み込まれる",
+ "records": [
+  {
+   "kind": "shrine",
+   "name": "伊勢神宮（外宮）",
+   "date": "2024-12-25",
+   "level": null,
+   "proof": "hand",
+   "lat": 34.4889,
+   "lng": 136.707,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/01_2024-12-25_伊勢神宮外宮.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin01"
+  },
+  {
+   "kind": "shrine",
+   "name": "伊勢神宮（内宮）",
+   "date": "2024-12-25",
+   "level": null,
+   "proof": "hand",
+   "lat": 34.4576,
+   "lng": 136.723,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/02_2024-12-25_伊勢神宮内宮.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin02"
+  },
+  {
+   "kind": "shrine",
+   "name": "熊野大社（南陽）",
+   "date": "2025-04-19",
+   "level": null,
+   "proof": "hand",
+   "lat": 38.0783,
+   "lng": 140.138,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/04_2025-04-19_熊野大社南陽.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin04"
+  },
+  {
+   "kind": "shrine",
+   "name": "岩木山神社",
+   "date": "2025-11-23",
+   "level": null,
+   "proof": "hand",
+   "lat": 40.6195,
+   "lng": 140.3433,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/06_2025-11-23_岩木山神社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin06"
+  },
+  {
+   "kind": "shrine",
+   "name": "善知鳥神社",
+   "date": "2025-11-26",
+   "level": null,
+   "proof": "hand",
+   "lat": 40.8232,
+   "lng": 140.7392,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/07_2025-11-26_善知鳥神社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin07"
+  },
+  {
+   "kind": "shrine",
+   "name": "廣田神社（青森）",
+   "date": "2025-11-26",
+   "level": null,
+   "proof": "hand",
+   "lat": 40.8247,
+   "lng": 140.7369,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/08_2025-11-26_廣田神社青森.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin08"
+  },
+  {
+   "kind": "temple",
+   "name": "成田山新勝寺",
+   "date": "2026-01-09",
+   "level": null,
+   "proof": "hand",
+   "lat": 35.7854,
+   "lng": 140.318,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/09_2026-01-09_成田山新勝寺.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin09"
+  },
+  {
+   "kind": "shrine",
+   "name": "伊弉諾神宮",
+   "date": "2026-04-20",
+   "level": null,
+   "proof": "hand",
+   "lat": 34.4595,
+   "lng": 134.8526,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/10_2026-04-20_伊弉諾神宮.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin10"
+  },
+  {
+   "kind": "shrine",
+   "name": "松江神社",
+   "date": "2026-04-27",
+   "level": null,
+   "proof": "hand",
+   "lat": 35.4752,
+   "lng": 133.0506,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/11_2026-04-27_松江神社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin11"
+  },
+  {
+   "kind": "shrine",
+   "name": "福徳稲荷神社",
+   "date": "2026-04-27",
+   "level": null,
+   "proof": "hand",
+   "lat": 35.4752,
+   "lng": 133.0506,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/12_2026-04-27_福徳稲荷神社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin12"
+  },
+  {
+   "kind": "shrine",
+   "name": "羽黒山出羽神社",
+   "date": "2026-05-09",
+   "level": null,
+   "proof": "hand",
+   "lat": 38.7024,
+   "lng": 139.9815,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/13_2026-05-09_出羽三山神社三神合祭殿.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin13"
+  },
+  {
+   "kind": "shrine",
+   "name": "羽黒山 五重塔",
+   "date": "2026-05-09",
+   "level": null,
+   "proof": "hand",
+   "lat": 38.7041,
+   "lng": 139.9715,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/14_2026-05-09_羽黒山五重塔.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin14"
+  },
+  {
+   "kind": "shrine",
+   "name": "ハワイ出雲大社",
+   "date": "2026-05-16",
+   "level": null,
+   "proof": "hand",
+   "lat": 21.3145,
+   "lng": -157.8605,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/15_2026-05-16_ハワイ出雲大社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin15"
+  },
+  {
+   "kind": "shrine",
+   "name": "出雲大社",
+   "date": "2026-05-28",
+   "level": null,
+   "proof": "hand",
+   "lat": 35.4003,
+   "lng": 132.6854,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/16_2026-05-28_出雲大社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin16"
+  },
+  {
+   "kind": "shrine",
+   "name": "出雲大社",
+   "date": "2026-05-28",
+   "level": null,
+   "proof": "hand",
+   "lat": 35.4003,
+   "lng": 132.6854,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/17_2026-05-28_出雲大社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin17"
+  },
+  {
+   "kind": "shrine",
+   "name": "日御碕神社",
+   "date": "2026-05-28",
+   "level": null,
+   "proof": "hand",
+   "lat": 35.4324,
+   "lng": 132.6298,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/18_2026-05-28_日御碕神社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin18"
+  },
+  {
+   "kind": "shrine",
+   "name": "穂高神社 奥宮",
+   "date": "2026-06-10",
+   "level": null,
+   "proof": "hand",
+   "lat": 36.2521,
+   "lng": 137.6644,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/19_2026-06-10_穂高神社奥宮.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin19"
+  },
+  {
+   "kind": "shrine",
+   "name": "四柱神社",
+   "date": "2026-06-11",
+   "level": null,
+   "proof": "hand",
+   "lat": 36.237,
+   "lng": 137.969,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/20_2026-06-11_四柱神社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin20"
+  },
+  {
+   "kind": "temple",
+   "name": "圓通院",
+   "date": "2026-07-21",
+   "level": null,
+   "proof": "hand",
+   "lat": 38.3717,
+   "lng": 141.0608,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/21_2026-07-21_圓通院.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin21"
+  },
+  {
+   "kind": "temple",
+   "name": "瑞巌寺",
+   "date": "2026-07-22",
+   "level": null,
+   "proof": "hand",
+   "lat": 38.3733,
+   "lng": 141.0604,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/22_2026-07-22_瑞巌寺.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin22"
+  },
+  {
+   "kind": "temple",
+   "name": "五大堂",
+   "date": "2026-07-22",
+   "level": null,
+   "proof": "hand",
+   "lat": 38.3704,
+   "lng": 141.064,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/23_2026-07-22_五大堂.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin23"
+  },
+  {
+   "kind": "shrine",
+   "name": "春日大社",
+   "date": "2026-08-30",
+   "level": null,
+   "proof": "hand",
+   "lat": 34.6811,
+   "lng": 135.8469,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/26_2026-08-30_春日大社.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin26"
+  },
+  {
+   "kind": "temple",
+   "name": "東大寺",
+   "date": "2026-08-30",
+   "level": null,
+   "proof": "hand",
+   "lat": 34.6867,
+   "lng": 135.8397,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/27_2026-08-30_東大寺.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin27"
+  },
+  {
+   "kind": "temple",
+   "name": "興福寺 中金堂",
+   "date": "2026-08-30",
+   "level": null,
+   "proof": "hand",
+   "lat": 34.6838,
+   "lng": 135.8281,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/28_2026-08-30_興福寺中金堂.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin28"
+  },
+  {
+   "kind": "temple",
+   "name": "東大寺 法華堂",
+   "date": "2026-08-30",
+   "level": null,
+   "proof": "hand",
+   "lat": 34.6893,
+   "lng": 135.8443,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/29_2026-08-30_東大寺法華堂.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin29"
+  },
+  {
+   "kind": "temple",
+   "name": "中宮寺",
+   "date": "2026-08-30",
+   "level": null,
+   "proof": "hand",
+   "lat": 34.6143,
+   "lng": 135.7375,
+   "extra": {},
+   "photos": [
+    {
+     "id": "goshuin/30_2026-08-30_中宮寺.jpg",
+     "kind": "stamp"
+    }
+   ],
+   "photoId": null,
+   "yukari": null,
+   "savedAt": "2026-12-10T14:00:00.000Z",
+   "_id": "goshuin30"
+  }
+ ]
+}
