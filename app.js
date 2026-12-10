@@ -327,6 +327,13 @@ const KIND_WORDS = {
   station:    {yet:"まだ降りていない", yes:"降り立った"},
   line:       {yet:"まだ乗っていない", yes:"乗車ずみ"},
   shrine:     {yet:"まだ参っていない", yes:"参拝ずみ"},
+  temple:     {yet:"まだ参っていない", yes:"参拝ずみ"},
+  castle:     {yet:"まだ登っていない", yes:"登城ずみ",
+               gps:"GPSで登城", add:"登城を足す", go:"ここに登る",
+               done:"登りました", empty:"まだ、どこにも登っていません。"},
+  goseninn:   {yet:"まだ乗っていない", yes:"いただいた",
+               gps:"GPSで乗船", add:"船を足す", go:"この船に乗る",
+               done:"いただきました", empty:"まだ、1枚もいただいていません。"},
   flight:     {yet:"まだ乗っていない", yes:"搭乗ずみ"},
   airport:    {yet:"まだ降りていない", yes:"降り立った"},
   port:       {yet:"まだ降りていない", yes:"寄港ずみ"},
@@ -1231,6 +1238,12 @@ function render(swap){
   countUp(document.getElementById("score"), keikenchi());
   const t=document.querySelector("h1 button");
   if(t && t.textContent!==APP_TITLE) t.textContent=APP_TITLE;
+  {
+    const w=words(cur);
+    const g=document.getElementById("lblGps"), a=document.getElementById("lblAdd");
+    if(g) g.textContent=w.gps;
+    if(a) a.textContent=w.add;
+  }
   buildNav();
 
   let mine=records.filter(r=>r.kind===cur);
@@ -1397,7 +1410,8 @@ function render(swap){
     if(!names.length){
       const p=document.createElement("p");
       p.className="empty";
-      p.textContent=(W.empty||"まだ、ひとつも。")+"\n下の「"+W.gps+"」か「"+W.add+"」から。";
+      const w=words(cur);
+      p.textContent=(w.empty||"まだ、ひとつも。")+"\n下の「"+w.gps+"」か「"+w.add+"」から。";
       sec.appendChild(p);
     }else if(vw==="stamp"){
       const grid=document.createElement("div");
@@ -1953,7 +1967,7 @@ async function quickSet(opt, level, anchor){
         const el=document.querySelector("main .just") || anchor;
         if(el) sealPop(el);
       });
-      toast((level? (LEVELS.find(x=>x.v===level)||{}).label+"　" : W.done+"　")+rec.name);
+      toast((level? (LEVELS.find(x=>x.v===level)||{}).label+"　" : words(rec.kind).done+"　")+rec.name);
     }
   }
 }
@@ -2330,7 +2344,7 @@ function drawSheet(opt){
     if(await save(rec)){
       if(cur!==rec.kind){ cur=rec.kind; render(true); window.scrollTo({top:0}); }
       if(S._isNew){
-        toast(W.done+"　"+rec.name);
+        toast(words(rec.kind).done+"　"+rec.name);
         requestAnimationFrame(()=>{
           const el=document.querySelector("main .just");
           if(el && el.getBoundingClientRect().top < window.innerHeight-40 &&
@@ -2412,7 +2426,7 @@ function showNear(){
     +"　／　たぶん "+nearestPref(gpsPos.lat,gpsPos.lng).name;
   hero.appendChild(hd);
   const hb=document.createElement("button"); hb.className="save";
-  hb.textContent=W.go||W.gps;
+  hb.textContent=words(cur).go||words(cur).gps;
   hb.onclick=()=>openSheet({name:top.m.name, master:top.m});
   hero.appendChild(hb);
   body.appendChild(hero);
