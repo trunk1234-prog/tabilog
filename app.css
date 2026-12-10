@@ -646,9 +646,14 @@ body[data-app="keiken"] .row{gap:16px}
 
 /* 見せ方の切り替え */
 .view-tog{
-  flex:0 0 auto;width:32px;height:32px;border-radius:99px;border:1px solid var(--keisen);
-  background:var(--paper);display:flex;align-items:center;justify-content:center;
-  color:var(--sumi-2);margin-left:2px;
+  flex:0 0 auto;width:28px;height:28px;border:0;border-radius:0;
+  background:none;display:flex;align-items:center;justify-content:center;
+  color:var(--sumi-2);margin-left:2px;padding:0;
+}
+/* 並べ方は字だけ（丸い台は置かない） */
+.sort-flat{
+  flex:0 0 auto;border:0;background:none;padding:4px 2px;color:var(--sumi-2);
+  font-size:11.5px;letter-spacing:.08em;cursor:pointer;white-space:nowrap;
 }
 .view-tog .ico{width:15px;height:15px}
 
@@ -969,6 +974,22 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 /* ===========================================================
    表示 ── 並べ方と見かたを1つにまとめたメニュー
    =========================================================== */
+/* ===========================================================
+   帖だな ── 題を押すと下から出てくる
+   =========================================================== */
+.h1-chev{display:inline-block;margin-left:7px;vertical-align:middle}
+.h1-chev svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;display:block;opacity:.5}
+h1 button{display:inline-flex;align-items:center}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;padding:4px 0 8px}
+.shelf-b{display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:16px 8px;border:1px solid var(--keisen);background:var(--paper);
+  border-radius:2px;cursor:pointer;color:inherit}
+.shelf-b img{width:48px;height:48px;border-radius:8px;display:block}
+.shelf-n{font-size:12.5px;letter-spacing:.04em;text-align:center;line-height:1.3}
+.shelf-c{font-size:10px;color:var(--sumi-3)}
+.shelf-b.on{border-color:var(--shu);box-shadow:inset 0 0 0 1px var(--shu)}
+.shelf-b.on .shelf-n{color:var(--shu)}
 .disp-tog{ display:inline-flex; align-items:center; gap:4px; white-space:nowrap }
 .disp-tog .disp-chev svg{ width:13px; height:13px; fill:none; stroke:currentColor;
   stroke-width:1.8; stroke-linecap:round; display:block;
@@ -1588,7 +1609,23 @@ header{position:sticky;top:0}
 /* 右上の道具とぶつからないように、点は1行におさめる */
 .head-score b{display:inline;font-size:15px;margin-right:5px}
 .head-score span{letter-spacing:.14em}
-.head-tools .disp-tog{font-size:11.5px;padding:5px 9px;letter-spacing:.04em}
+.head-tools /* ===========================================================
+   帖だな ── 題を押すと下から出てくる
+   =========================================================== */
+.h1-chev{display:inline-block;margin-left:7px;vertical-align:middle}
+.h1-chev svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;display:block;opacity:.5}
+h1 button{display:inline-flex;align-items:center}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;padding:4px 0 8px}
+.shelf-b{display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:16px 8px;border:1px solid var(--keisen);background:var(--paper);
+  border-radius:2px;cursor:pointer;color:inherit}
+.shelf-b img{width:48px;height:48px;border-radius:8px;display:block}
+.shelf-n{font-size:12.5px;letter-spacing:.04em;text-align:center;line-height:1.3}
+.shelf-c{font-size:10px;color:var(--sumi-3)}
+.shelf-b.on{border-color:var(--shu);box-shadow:inset 0 0 0 1px var(--shu)}
+.shelf-b.on .shelf-n{color:var(--shu)}
+.disp-tog{font-size:11.5px;padding:5px 9px;letter-spacing:.04em}
 /* 件数の帯はもう出さない */
 .progress{display:none!important}
 main{padding-top:20px}

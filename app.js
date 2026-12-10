@@ -431,7 +431,7 @@ let BOOK = (()=>{
   return BOOKS[0];
 })();
 let ONLY = BOOK.kinds.slice();
-let KINDS = sortKinds(ALL_KINDS.filter(k=>k.isSpot || ONLY.indexOf(k.id)>=0));
+let KINDS = sortKinds(ALL_KINDS.filter(k=>ONLY.indexOf(k.id)>=0));
 let APP_TITLE = BOOK.title;
 // 入口の .html が何であれ、いまの帖の佇まいにそろえる
 APP = BOOK.id;
@@ -635,7 +635,7 @@ function setBook(id){
   BOOK=b; APP=b.id; APP_TITLE=b.title;
   W = WORDS[APP] || WORDS.index;
   ONLY = b.kinds.slice();
-  KINDS = sortKinds(ALL_KINDS.filter(k=>k.isSpot || ONLY.indexOf(k.id)>=0));
+  KINDS = sortKinds(ALL_KINDS.filter(k=>ONLY.indexOf(k.id)>=0));
   ALL_PLACES = ALL_PLACES_RAW.filter(p=>ONLY.indexOf(p.kind)>=0);
   cur = (KINDS.find(k=>!k.isSpot)||KINDS[0]).id;
   document.body.setAttribute("data-app", b.id);
@@ -647,6 +647,35 @@ function setBook(id){
   render(true); window.scrollTo({top:0});
 }
 let bookOpen=false;   // 帖のえらぶ画面が出ているか
+
+// 帖だな ── 題を押すと下から出てくる。6冊が並ぶ
+function openBookshelf(){
+  sheetState=null;
+  document.getElementById("sheetTitle").textContent="帖をえらぶ";
+  const body=document.getElementById("sheetBody"); body.textContent="";
+  const shelf=document.createElement("div"); shelf.className="shelf";
+  BOOKS.forEach(b=>{
+    const n=records.filter(r=>b.kinds.indexOf(r.kind)>=0).length;
+    const card=document.createElement("button");
+    card.className="shelf-b"+(b.id===BOOK.id?" on":"");
+    card.setAttribute("data-book", b.id);
+    const ic=document.createElement("img"); ic.src="icon-"+b.id+"-192.png"; ic.alt="";
+    card.appendChild(ic);
+    const nm=document.createElement("span"); nm.className="shelf-n mincho";
+    nm.textContent=b.title; card.appendChild(nm);
+    const cn=document.createElement("span"); cn.className="shelf-c num";
+    cn.textContent = n ? n+" 枚" : "　";
+    card.appendChild(cn);
+    card.onclick=()=>{ closeSheet(); setBook(b.id); };
+    shelf.appendChild(card);
+  });
+  body.appendChild(shelf);
+  const t=document.createElement("button"); t.className="del";
+  t.textContent="帳面のしまつ（書き出す・読み込む）";
+  t.onclick=()=>{ openTools(); };
+  body.appendChild(t);
+  document.getElementById("sheetBg").hidden=false;
+}
 const VIEW_LABEL={stamp:"スタンプ", list:"一覧", map:"地図"};
 function viewNow(){ return (view==="map" && cur!=="pref") ? "stamp" : view; }
 let dispOpen=false;   // 表示のメニューが開いているか
@@ -1318,13 +1347,13 @@ function countUp(el, to){
 
 function render(swap){
   const k=kind(cur);
-  document.getElementById("kindLabel").textContent=k.label;
+  const kl0=document.getElementById("kindLabel"); if(kl0) kl0.textContent=k.label;
   const hasPref = KINDS.some(x=>x.id==="pref");
   const hs=document.querySelector(".head-score");
   if(hs) hs.style.display = hasPref ? "" : "none";
   countUp(document.getElementById("score"), keikenchi());
-  const t=document.querySelector("h1 button");
-  if(t && t.textContent!==APP_TITLE) t.textContent=APP_TITLE;
+  const bn=document.getElementById("bookName");
+  if(bn && bn.textContent!==APP_TITLE) bn.textContent=APP_TITLE;
   {
     const w=words(cur);
     const g=document.getElementById("lblGps"), a=document.getElementById("lblAdd");
@@ -1369,42 +1398,14 @@ function render(swap){
     }
     // 表示 ── 並べ方と見かたを1つにまとめて、下に開く
     const sorts=sortsFor(k2);
-    {
-      const s2=document.createElement("button");
-      s2.className="view-tog disp-tog"+(dispOpen?" on":"");
-      s2.setAttribute("aria-expanded", String(dispOpen));
-      s2.appendChild(document.createTextNode(sorts.length>1 ? (SORT_LABEL[sortNow(k2)]||"並べ方") : "帖"));
-      s2.setAttribute("aria-label","帖と並べ方をえらぶ");
-      const cv=document.createElement("span"); cv.className="disp-chev";
-      cv.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
-      s2.appendChild(cv);
-      s2.onclick=()=>{ dispOpen=!dispOpen; render(); };
+    if(sorts.length>1){
+      const s2=document.createElement("button"); s2.className="sort-flat";
+      s2.textContent=SORT_LABEL[sortNow(k2)]||"並べ方";
+      s2.setAttribute("aria-label","並べ方をかえる");
+      s2.onclick=()=>setSort(nextSort(k2));
       row.appendChild(s2);
     }
 
-    // 開いたときの中身
-    const old=document.getElementById("dispPanel"); if(old) old.remove();
-    if(dispOpen){
-      const pan=document.createElement("div"); pan.className="disp-pan"; pan.id="dispPanel";
-      const mk=(title, items, nowV, fn)=>{
-        if(items.length<2) return;
-        const g=document.createElement("div"); g.className="disp-g";
-        const t=document.createElement("span"); t.className="disp-t"; t.textContent=title; g.appendChild(t);
-        const ch=document.createElement("div"); ch.className="disp-ch";
-        items.forEach(v=>{
-          const b=document.createElement("button");
-          b.textContent=(title==="並べ方"? SORT_LABEL[v] : (bookOf(v)||{}).title)||v;
-          b.setAttribute("aria-pressed", String(v===nowV));
-          b.onclick=()=>{ dispOpen=false; fn(v); };
-          ch.appendChild(b);
-        });
-        g.appendChild(ch); pan.appendChild(g);
-      };
-      mk("帖", BOOKS.map(b=>b.id), BOOK.id, setBook);
-      mk("並べ方", sorts, sortNow(k2), setSort);
-      const fr=document.getElementById("findRow");
-      fr.parentNode.insertBefore(pan, fr.nextSibling);
-    }
   })();
 
   const note=document.getElementById("note");
@@ -2765,14 +2766,9 @@ if(_btnSpot) _btnSpot.onclick=function(){
       if(list.length){ showNearby(list, lat, lng); return; }
     }catch(e){}
     btn.classList.remove("busy"); btn.disabled=false;
-    const rec={kind:"spot", name:"", date:today(), level:null, proof:"gps",
-               lat, lng, extra:{}, photoId:null, yukari:null, _id:null,
-               savedAt:new Date().toISOString()};
-    if(await save(rec)){
-      cur="spot"; render(true); window.scrollTo({top:0});
-      toast(W.pin+"　"+nearestPref(lat,lng).name);
-      setStatus("名前はあとでつけられます。");
-    }
+    gpsPos={lat,lng};
+    openSheet({name:"", master:null});
+    setStatus("");
   },()=>{
     btn.classList.remove("busy"); btn.disabled=false;
     setStatus("位置が取れませんでした（許可されていないか、電波が届いていません）。");
@@ -2781,8 +2777,10 @@ if(_btnSpot) _btnSpot.onclick=function(){
 };
 
 document.getElementById("btnAdd").onclick=()=>{ gpsPos=null; openSheet({name:"", master:null}); };
+const _btnBook=document.getElementById("btnBook");
+if(_btnBook) _btnBook.onclick=openBookshelf;
 /* ---------- 帳面のしまつ（書き出す・読み込む） ---------- */
-document.getElementById("btnTools").onclick=()=>{
+function openTools(){
   sheetState=null;
   document.getElementById("sheetTitle").textContent="帳面のしまつ";
   const body=document.getElementById("sheetBody"); body.textContent="";

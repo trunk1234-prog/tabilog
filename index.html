@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700&family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="app.css?v=131">
+<link rel="stylesheet" href="app.css?v=132">
 </head>
 <body data-app="index" data-title="旅ログ">
 
@@ -23,9 +23,7 @@
 <div class="kisetsu-obi"></div>
 <header>
   <div class="head-row">
-    <h1><button id="btnTools" aria-label="帳面のしまつ">旅ログ</button></h1>
-    <span class="tsuki mincho" id="tsuki"></span>
-    <span class="head-sub" id="kindLabel">降り立った駅</span>
+    <h1><button id="btnBook" aria-label="帖をえらぶ"><span id="bookName">旅ログ</span><span class="h1-chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button></h1>
     <div class="head-score">
       <b class="num" id="score">0</b>
       <span>経県値 ／ 235</span>
@@ -98,7 +96,7 @@
 <p class="status" id="status">読み込み中</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="app.js?v=131"></script>
+<script src="app.js?v=132"></script>
 <script>
 if("serviceWorker" in navigator){
   // 新しいものが入ったら1回だけ読み直す。
