@@ -158,7 +158,7 @@ const EXPRESSWAYS = [
  ["沖縄自動車道","沖縄"]
 ].map(([name,g])=>({name,group:g}));
 
-const SHRINES = [
+const SHAJI = [
  ["伊勢神宮（内宮）",34.46,136.73,"二十二社ほか","三重県 伊勢市"],["伊勢神宮（外宮）",34.49,136.70,"二十二社ほか","三重県 伊勢市"],
  ["出雲大社",35.40,132.69,"一の宮","島根県 出雲市"],["明治神宮",35.68,139.70,"勅祭社","東京都 渋谷区"],["靖國神社",35.69,139.74,"勅祭社","東京都 千代田区"],
  ["熱田神宮",35.13,136.91,"勅祭社","愛知県 名古屋市熱田区"],["氷川神社",35.92,139.63,"一の宮","埼玉県 さいたま市大宮区"],["鹿島神宮",35.97,140.63,"勅祭社","茨城県 鹿嶋市"],
@@ -189,7 +189,44 @@ const SHRINES = [
  ["銀閣寺（慈照寺）",35.03,135.80,"寺","京都府 京都市左京区"],["三十三間堂",34.99,135.77,"寺","京都府 京都市東山区"],["浅草寺",35.71,139.80,"寺","東京都 台東区"],
  ["川崎大師",35.53,139.73,"寺","神奈川県 川崎市川崎区"],["成田山新勝寺",35.79,140.32,"寺","千葉県 成田市"],["瑞巌寺",38.37,141.06,"寺","宮城県 宮城郡松島町"],
  ["恐山菩提寺",41.32,141.09,"寺","青森県 むつ市"],["立石寺（山寺）",38.31,140.44,"寺","山形県 山形市"],["羽黒山出羽神社",38.70,139.98,"出羽三山","山形県 鶴岡市"],
- ["月山神社",38.55,140.03,"出羽三山","山形県 鶴岡市"],["湯殿山神社",38.56,139.95,"出羽三山","山形県 鶴岡市"]
+ ["月山神社",38.55,140.03,"出羽三山","山形県 鶴岡市"],["湯殿山神社",38.56,139.95,"出羽三山","山形県 鶴岡市"],
+ // ── 実際に参った社寺（2026-12-10・御朱印帳から足した。座標は本人の写真のGPSで裏を取った）
+ ["熊野大社（南陽）",38.08,140.14,"名社","山形県 南陽市"],["岩木山神社",40.62,140.34,"名社","青森県 弘前市"],
+ ["善知鳥神社",40.82,140.74,"名社","青森県 青森市"],["廣田神社（青森）",40.82,140.74,"名社","青森県 青森市"],
+ ["伊弉諾神宮",34.46,134.85,"一の宮","兵庫県 淡路市"],["日御碕神社",35.43,132.63,"名社","島根県 出雲市"],
+ ["松江神社",35.48,133.05,"名社","島根県 松江市"],["福徳稲荷神社",35.48,133.05,"名社","島根県 松江市"],
+ ["羽黒山 五重塔",38.70,139.97,"出羽三山","山形県 鶴岡市"],["ハワイ出雲大社",21.31,-157.86,"名社","アメリカ ホノルル"],
+ ["穂高神社 奥宮",36.25,137.66,"名社","長野県 松本市"],["四柱神社",36.24,137.97,"名社","長野県 松本市"],
+ ["圓通院",38.37,141.06,"寺","宮城県 宮城郡松島町"],["五大堂",38.37,141.06,"寺","宮城県 宮城郡松島町"],
+ ["興福寺 中金堂",34.68,135.83,"寺","奈良県 奈良市"],["東大寺 法華堂",34.69,135.84,"寺","奈良県 奈良市"],
+ ["中宮寺",34.61,135.74,"寺","奈良県 生駒郡斑鳩町"]
+].map(([name,lat,lng,g,area])=>({name,lat,lng,group:g,area}));
+
+// 神社とお寺は別の帖にする（2026-12-10 本人指示）
+const SHRINES = SHAJI.filter(m=>m.group!=="寺");
+const TEMPLES = SHAJI.filter(m=>m.group==="寺").map(m=>Object.assign({},m,{group:"名刹"}));
+const TEMPLE_NAMES = new Set(TEMPLES.map(m=>m.name));
+
+const CASTLES = [
+ ["姫路城",34.84,134.69,"国宝の天守","兵庫県 姫路市"],["松本城",36.24,137.97,"国宝の天守","長野県 松本市"],
+ ["犬山城",35.39,136.94,"国宝の天守","愛知県 犬山市"],["彦根城",35.28,136.25,"国宝の天守","滋賀県 彦根市"],
+ ["松江城",35.47,133.05,"国宝の天守","島根県 松江市"],
+ ["弘前城",40.61,140.46,"現存の天守","青森県 弘前市"],["丸岡城",36.15,136.27,"現存の天守","福井県 坂井市"],
+ ["備中松山城",34.81,133.62,"現存の天守","岡山県 高梁市"],["丸亀城",34.28,133.80,"現存の天守","香川県 丸亀市"],
+ ["松山城",33.85,132.77,"現存の天守","愛媛県 松山市"],["宇和島城",33.22,132.56,"現存の天守","愛媛県 宇和島市"],
+ ["高知城",33.56,133.53,"現存の天守","高知県 高知市"],
+ ["江戸城（皇居東御苑）",35.69,139.75,"名城","東京都 千代田区"],["大阪城",34.69,135.53,"名城","大阪府 大阪市中央区"],
+ ["名古屋城",35.19,136.90,"名城","愛知県 名古屋市中区"],["熊本城",32.81,130.71,"名城","熊本県 熊本市中央区"],
+ ["二条城",35.01,135.75,"名城","京都府 京都市中京区"],["首里城",26.22,127.72,"名城","沖縄県 那覇市"],
+ ["会津若松城（鶴ヶ城）",37.49,139.93,"名城","福島県 会津若松市"],["仙台城",38.25,140.85,"名城","宮城県 仙台市青葉区"],
+ ["盛岡城",39.70,141.15,"名城","岩手県 盛岡市"],["五稜郭",41.80,140.76,"名城","北海道 函館市"],
+ ["松前城",41.43,140.11,"名城","北海道 松前町"],["金沢城",36.57,136.66,"名城","石川県 金沢市"],
+ ["上田城",36.40,138.24,"名城","長野県 上田市"],["岐阜城",35.43,136.78,"名城","岐阜県 岐阜市"],
+ ["小田原城",35.25,139.15,"名城","神奈川県 小田原市"],["和歌山城",34.23,135.17,"名城","和歌山県 和歌山市"],
+ ["岡山城",34.66,133.94,"名城","岡山県 岡山市北区"],["津山城",35.07,134.00,"名城","岡山県 津山市"],
+ ["広島城",34.40,132.46,"名城","広島県 広島市中区"],["福山城",34.49,133.36,"名城","広島県 福山市"],
+ ["今治城",34.07,133.00,"名城","愛媛県 今治市"],["竹田城跡",35.30,134.83,"名城","兵庫県 朝来市"],
+ ["福岡城",33.58,130.38,"名城","福岡県 福岡市中央区"]
 ].map(([name,lat,lng,g,area])=>({name,lat,lng,group:g,area}));
 
 /* ---------- 種類（モード）。データベースは1個、ここは見せ方 ---------- */
@@ -215,9 +252,21 @@ const ALL_KINDS = [
   note:"全国1,718市町村の分母は、あとで流し込みます。",
   fields:[{k:"pref",l:"都道府県"},{k:"memo",l:"ひとこと"}]},
 
- {id:"shrine", label:"神社・お寺", unit:"社", master:SHRINES,
-  note:"分母は主要な社寺だけ（二十二社・一の宮・勅祭社・熊野三山・出羽三山・有名な寺）。御朱印をもらっていなくても押せます。",
+ {id:"shrine", label:"神社", unit:"社", master:SHRINES,
+  note:"分母は主要な神社だけ（二十二社・一の宮・勅祭社・熊野三山・出羽三山ほか）。御朱印をもらっていなくても押せます。",
   fields:[{k:"memo",l:"ひとこと"}]},
+
+ {id:"temple", label:"お寺", unit:"寺", master:TEMPLES,
+  note:"分母は名刹だけ。御朱印をもらっていなくても押せます。",
+  fields:[{k:"memo",l:"ひとこと"}]},
+
+ {id:"castle", label:"お城", unit:"城", master:CASTLES,
+  note:"分母は国宝の天守5・現存の天守12・名城。御城印をもらっていなくても押せます。",
+  fields:[{k:"memo",l:"ひとこと"}]},
+
+ {id:"goseninn", label:"御船印", unit:"印", master:null,
+  note:"船でもらう印。分母は無いので、乗った船を足していきます。",
+  fields:[{k:"company",l:"船会社"},{k:"ship",l:"船の名前"},{k:"route",l:"航路"},{k:"memo",l:"ひとこと"}]},
 
  {id:"flight", label:"飛行機", unit:"便", master:null,
   fields:[{k:"airline",l:"航空会社"},{k:"flight",l:"便名"},{k:"model",l:"機種"},
@@ -357,7 +406,9 @@ const APP_TITLE = document.body.getAttribute("data-title") || "旅ログ";
 
 /* ---------- すり合わせ用。座標を持っている分母を全部つなげたもの ---------- */
 const ALL_PLACES_RAW = [].concat(
-  SHRINES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"shrine", kindLabel:"神社・お寺"})),
+  SHRINES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"shrine", kindLabel:"神社"})),
+  TEMPLES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"temple", kindLabel:"お寺"})),
+  CASTLES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"castle", kindLabel:"お城"})),
   AIRPORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"airport", kindLabel:"空港"})),
   PORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"port", kindLabel:"港"}))
 );
@@ -534,6 +585,8 @@ function areaToRegion(area){
 function setView(v){ view=v; try{ localStorage.setItem("keikencho.view",v); }catch(e){} render(true); }
 const LS="keikencho.records.v1";
 const YUKARI_ASK={
+  temple:"この寺について、祀られているもの（本尊）／由緒と歴史／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
+  castle:"この城について、だれが築いたか／歴史／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
   shrine:"この社寺について、祀られているもの（祭神・本尊）／由緒と歴史／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
   station:"この駅について、どの路線が通るか／いつ開業したか／駅のまわりの見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
   airport:"この空港について、どこにあるか／主な行き先／空港のまわりの見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
@@ -565,6 +618,8 @@ async function boot(){
     records=lsRead();
     setStatus("この端末の中に溜めています（ブラウザのデータを消すと消えます）。");
   }
+  // 前からある記録のうち、お寺のものを「お寺」に移す（2026-12-10 に神社と分けたため）
+  records.forEach(r=>{ if(r && r.kind==="shrine" && TEMPLE_NAMES.has(r.name)) r.kind="temple"; });
   ready=true; render();
 }
 function setStatus(t){ document.getElementById("status").textContent=t; }
@@ -1941,7 +1996,7 @@ function openSheet(opt){
     _isNew: !opt.existing,
     _loading:false
   };
-  document.getElementById("sheetTitle").textContent = opt.existing? "記録を直す" : (opt.name? opt.name : k.label+"を押す");
+  document.getElementById("sheetTitle").textContent = opt.name || (opt.existing&&opt.existing.name) || (k.label+"を押す");
   drawSheet(opt);
   document.getElementById("sheetBg").hidden=false;
 }
@@ -1967,8 +2022,12 @@ async function fetchYukari(opt){
 function closeSheet(){ document.getElementById("sheetBg").hidden=true; sheetState=null; }
 
 function drawSheet(opt){
-  const S=sheetState, k=kind(S.kind), body=document.getElementById("sheetBody");
-  body.textContent="";
+  const S=sheetState, k=kind(S.kind), root=document.getElementById("sheetBody");
+  root.textContent="";
+  // 節ごとに作って、最後に並べ替える（入れる欄が上・決まっているものが下）
+  const SEC={}; let body=document.createDocumentFragment();
+  const sec=n=>{ body=SEC[n]=document.createDocumentFragment(); };
+  sec("log");
 
   // これまで ── 何回 乗ったか・参ったか（切符つきで ざっと並ぶ）
   const all = (opt.all||[]).slice()
@@ -2007,12 +2066,13 @@ function drawSheet(opt){
     });
     fl.appendChild(log);
     const again=document.createElement("button"); again.className="del";
-    again.textContent="もう1回ぶんを足す";
+    again.textContent="日付を追加";
     again.onclick=()=>{ openSheet({name:opt.name, master:opt.master, existing:null, all:opt.all}); };
     fl.appendChild(again);
     body.appendChild(fl);
   }
 
+  sec("name");
   // 名前
   const fName=field("なまえ");
   const inName=document.createElement("input");
@@ -2030,8 +2090,17 @@ function drawSheet(opt){
     };
     fName.appendChild(sel);
   }
-  fName.appendChild(inName); body.appendChild(fName);
+  if(opt.name){
+    // すでに決まっている（鹿島神宮を押して入ってきた）ときは、打ち直させない
+    const nm=document.createElement("div"); nm.className="fixed-name mincho";
+    nm.textContent=S.name || opt.name;
+    fName.appendChild(nm);
+  }else{
+    fName.appendChild(inName);
+  }
+  body.appendChild(fName);
 
+  sec("near");
   // すり合わせ ── ピンを何に振り分けるか
   if(S.lat!=null){
     const near=ALL_PLACES.map(m=>({m,d:hav(S.lat,S.lng,m.lat,m.lng)}))
@@ -2071,12 +2140,13 @@ function drawSheet(opt){
     body.appendChild(f);
   }
 
-  // どこか
+  sec("place");
+  // 場所
   {
     const ken=kenOf(opt.master, S.lat, S.lng);
     const mm2=miniMap(ken);
     if(mm2){
-      const f=field("どこ");
+      const f=field("場所");
       f.appendChild(mm2);
       const cap=document.createElement("small"); cap.className="hint";
       cap.textContent=(opt.master&&opt.master.area) ? opt.master.area : (ken+"のあたり");
@@ -2085,6 +2155,7 @@ function drawSheet(opt){
     }
   }
 
+  sec("yukari");
   // ゆかり（Claude が出す。保存すると記録に残る）
   if(S.name && (S.yukari || S._loading)){
     const f=field("ゆかり");
@@ -2105,8 +2176,9 @@ function drawSheet(opt){
     f.appendChild(b); body.appendChild(f);
   }
 
-  // いまどのモードに入るか
-  if(!k.isSpot){
+  sec("mode");
+  // いまどのモードに入るか（名前が決まっているときは出さない）
+  if(!k.isSpot && !opt.name){
     const fk=field("どのモード");
     const sel=document.createElement("select");
     KINDS.filter(x=>!x.isSpot).forEach(x=>{
@@ -2117,11 +2189,13 @@ function drawSheet(opt){
     fk.appendChild(sel); body.appendChild(fk);
   }
 
+  sec("date");
   // 日付
-  const fd=field("いつ");
+  const fd=field("日付");
   const ind=document.createElement("input"); ind.type="date"; ind.value=S.date;
   ind.oninput=e=>S.date=e.target.value; fd.appendChild(ind); body.appendChild(fd);
 
+  sec("grade");
   // 段階（都道府県・市町村）
   if(k.graded){
     const f=field("どれくらい");
@@ -2136,6 +2210,7 @@ function drawSheet(opt){
     f.appendChild(chips); body.appendChild(f);
   }
 
+  sec("gps");
   // 押した場所（GPSで取れていれば）
   const fp=field("押した場所");
   if(S.lat!=null){
@@ -2146,6 +2221,7 @@ function drawSheet(opt){
     body.appendChild(fp);
   }
 
+  sec("memo");
   // 種類ごとの欄
   const grid=document.createElement("div"); grid.className="f2";
   k.fields.forEach(fl=>{
@@ -2158,9 +2234,10 @@ function drawSheet(opt){
   });
   body.appendChild(grid);
 
+  sec("photo");
   // 写真 ── 1枚目がおもて（サムネイル）になる
   {
-    const isSanpai = (S.kind==="shrine");
+    const isSanpai = ["shrine","temple","castle","goseninn"].indexOf(S.kind)>=0;
     const MAXP = isSanpai ? 3 : 8;
     const f=field(isSanpai ? "写真" : "綴じ込み（切符・パンフレット・景色）");
     const cnt=document.createElement("span"); cnt.className="ph-count";
@@ -2232,12 +2309,13 @@ function drawSheet(opt){
     f.appendChild(grid);
     const hint=document.createElement("small"); hint.className="hint";
     hint.textContent = isSanpai
-      ? "御朱印でも、鳥居でも、境内の景色でも。1枚目がおもてに出ます。"
+      ? "印でも、建物でも、景色でも。1枚目がおもてに出ます。"
       : "捨ててしまう紙も、ここに入れておけばあとでめくって見返せます。1枚目がおもてに出ます。";
     f.appendChild(hint);
     body.appendChild(f);
   }
 
+  sec("save");
   // 押す
   const btn=document.createElement("button"); btn.className="save";
   btn.textContent = S._isNew ? "押す" : "直す";
@@ -2275,6 +2353,10 @@ function drawSheet(opt){
     d.onclick=async()=>{ if(confirm("この1件を消します。戻せません。")){ await remove({_id:S._id}); closeSheet(); } };
     body.appendChild(d);
   }
+
+  // 並び ── 入れるものが上、決まっているもの・おまけは下
+  ["photo","date","name","grade","memo","log","near","place","yukari","gps","mode","save"]
+    .forEach(n=>{ if(SEC[n]) root.appendChild(SEC[n]); });
 }
 function field(label){
   const f=document.createElement("div"); f.className="f";

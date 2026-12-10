@@ -951,6 +951,7 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 .ph-count{float:right;font-size:10px;letter-spacing:.08em;color:var(--sumi-3);
   font-family:"Roboto Mono",monospace}
 .phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fixed-name{font-size:17px;letter-spacing:.06em;color:var(--sumi);padding:6px 0 2px}
 .phcell{position:relative;background:var(--paper-2);border:1px solid var(--keisen);
   aspect-ratio:1/1;overflow:visible}
 .phcell img{width:100%;height:100%;object-fit:cover;display:block}

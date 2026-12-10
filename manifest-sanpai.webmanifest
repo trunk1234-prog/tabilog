@@ -2,7 +2,7 @@
   "id": "tabilog-sanpai",
   "name": "参拝手帳",
   "short_name": "参拝手帳",
-  "description": "神社とお寺の参拝記録",
+  "description": "神社・お寺・お城・御船印",
   "start_url": "./sanpai.html",
   "scope": "./",
   "display": "standalone",
