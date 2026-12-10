@@ -40,7 +40,18 @@
 }
 
 *{box-sizing:border-box}
-html,body{overflow-x:hidden;max-width:100%}
+/* ---------- 縦しか動かない ──────────────────────────────
+   スクロールのときに横へドリフトしない。レールに乗っているように固定する。
+   ・overflow-x:clip ＝ 横の巻き取り場所そのものを作らない（hidden は残る）
+   ・overscroll-behavior ＝ ゴムのように跳ね返って横に流れるのを止める
+   ・main の touch-action:pan-y ＝ 指の横移動を受け取らない
+   ★横に動かすもの（タブ・切符の帯・写真の送り）だけ、横を許す
+   ------------------------------------------------------ */
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100%}
+html{overscroll-behavior:none}
+body{overscroll-behavior-x:none}
+main{touch-action:pan-y pinch-zoom}
+nav,.strip,.viewer-track{overscroll-behavior-x:contain}
 .seal-pop{max-width:100vw}
 body{
   margin:0;background:var(--paper);color:var(--sumi);
@@ -1558,9 +1569,12 @@ main{padding-top:20px}
 
 /* ---------- 御朱印の壁 ── 持っているものだけ並べる ---------- */
 .wall{
-  display:grid; grid-template-columns:repeat(3, 1fr);
+  display:grid; grid-template-columns:repeat(3, minmax(0,1fr));
   gap:24px 16px; padding:8px 0 16px;
 }
+/* 画面の幅に合わせて1行の枚数を変える。帳面の幅は 680px で頭打ちなので4列で止める
+   （それ以上ふやすと1枚が小さくなる） */
+@media (min-width:560px){ .wall{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
 .gos{
   display:flex; flex-direction:column; align-items:stretch; gap:6px;
   background:none; border:0; padding:0; cursor:pointer; text-align:left; color:inherit;
