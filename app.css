@@ -1558,7 +1558,7 @@ main{padding-top:20px}
 
 /* ---------- 御朱印の壁 ── 持っているものだけ並べる ---------- */
 .wall{
-  display:grid; grid-template-columns:repeat(auto-fill, minmax(132px, 1fr));
+  display:grid; grid-template-columns:repeat(3, 1fr);
   gap:24px 16px; padding:8px 0 16px;
 }
 .gos{
@@ -1576,4 +1576,4 @@ main{padding-top:20px}
 .gos-n{ font-size:13px; line-height:1.35; letter-spacing:.02em; }
 .gos-d{ font-size:11px; color:var(--sumi-3); }
 .gos:focus-visible .gos-img{ outline:2px solid var(--shu); outline-offset:2px; }
-@media (max-width:420px){ .wall{ grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:20px 12px; } }
+@media (max-width:420px){ .wall{ gap:20px 12px; } }

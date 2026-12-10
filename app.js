@@ -570,18 +570,22 @@ let cur=(KINDS.find(k=>!k.isSpot)||KINDS[0]).id;
 let justStamped=null;   // さっき押したもの（印が落ちる動きに使う）
 let view = (()=>{ try{ return localStorage.getItem("keikencho.view")||"stamp"; }catch(e){ return "stamp"; } })();
 let q="";   // さがす言葉
-let sortBy = (()=>{ try{ return localStorage.getItem("keikencho.sort")||"kaku"; }catch(e){ return "kaku"; } })();
+let sortBy = (()=>{ try{ return localStorage.getItem("keikencho.sort")||"new"; }catch(e){ return "new"; } })();
 function setSort(v){ sortBy=v; try{ localStorage.setItem("keikencho.sort",v); }catch(e){} render(true); }
-const SORTS=["kaku","area","type"];
-const SORT_LABEL={kaku:"格", area:"地域", type:"社寺"};
+const SORT_LABEL={new:"新しい順", old:"古い順", area:"エリア別"};
+// 格（一の宮・国宝の天守…）での並べ方はやめた（2026-12-10 本人指示）
+function sortsFor(k){
+  if(k.mineOnly) return ["new","old","area"];
+  return (k.master && k.master.some(m=>m.area)) ? ["area"] : [];
+}
 function nextSort(k){
-  const avail=SORTS.filter(s=>{
-    if(s==="area") return k.master && k.master.some(m=>m.area);
-    if(s==="type") return k.id==="shrine";
-    return true;
-  });
-  const i=avail.indexOf(sortBy);
-  return avail[(i+1)%avail.length] || "kaku";
+  const a=sortsFor(k); if(!a.length) return sortBy;
+  const i=a.indexOf(sortBy);
+  return a[(i+1)%a.length] || a[0];
+}
+function sortNow(k){
+  const a=sortsFor(k); if(!a.length) return "area";
+  return a.indexOf(sortBy)>=0 ? sortBy : a[0];
 }
 
 // 「三重県 伊勢市」→「近畿」
@@ -1284,10 +1288,9 @@ function render(swap){
       row.appendChild(sb);
     }
     // 並べ方
-    if(k2.master && !k2.mineOnly && (k2.master.some(m=>m.area) || k2.id==="shrine")){
+    if(sortsFor(k2).length>1){
       const s2=document.createElement("button"); s2.className="view-tog sort-tog";
-      const cur2=(sortBy==="type" && k2.id!=="shrine") ? "kaku" : sortBy;
-      s2.textContent=SORT_LABEL[cur2]||"格";
+      s2.textContent=SORT_LABEL[sortNow(k2)]||"新しい順";
       s2.setAttribute("aria-label","並べ方をかえる");
       s2.onclick=()=>setSort(nextSort(k2));
       row.appendChild(s2);
@@ -1353,9 +1356,9 @@ function render(swap){
     return;
   }
 
-  // 参った先だけを、御朱印の写しで並べる（まだのところは出さない）
-  if(k.mineOnly && vw!=="list"){
-    main.appendChild(goshuinWall(mine));
+  // 参った先だけを並べる（まだのところは出さない）
+  if(k.mineOnly){
+    main.appendChild(goshuinWall(mine, sortNow(k), vw==="list", k));
     return;
   }
 
@@ -1378,10 +1381,9 @@ function render(swap){
       return;
     }
 
-    const byArea = (sortBy==="area") && k.master.some(m=>m.area);
-    const byType = (sortBy==="type") && k.id==="shrine";
-    const keyOf = m => byType ? (m.group==="寺" ? "寺" : "神社")
-                     : byArea ? areaToRegion(m.area) : m.group;
+    const byArea = k.master.some(m=>m.area);
+    const byType = false;
+    const keyOf = m => byArea ? areaToRegion(m.area) : m.group;
     const ql=q.trim();
     let groups=[...new Set(k.master.filter(m=>!ql || m.name.indexOf(ql)>=0 || (m.area||"").indexOf(ql)>=0).map(keyOf))];
     if(byArea) groups.sort((a,b)=>REGION_ORDER.indexOf(a)-REGION_ORDER.indexOf(b));
@@ -1437,47 +1439,74 @@ function render(swap){
 }
 
 /* ---------- 御朱印の壁 ── 持っているものだけ、年ごとに並べる ---------- */
-function goshuinWall(mine){
+function goshuinWall(mine, how, asList, k){
   const wrap=document.createElement("div");
-  const rows=mine.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+  const rows=mine.slice();
   if(!rows.length){
     const sec=document.createElement("div"); sec.className="group";
     const p=document.createElement("p"); p.className="empty";
-    p.textContent="まだ、ひとつも。\n下の「"+(W.gps||"ここで押す")+"」か「"+(W.add||"手で")+"」から。";
+    const w=words(k?k.id:cur);
+    p.textContent=(w.empty||"まだ、ひとつも。")+"\n下の「"+(w.gps||"ここで押す")+"」か「"+(w.add||"手で")+"」から。";
     sec.appendChild(p); wrap.appendChild(sec); return wrap;
   }
-  const years=[...new Set(rows.map(r=>String(r.date||"").slice(0,4)||"いつか"))];
-  years.forEach(y=>{
+  // まとめ方 ── 日付なら年ごと、エリアなら地方ごと
+  const byArea = (how==="area");
+  const master = (k&&k.master)||[];
+  const areaOf = r => {
+    const m=master.find(x=>x.name===r.name);
+    return areaToRegion(m? m.area : (r.extra&&r.extra.pref)||"");
+  };
+  const keyOf = r => byArea ? areaOf(r) : (String(r.date||"").slice(0,4)||"いつか");
+  rows.sort((a,b)=>{
+    const da=String(a.date||""), db=String(b.date||"");
+    return (how==="old") ? da.localeCompare(db) : db.localeCompare(da);
+  });
+  let keys=[...new Set(rows.map(keyOf))];
+  if(byArea) keys.sort((a,b)=>REGION_ORDER.indexOf(a)-REGION_ORDER.indexOf(b));
+  const unit = (k&&k.unit)||"件";
+  keys.forEach(key=>{
+    const items=rows.filter(r=>keyOf(r)===key);
     const sec=document.createElement("div"); sec.className="group";
-    const h=document.createElement("h2"); h.appendChild(document.createTextNode(y+"年"));
+    const h=document.createElement("h2");
+    h.appendChild(document.createTextNode(byArea? key : key+"年"));
     const gn=document.createElement("span"); gn.className="gn num";
-    gn.textContent=rows.filter(r=>String(r.date||"").slice(0,4)===y).length+" 枚";
+    gn.textContent=items.length+" "+unit;
     h.appendChild(gn);
     sec.appendChild(h);
-    const wall=document.createElement("div"); wall.className="wall";
-    rows.filter(r=>String(r.date||"").slice(0,4)===y).forEach(r=>{
-      const ph=photosOf(r);
-      const cell=document.createElement("button"); cell.className="gos"; cell.type="button";
-      const box=document.createElement("span"); box.className="gos-img";
-      if(ph.length){
-        const img=document.createElement("img"); img.alt=r.name||"";
-        if(String(ph[0].id).indexOf("local:")===0){ photoURL(ph[0].id).then(u=>{ if(u) img.src=u; }); }
-        else img.src=photoSrc(ph[0].id);
-        box.appendChild(img);
-        cell.onclick=()=>openViewer(ph,0);
-      }else{
-        box.appendChild(stampSVG(r.name||"", {shape:"circle", sub:""}));
-        box.classList.add("gos-nophoto");
-        cell.onclick=()=>openSheet({name:r.name, existing:r});
-      }
-      cell.appendChild(box);
-      const nm=document.createElement("span"); nm.className="gos-n mincho";
-      nm.textContent=r.name||"（名前なし）"; cell.appendChild(nm);
-      const dt=document.createElement("span"); dt.className="gos-d num";
-      dt.textContent=(r.date||"").replace(/-/g,"."); cell.appendChild(dt);
-      wall.appendChild(cell);
-    });
-    sec.appendChild(wall); wrap.appendChild(sec);
+    if(asList){
+      const ul=document.createElement("ul");
+      items.forEach(r=>{
+        const m=master.find(x=>x.name===r.name);
+        ul.appendChild(rowFor(r.name, [r], m||{name:r.name, area:""}));
+      });
+      sec.appendChild(ul);
+    }else{
+      const wall=document.createElement("div"); wall.className="wall";
+      items.forEach(r=>{
+        const ph=photosOf(r);
+        const cell=document.createElement("button"); cell.className="gos"; cell.type="button";
+        const box=document.createElement("span"); box.className="gos-img";
+        if(ph.length){
+          const img=document.createElement("img"); img.alt=r.name||"";
+          if(String(ph[0].id).indexOf("local:")===0){ photoURL(ph[0].id).then(u=>{ if(u) img.src=u; }); }
+          else img.src=photoSrc(ph[0].id);
+          box.appendChild(img);
+          cell.onclick=()=>openViewer(ph,0);
+        }else{
+          box.innerHTML = stampSVG(r.name||"", {shape:"circle", sub:"", done:true});  // 文字列が返るので innerHTML
+          box.classList.add("gos-nophoto");
+          cell.onclick=()=>openSheet({name:r.name, existing:r});
+        }
+        cell.appendChild(box);
+        const nm=document.createElement("span"); nm.className="gos-n mincho";
+        nm.textContent=r.name||"（名前なし）"; cell.appendChild(nm);
+        const dt=document.createElement("span"); dt.className="gos-d num";
+        dt.textContent=(r.date||"").replace(/-/g,"."); cell.appendChild(dt);
+        wall.appendChild(cell);
+      });
+      sec.appendChild(wall);
+    }
+    wrap.appendChild(sec);
   });
   return wrap;
 }
