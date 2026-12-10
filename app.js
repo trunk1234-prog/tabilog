@@ -252,12 +252,10 @@ const ALL_KINDS = [
   note:"全国1,718市町村の分母は、あとで流し込みます。",
   fields:[{k:"pref",l:"都道府県"},{k:"memo",l:"ひとこと"}]},
 
- {id:"shrine", label:"神社", unit:"社", master:SHRINES,
-  note:"分母は主要な神社だけ（二十二社・一の宮・勅祭社・熊野三山・出羽三山ほか）。御朱印をもらっていなくても押せます。",
+ {id:"shrine", label:"神社", unit:"社", master:SHRINES, mineOnly:true,
   fields:[{k:"memo",l:"ひとこと"}]},
 
- {id:"temple", label:"お寺", unit:"寺", master:TEMPLES,
-  note:"分母は名刹だけ。御朱印をもらっていなくても押せます。",
+ {id:"temple", label:"お寺", unit:"寺", master:TEMPLES, mineOnly:true,
   fields:[{k:"memo",l:"ひとこと"}]},
 
  {id:"castle", label:"お城", unit:"城", master:CASTLES,
@@ -778,7 +776,7 @@ async function remove(rec){
 const PLAIN = {line:true, expressway:true};
 // 数えないもの ── 本人＝「神社を数えるっていうのもなんか変な話だから」
 // 行ったかどうかだけ。全部行くことを目標にしない
-const COUNTLESS = {shrine:true};
+const COUNTLESS = {shrine:true, temple:true};
 const SHAPE = {
   shrine:"circle", spot:"circle", port:"circle-dot",
   pref:"square", city:"square",
@@ -1286,7 +1284,7 @@ function render(swap){
       row.appendChild(sb);
     }
     // 並べ方
-    if(k2.master && (k2.master.some(m=>m.area) || k2.id==="shrine")){
+    if(k2.master && !k2.mineOnly && (k2.master.some(m=>m.area) || k2.id==="shrine")){
       const s2=document.createElement("button"); s2.className="view-tog sort-tog";
       const cur2=(sortBy==="type" && k2.id!=="shrine") ? "kaku" : sortBy;
       s2.textContent=SORT_LABEL[cur2]||"格";
@@ -1352,6 +1350,12 @@ function render(swap){
     mine.slice().sort((a,b)=>String(b.savedAt||b.date).localeCompare(String(a.savedAt||a.date)))
         .forEach(r=>ul.appendChild(spotRow(r)));
     sec.appendChild(ul); main.appendChild(sec);
+    return;
+  }
+
+  // 参った先だけを、御朱印の写しで並べる（まだのところは出さない）
+  if(k.mineOnly && vw!=="list"){
+    main.appendChild(goshuinWall(mine));
     return;
   }
 
@@ -1430,6 +1434,52 @@ function render(swap){
     }
     main.appendChild(sec);
   }
+}
+
+/* ---------- 御朱印の壁 ── 持っているものだけ、年ごとに並べる ---------- */
+function goshuinWall(mine){
+  const wrap=document.createElement("div");
+  const rows=mine.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+  if(!rows.length){
+    const sec=document.createElement("div"); sec.className="group";
+    const p=document.createElement("p"); p.className="empty";
+    p.textContent="まだ、ひとつも。\n下の「"+(W.gps||"ここで押す")+"」か「"+(W.add||"手で")+"」から。";
+    sec.appendChild(p); wrap.appendChild(sec); return wrap;
+  }
+  const years=[...new Set(rows.map(r=>String(r.date||"").slice(0,4)||"いつか"))];
+  years.forEach(y=>{
+    const sec=document.createElement("div"); sec.className="group";
+    const h=document.createElement("h2"); h.appendChild(document.createTextNode(y+"年"));
+    const gn=document.createElement("span"); gn.className="gn num";
+    gn.textContent=rows.filter(r=>String(r.date||"").slice(0,4)===y).length+" 枚";
+    h.appendChild(gn);
+    sec.appendChild(h);
+    const wall=document.createElement("div"); wall.className="wall";
+    rows.filter(r=>String(r.date||"").slice(0,4)===y).forEach(r=>{
+      const ph=photosOf(r);
+      const cell=document.createElement("button"); cell.className="gos"; cell.type="button";
+      const box=document.createElement("span"); box.className="gos-img";
+      if(ph.length){
+        const img=document.createElement("img"); img.alt=r.name||"";
+        if(String(ph[0].id).indexOf("local:")===0){ photoURL(ph[0].id).then(u=>{ if(u) img.src=u; }); }
+        else img.src=photoSrc(ph[0].id);
+        box.appendChild(img);
+        cell.onclick=()=>openViewer(ph,0);
+      }else{
+        box.appendChild(stampSVG(r.name||"", {shape:"circle", sub:""}));
+        box.classList.add("gos-nophoto");
+        cell.onclick=()=>openSheet({name:r.name, existing:r});
+      }
+      cell.appendChild(box);
+      const nm=document.createElement("span"); nm.className="gos-n mincho";
+      nm.textContent=r.name||"（名前なし）"; cell.appendChild(nm);
+      const dt=document.createElement("span"); dt.className="gos-d num";
+      dt.textContent=(r.date||"").replace(/-/g,"."); cell.appendChild(dt);
+      wall.appendChild(cell);
+    });
+    sec.appendChild(wall); wrap.appendChild(sec);
+  });
+  return wrap;
 }
 
 function spotRow(r){
