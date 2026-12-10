@@ -1464,6 +1464,117 @@ function render(swap){
 }
 
 /* ---------- 御朱印の壁 ── 持っているものだけ、年ごとに並べる ---------- */
+/* ---------- 御朱印をもらっていない社寺の、アプリの御朱印 ──────────
+   本人＝「御朱印をもらってない神社はアプリが用意したスタンプを掲示して」
+          「スタンプの朱印と縦書きの黒い墨文字のように」
+   ほんものの御朱印の組み方をなぞる＝右上に奉拝／中央に社名を大きく縦書き／
+   左に日付／社名の後ろに角印。紙と墨と朱の3色だけ。
+   ------------------------------------------------------ */
+const KANSUJI = "〇一二三四五六七八九".split("");
+function kansuji(n){
+  n = Number(n) || 0;
+  if(n <= 0) return "";
+  if(n < 10) return KANSUJI[n];
+  if(n === 10) return "十";
+  if(n < 20) return "十" + KANSUJI[n - 10];
+  const t = Math.floor(n / 10), o = n % 10;
+  return KANSUJI[t] + "十" + (o ? KANSUJI[o] : "");
+}
+function wareki(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+  if(!m) return "";
+  const y = +m[1], mo = +m[2], d = +m[3];
+  let era = "令和", n = y - 2018;
+  if(new Date(y, mo - 1, d) < new Date(2019, 4, 1)){ era = "平成"; n = y - 1988; }
+  return era + (n === 1 ? "元" : kansuji(n)) + "年" + kansuji(mo) + "月" + kansuji(d) + "日";
+}
+// 縦書き ── 1文字ずつ置く（writing-mode は古い端末で当てにならない）
+function tate(chars, x, y, step, attr){
+  return chars.map((c, i) =>
+    '<text x="' + x + '" y="' + (y + i * step) + '" ' + attr + '>' + esc(c) + '</text>'
+  ).join("");
+}
+function esc(t){
+  return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+// 印に入れる字 ── かっこの中があればそれ、無ければ頭から4字まで
+function sealChars(name){
+  const inner = /（([^）]+)）/.exec(name);
+  const base = (inner ? inner[1] : String(name || "")).replace(/[（）()\s・]/g, "");
+  return base.slice(0, 4).split("");
+}
+function madeGoshuinSVG(rec){
+  const name = String((rec && rec.name) || "");
+  const body = name.replace(/（[^）]*）/g, "").replace(/\s+/g, "");
+  const side = (/（([^）]+)）/.exec(name) || [])[1] || "";   // かっこの中は、社名の右に小さく添える
+  const chars = body.split("");
+  const n = Math.max(chars.length, 1);
+
+  // 社名 ── 紙のまんなかを大きく使う。長い名前は字を小さくして収める
+  const TOP = 132, BOT = 626;
+  const step = Math.min(112, (BOT - TOP) / Math.max(n - 1, 1), 118);
+  const fs = Math.min(104, step * 0.95, 560 / n * 0.95);
+  const NX = 272;
+  const top = (TOP + BOT) / 2 - (n - 1) * step / 2;
+
+  // 中央の角印 ── 社名の下に敷く
+  const sc = sealChars(name);
+  const cols = sc.length <= 2 ? 1 : 2;
+  const rows = Math.ceil(sc.length / cols);
+  const SW = 214, SX = 244, SY = 368, half = SW / 2, pad = 24;
+  const cw = (SW - pad * 2) / cols, ch = (SW - pad * 2) / rows;
+  const sealFs = Math.min(cw, ch) * 0.92;
+  const put = sc.map((c, i) => {
+    const col = Math.floor(i / rows), row = i % rows;
+    const cx = SX + half - pad - cw / 2 - col * cw;
+    const cy = SY - half + pad + ch / 2 + row * ch + sealFs * 0.34;
+    return '<text x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" font-size="' + sealFs.toFixed(1) + '">' + esc(c) + '</text>';
+  }).join("");
+
+  const day = wareki(rec && rec.date);
+  const MIN = '&quot;Shippori Mincho&quot;,&quot;Hiragino Mincho ProN&quot;,serif';
+
+  return '' +
+  '<svg viewBox="0 0 500 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(name) + '">' +
+    '<rect width="500" height="700" fill="var(--paper)"/>' +
+
+    // 右上 ── 奉拝（墨）と、その下に小さい角印
+    '<g fill="var(--sumi)" font-family="' + MIN + '" font-weight="700" text-anchor="middle">' +
+      tate(["奉","拝"], 438, 92, 44, 'font-size="38"') +
+    '</g>' +
+    '<g opacity=".88">' +
+      '<rect x="409" y="178" width="58" height="58" rx="3" fill="none" stroke="var(--shu)" stroke-width="4.5"/>' +
+      '<g fill="var(--shu)" font-family="' + MIN + '" font-weight="700" text-anchor="middle">' +
+        tate(["参","拝"], 438, 202, 25, 'font-size="21"') +
+      '</g>' +
+    '</g>' +
+
+    // 中央の角印
+    '<g opacity=".8">' +
+      '<rect x="' + (SX - half) + '" y="' + (SY - half) + '" width="' + SW + '" height="' + SW + '" rx="5" fill="none" stroke="var(--shu)" stroke-width="10"/>' +
+      '<rect x="' + (SX - half + 15) + '" y="' + (SY - half + 15) + '" width="' + (SW - 30) + '" height="' + (SW - 30) + '" rx="2" fill="none" stroke="var(--shu)" stroke-width="2.2"/>' +
+      '<g fill="var(--shu)" font-family="' + MIN + '" font-weight="700" text-anchor="middle">' + put + '</g>' +
+    '</g>' +
+
+    // 社名（墨・縦書き）
+    '<g fill="var(--sumi)" font-family="' + MIN + '" font-weight="700" text-anchor="middle">' +
+      tate(chars, NX, top, step, 'font-size="' + fs.toFixed(1) + '"') +
+    '</g>' +
+    // かっこの中は、社名の右に小さく
+    (side ? '<g fill="var(--sumi)" font-family="' + MIN + '" font-weight="700" text-anchor="middle" opacity=".9">' +
+      tate(side.split(""), NX + fs * 0.74, top + fs * 0.1, fs * 0.46, 'font-size="' + (fs * 0.42).toFixed(1) + '"') + '</g>' : "") +
+
+    // 左 ── 日付（本人＝「日付もしっかりめに見えたい」ので、小さくしすぎない）
+    (day ? (() => {
+      const dc = day.split("");
+      const dStep = Math.min(42, 496 / Math.max(dc.length - 1, 1));
+      const dFs = Math.min(38, dStep * 0.92);
+      return '<g fill="var(--sumi)" font-family="' + MIN + '" font-weight="500" text-anchor="middle">' +
+        tate(dc, 78, 150, dStep, 'font-size="' + dFs.toFixed(1) + '"') + '</g>';
+    })() : "") +
+  '</svg>';
+}
+
 function goshuinWall(mine, how, asList, k){
   const wrap=document.createElement("div");
   const rows=mine.slice();
@@ -1513,12 +1624,14 @@ function goshuinWall(mine, how, asList, k){
         const box=document.createElement("span"); box.className="gos-img";
         if(ph.length){
           const img=document.createElement("img"); img.alt=r.name||"";
+          // 見開き（横長）は切らずに中へ収める。1枚ぶんは枠ぴったり
+          img.onload=()=>{ if(img.naturalWidth > img.naturalHeight*1.08) img.classList.add("wide"); };
           if(String(ph[0].id).indexOf("local:")===0){ photoURL(ph[0].id).then(u=>{ if(u) img.src=u; }); }
           else img.src=photoSrc(ph[0].id);
           box.appendChild(img);
           cell.onclick=()=>openViewer(ph,0);
         }else{
-          box.innerHTML = stampSVG(r.name||"", {shape:"circle", sub:"", done:true});  // 文字列が返るので innerHTML
+          box.innerHTML = madeGoshuinSVG(r);   // 御朱印をもらっていない分は、アプリが組んだ御朱印
           box.classList.add("gos-nophoto");
           cell.onclick=()=>openSheet({name:r.name, existing:r});
         }
