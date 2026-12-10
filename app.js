@@ -295,7 +295,7 @@ const ALL_KINDS = [
 ];
 
 /* ---------- 入口ごとの言葉（ボタンも文言も、その旅のことばで） ---------- */
-const APP = document.body.getAttribute("data-app") || "index";
+let APP = document.body.getAttribute("data-app") || "index";
 const WORDS = {
  index:  {gps:"GPSでチェックイン", add:"手で足す",   empty:"まだ、どこにも。",
           done:"押しました", hero:"いまいるのは", pin:"ピンを打ちました", go:"ここに押す",
@@ -319,7 +319,7 @@ const WORDS = {
           done:"踏みました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここを踏む",
           yet:"まだ踏んでいない", yes:"踏破ずみ"}
 };
-const W = WORDS[APP] || WORDS.index;
+let W = WORDS[APP] || WORDS.index;
 // モードごとの「いまの状態」の言い方。押すボタンではなく、状態を並べて選ぶ
 const KIND_WORDS = {
   station:    {yet:"まだ降りていない", yes:"降り立った"},
@@ -383,7 +383,7 @@ const DOCK_ICON = {
     spot:'<path d="M12 21s6.4-5.6 6.4-11a6.4 6.4 0 1 0-12.8 0c0 5.4 6.4 11 6.4 11z"/><circle cx="12" cy="9.8" r="2.3"/>'
   }
 };
-(function(){
+function dockIcons(){
   const set=(id,d)=>{
     const b=document.getElementById(id); if(!b||!d) return;
     const svg=b.querySelector("svg"); if(!svg) return;
@@ -392,7 +392,8 @@ const DOCK_ICON = {
   const ic=DOCK_ICON[APP]; if(!ic) return;
   set("btnGps", ic.gps);
   set("btnSpot", ic.spot);
-})();
+}
+dockIcons();
 
 /* ---------- 季節（夏は涼やかに、冬は暖かく） ---------- */
 const WAMEI=["睦月","如月","弥生","卯月","皐月","水無月","文月","葉月","長月","神無月","霜月","師走"];
@@ -405,9 +406,40 @@ function kisetsuOf(m){ return m<=2||m===12 ? "fuyu" : m<=5 ? "haru" : m<=8 ? "na
 })();
 
 /* ---------- どのアプリとして開いているか（入口ごとに中身を絞る） ---------- */
-const ONLY = (document.body.getAttribute("data-only")||"").split(",").map(s=>s.trim()).filter(Boolean);
-const KINDS = ONLY.length ? ALL_KINDS.filter(k=>k.isSpot || ONLY.indexOf(k.id)>=0) : ALL_KINDS;
-const APP_TITLE = document.body.getAttribute("data-title") || "旅ログ";
+/* ---------- 帖（ちょう）── ひとつのアプリの中の「本」。下のボタンで入れ替える ---------- */
+const BOOKS = [
+  {id:"sanpai", title:"参拝手帳",      kinds:["shrine","temple","castle"]},
+  {id:"sora",   title:"空旅",          kinds:["airport","flight"]},
+  {id:"tetsu",  title:"鉄道手帳",      kinds:["station","line"]},
+  {id:"michi",  title:"ドライブ道中記", kinds:["expressway","michinoeki","sapa"]},
+  {id:"fune",   title:"船旅",          kinds:["port","goseninn"]},
+  {id:"keiken", title:"経県値",        kinds:["pref","city"]}
+];
+function bookOf(id){ return BOOKS.find(b=>b.id===id); }
+// 帖に書いてある順に並べて、ピンはいつも最後
+function sortKinds(list){
+  const ord=(BOOK&&BOOK.kinds)||[];
+  return list.slice().sort((a,b)=>{
+    if(a.isSpot!==b.isSpot) return a.isSpot?1:-1;
+    return ord.indexOf(a.id)-ord.indexOf(b.id);
+  });
+}
+let BOOK = (()=>{
+  const fromPage = document.body.getAttribute("data-app");
+  if(bookOf(fromPage)) return bookOf(fromPage);
+  try{ const v=localStorage.getItem("keikencho.book"); if(bookOf(v)) return bookOf(v); }catch(e){}
+  return BOOKS[0];
+})();
+let ONLY = BOOK.kinds.slice();
+let KINDS = sortKinds(ALL_KINDS.filter(k=>k.isSpot || ONLY.indexOf(k.id)>=0));
+let APP_TITLE = BOOK.title;
+// 入口の .html が何であれ、いまの帖の佇まいにそろえる
+APP = BOOK.id;
+W = WORDS[APP] || WORDS.index;
+document.body.setAttribute("data-app", APP);
+document.body.setAttribute("data-title", APP_TITLE);
+document.title = APP_TITLE;
+dockIcons();
 
 /* ---------- すり合わせ用。座標を持っている分母を全部つなげたもの ---------- */
 const ALL_PLACES_RAW = [].concat(
@@ -417,7 +449,7 @@ const ALL_PLACES_RAW = [].concat(
   AIRPORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"airport", kindLabel:"空港"})),
   PORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"port", kindLabel:"港"}))
 );
-const ALL_PLACES = ONLY.length ? ALL_PLACES_RAW.filter(p=>ONLY.indexOf(p.kind)>=0) : ALL_PLACES_RAW;
+let ALL_PLACES = ALL_PLACES_RAW.filter(p=>ONLY.indexOf(p.kind)>=0);
 
 
 /* ---------- 写真から読む（撮った日と、撮った場所） ----------
@@ -597,6 +629,24 @@ function areaToRegion(area){
   return p? p.group : "そのほか";
 }
 function setView(v){ view=v; try{ localStorage.setItem("keikencho.view",v); }catch(e){} render(true); }
+// 帖を入れ替える（題も言葉も佇まいもまるごと変わる）
+function setBook(id){
+  const b=bookOf(id); if(!b) return;
+  BOOK=b; APP=b.id; APP_TITLE=b.title;
+  W = WORDS[APP] || WORDS.index;
+  ONLY = b.kinds.slice();
+  KINDS = sortKinds(ALL_KINDS.filter(k=>k.isSpot || ONLY.indexOf(k.id)>=0));
+  ALL_PLACES = ALL_PLACES_RAW.filter(p=>ONLY.indexOf(p.kind)>=0);
+  cur = (KINDS.find(k=>!k.isSpot)||KINDS[0]).id;
+  document.body.setAttribute("data-app", b.id);
+  document.body.setAttribute("data-title", b.title);
+  document.title = b.title;
+  dockIcons();
+  try{ localStorage.setItem("keikencho.book", b.id); }catch(e){}
+  bookOpen=false;
+  render(true); window.scrollTo({top:0});
+}
+let bookOpen=false;   // 帖のえらぶ画面が出ているか
 const VIEW_LABEL={stamp:"スタンプ", list:"一覧", map:"地図"};
 function viewNow(){ return (view==="map" && cur!=="pref") ? "stamp" : view; }
 let dispOpen=false;   // 表示のメニューが開いているか
@@ -1211,6 +1261,8 @@ function hav(a,b,c,d){
   return 2*R*Math.asin(Math.sqrt(x));
 }
 
+// 上のタブに出す短い名前
+const TAB_NAME={station:"駅", line:"路線", michinoeki:"道の駅", expressway:"高速"};
 function buildNav(){
   const nav=document.getElementById("nav");
   [...nav.querySelectorAll("button")].forEach(b=>b.remove());
@@ -1219,7 +1271,7 @@ function buildNav(){
     const b=document.createElement("button");
     b.setAttribute("role","tab");
     b.setAttribute("aria-selected", k.id===cur ? "true":"false");
-    b.appendChild(document.createTextNode(k.label));
+    b.appendChild(document.createTextNode(TAB_NAME[k.id]||k.label));
 
     b.onclick=()=>{ cur=k.id; render(true); window.scrollTo({top:0}); };
     nav.appendChild(b);
@@ -1317,19 +1369,18 @@ function render(swap){
     }
     // 表示 ── 並べ方と見かたを1つにまとめて、下に開く
     const sorts=sortsFor(k2);
-    const views=(cur==="pref") ? ["stamp","map","list"] : (k2.isSpot? [] : ["stamp","list"]);
-    if(sorts.length>1 || views.length>1){
+    {
       const s2=document.createElement("button");
       s2.className="view-tog disp-tog"+(dispOpen?" on":"");
       s2.setAttribute("aria-expanded", String(dispOpen));
-      s2.appendChild(document.createTextNode("表示"));
-      s2.setAttribute("aria-label","並べ方と見かたをえらぶ");
+      s2.appendChild(document.createTextNode(sorts.length>1 ? (SORT_LABEL[sortNow(k2)]||"並べ方") : "帖"));
+      s2.setAttribute("aria-label","帖と並べ方をえらぶ");
       const cv=document.createElement("span"); cv.className="disp-chev";
       cv.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
       s2.appendChild(cv);
       s2.onclick=()=>{ dispOpen=!dispOpen; render(); };
       row.appendChild(s2);
-    }else{ dispOpen=false; }
+    }
 
     // 開いたときの中身
     const old=document.getElementById("dispPanel"); if(old) old.remove();
@@ -1342,15 +1393,15 @@ function render(swap){
         const ch=document.createElement("div"); ch.className="disp-ch";
         items.forEach(v=>{
           const b=document.createElement("button");
-          b.textContent=(title==="並べ方"? SORT_LABEL[v] : VIEW_LABEL[v])||v;
+          b.textContent=(title==="並べ方"? SORT_LABEL[v] : (bookOf(v)||{}).title)||v;
           b.setAttribute("aria-pressed", String(v===nowV));
           b.onclick=()=>{ dispOpen=false; fn(v); };
           ch.appendChild(b);
         });
         g.appendChild(ch); pan.appendChild(g);
       };
+      mk("帖", BOOKS.map(b=>b.id), BOOK.id, setBook);
       mk("並べ方", sorts, sortNow(k2), setSort);
-      mk("見かた", views, viewNow(), setView);
       const fr=document.getElementById("findRow");
       fr.parentNode.insertBefore(pan, fr.nextSibling);
     }
@@ -1369,7 +1420,7 @@ function render(swap){
   },0);
 
   // 地図は都道府県のときだけ。ほかでは スタンプ帳 として見せる
-  const vw = (view==="map" && cur!=="pref") ? "stamp" : view;
+  const vw = (cur==="pref") ? "map" : "stamp";   // 一覧はオブシディアンの ひょう で見る
 
   // 日本地図
   if(cur==="pref" && vw==="map"){
