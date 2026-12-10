@@ -966,6 +966,23 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 .ph-count{float:right;font-size:10px;letter-spacing:.08em;color:var(--sumi-3);
   font-family:"Roboto Mono",monospace}
 .phgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* ===========================================================
+   表示 ── 並べ方と見かたを1つにまとめたメニュー
+   =========================================================== */
+.disp-tog{ display:inline-flex; align-items:center; gap:4px; white-space:nowrap }
+.disp-tog .disp-chev svg{ width:13px; height:13px; fill:none; stroke:currentColor;
+  stroke-width:1.8; stroke-linecap:round; display:block;
+  transition:transform .18s ease }
+.disp-tog.on .disp-chev svg{ transform:rotate(180deg) }
+.disp-pan{ padding:8px 16px 16px; border-bottom:1px solid var(--keisen);
+  background:var(--paper-2) }
+.disp-g{ display:flex; align-items:center; gap:16px; padding:8px 0 }
+.disp-t{ font-size:11px; letter-spacing:.14em; color:var(--sumi-3); width:48px; flex:0 0 auto }
+.disp-ch{ display:flex; gap:8px; flex-wrap:wrap }
+.disp-ch button{ font-size:12px; letter-spacing:.06em; padding:6px 14px;
+  border:1px solid var(--keisen); background:var(--paper); color:var(--sumi-2);
+  border-radius:2px; cursor:pointer }
+.disp-ch button[aria-pressed="true"]{ border-color:var(--shu); color:var(--shu) }
 .fixed-name{font-size:17px;letter-spacing:.06em;color:var(--sumi);padding:6px 0 2px}
 .phcell{position:relative;background:var(--paper-2);border:1px solid var(--keisen);
   aspect-ratio:1/1;overflow:visible}

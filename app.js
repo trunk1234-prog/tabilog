@@ -262,10 +262,6 @@ const ALL_KINDS = [
   note:"分母は国宝の天守5・現存の天守12・名城。御城印をもらっていなくても押せます。",
   fields:[{k:"memo",l:"ひとこと"}]},
 
- {id:"goseninn", label:"御船印", unit:"印", master:null,
-  note:"船でもらう印。分母は無いので、乗った船を足していきます。",
-  fields:[{k:"company",l:"船会社"},{k:"ship",l:"船の名前"},{k:"route",l:"航路"},{k:"memo",l:"ひとこと"}]},
-
  {id:"flight", label:"飛行機", unit:"便", master:null,
   fields:[{k:"airline",l:"航空会社"},{k:"flight",l:"便名"},{k:"model",l:"機種"},
           {k:"reg",l:"機体番号"},{k:"from",l:"出発"},{k:"to",l:"到着"},
@@ -284,6 +280,10 @@ const ALL_KINDS = [
  {id:"port", label:"港", unit:"港", master:PORTS,
   note:"港の記録アプリは世に無かったので、ここが初めてです。",
   fields:[{k:"route",l:"航路"},{k:"ship",l:"船名"},{k:"memo",l:"ひとこと"}]},
+
+ {id:"goseninn", label:"御船印", unit:"印", master:null,
+  note:"船でもらう印。分母は無いので、乗った船を足していきます。",
+  fields:[{k:"company",l:"船会社"},{k:"ship",l:"船の名前"},{k:"route",l:"航路"},{k:"memo",l:"ひとこと"}]},
 
  {id:"spot", label:"ピン", unit:"件", master:null, isSpot:true,
   note:"いまいる場所を1おしで残したピン。名前はあとで。写真のGPSの代わりに使えます。",
@@ -597,6 +597,9 @@ function areaToRegion(area){
   return p? p.group : "そのほか";
 }
 function setView(v){ view=v; try{ localStorage.setItem("keikencho.view",v); }catch(e){} render(true); }
+const VIEW_LABEL={stamp:"スタンプ", list:"一覧", map:"地図"};
+function viewNow(){ return (view==="map" && cur!=="pref") ? "stamp" : view; }
+let dispOpen=false;   // 表示のメニューが開いているか
 const LS="keikencho.records.v1";
 const YUKARI_ASK={
   temple:"この寺について、祀られているもの（本尊）／由緒と歴史／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
@@ -1312,30 +1315,44 @@ function render(swap){
       };
       row.appendChild(sb);
     }
-    // 並べ方
-    if(sortsFor(k2).length>1){
-      const s2=document.createElement("button"); s2.className="view-tog sort-tog";
-      s2.textContent=SORT_LABEL[sortNow(k2)]||"新しい順";
-      s2.setAttribute("aria-label","並べ方をかえる");
-      s2.onclick=()=>setSort(nextSort(k2));
+    // 表示 ── 並べ方と見かたを1つにまとめて、下に開く
+    const sorts=sortsFor(k2);
+    const views=(cur==="pref") ? ["stamp","map","list"] : (k2.isSpot? [] : ["stamp","list"]);
+    if(sorts.length>1 || views.length>1){
+      const s2=document.createElement("button");
+      s2.className="view-tog disp-tog"+(dispOpen?" on":"");
+      s2.setAttribute("aria-expanded", String(dispOpen));
+      s2.appendChild(document.createTextNode("表示"));
+      s2.setAttribute("aria-label","並べ方と見かたをえらぶ");
+      const cv=document.createElement("span"); cv.className="disp-chev";
+      cv.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+      s2.appendChild(cv);
+      s2.onclick=()=>{ dispOpen=!dispOpen; render(); };
       row.appendChild(s2);
-    }
-    // 見かた（下のボタン）
-    const vb=document.getElementById("btnView");
-    const vl=document.getElementById("lblView");
-    if(vb){
-      vb.style.visibility = k2.master||!k2.isSpot ? "visible" : "hidden";
-      const avail = (cur==="pref") ? ["stamp","map","list"] : ["stamp","list"];
-      const nextV = avail[(avail.indexOf(view)+1)%avail.length] || "stamp";
-      const ICONS={
-        stamp:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 20h14M7 16h10l-.7-3.4a2 2 0 0 0-2-1.6H10a2 2 0 0 0-2 1.6Z"/><path d="M12 11V8a2 2 0 1 1 2-2"/></svg>',
-        map:'<svg class="ico" viewBox="0 0 24 24"><path d="M9 4 3 6.4v13L9 17l6 2.6 6-2.4v-13L15 6.4Z"/><path d="M9 4v13M15 6.4v13"/></svg>',
-        list:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+    }else{ dispOpen=false; }
+
+    // 開いたときの中身
+    const old=document.getElementById("dispPanel"); if(old) old.remove();
+    if(dispOpen){
+      const pan=document.createElement("div"); pan.className="disp-pan"; pan.id="dispPanel";
+      const mk=(title, items, nowV, fn)=>{
+        if(items.length<2) return;
+        const g=document.createElement("div"); g.className="disp-g";
+        const t=document.createElement("span"); t.className="disp-t"; t.textContent=title; g.appendChild(t);
+        const ch=document.createElement("div"); ch.className="disp-ch";
+        items.forEach(v=>{
+          const b=document.createElement("button");
+          b.textContent=(title==="並べ方"? SORT_LABEL[v] : VIEW_LABEL[v])||v;
+          b.setAttribute("aria-pressed", String(v===nowV));
+          b.onclick=()=>{ dispOpen=false; fn(v); };
+          ch.appendChild(b);
+        });
+        g.appendChild(ch); pan.appendChild(g);
       };
-      const NAME={stamp:"スタンプ", map:"地図", list:"一覧"};
-      vb.querySelector(".btn-circle").innerHTML=ICONS[nextV]||ICONS.list;
-      if(vl) vl.textContent=NAME[nextV]||"見かた";
-      vb.onclick=()=>setView(nextV);
+      mk("並べ方", sorts, sortNow(k2), setSort);
+      mk("見かた", views, viewNow(), setView);
+      const fr=document.getElementById("findRow");
+      fr.parentNode.insertBefore(pan, fr.nextSibling);
     }
   })();
 
@@ -1514,8 +1531,10 @@ function madeGoshuinSVG(rec){
   const TOP = 132, BOT = 626;
   const step = Math.min(112, (BOT - TOP) / Math.max(n - 1, 1), 118);
   const fs = Math.min(104, step * 0.95, 560 / n * 0.95);
-  const NX = 272;
-  const top = (TOP + BOT) / 2 - (n - 1) * step / 2;
+  // 角印とおなじ横の位置に。縦も、字のまんなか（ベースライン−0.35em）で中心に合わせる
+  const NX = 244;
+  const MID = 368;   // 角印のまんなか（SY）とおなじ高さ
+  const top = MID - (n - 1) * step / 2 + fs * 0.35;
 
   // 中央の角印 ── 社名の下に敷く
   const sc = sealChars(name);
@@ -1539,18 +1558,12 @@ function madeGoshuinSVG(rec){
     '<rect width="500" height="700" fill="var(--paper)"/>' +
 
     // 右上 ── 奉拝（墨）と、その下に小さい角印
-    '<g fill="var(--sumi)" font-family="' + MIN + '" font-weight="700" text-anchor="middle">' +
-      tate(["奉","拝"], 438, 92, 44, 'font-size="38"') +
-    '</g>' +
-    '<g opacity=".88">' +
-      '<rect x="409" y="178" width="58" height="58" rx="3" fill="none" stroke="var(--shu)" stroke-width="4.5"/>' +
-      '<g fill="var(--shu)" font-family="' + MIN + '" font-weight="700" text-anchor="middle">' +
-        tate(["参","拝"], 438, 202, 25, 'font-size="21"') +
-      '</g>' +
+    '<g fill="var(--sumi)" font-family="' + MIN + '" font-weight="500" text-anchor="middle">' +
+      tate(["奉","拝"], 438, 96, 52, 'font-size="46"') +
     '</g>' +
 
     // 中央の角印
-    '<g opacity=".8">' +
+    '<g opacity=".42">' +
       '<rect x="' + (SX - half) + '" y="' + (SY - half) + '" width="' + SW + '" height="' + SW + '" rx="5" fill="none" stroke="var(--shu)" stroke-width="10"/>' +
       '<rect x="' + (SX - half + 15) + '" y="' + (SY - half + 15) + '" width="' + (SW - 30) + '" height="' + (SW - 30) + '" rx="2" fill="none" stroke="var(--shu)" stroke-width="2.2"/>' +
       '<g fill="var(--shu)" font-family="' + MIN + '" font-weight="700" text-anchor="middle">' + put + '</g>' +
@@ -1629,11 +1642,13 @@ function goshuinWall(mine, how, asList, k){
           if(String(ph[0].id).indexOf("local:")===0){ photoURL(ph[0].id).then(u=>{ if(u) img.src=u; }); }
           else img.src=photoSrc(ph[0].id);
           box.appendChild(img);
-          cell.onclick=()=>openViewer(ph,0);
+          cell.onclick=()=>openSheet({name:r.name, master:(k&&k.master||[]).find(x=>x.name===r.name),
+                                      existing:r, all:mine.filter(x=>x.name===r.name)});
         }else{
           box.innerHTML = madeGoshuinSVG(r);   // 御朱印をもらっていない分は、アプリが組んだ御朱印
           box.classList.add("gos-nophoto");
-          cell.onclick=()=>openSheet({name:r.name, existing:r});
+          cell.onclick=()=>openSheet({name:r.name, master:(k&&k.master||[]).find(x=>x.name===r.name),
+                                      existing:r, all:mine.filter(x=>x.name===r.name)});
         }
         cell.appendChild(box);
         const nm=document.createElement("span"); nm.className="gos-n mincho";
@@ -2557,6 +2572,14 @@ function drawSheet(opt){
   btn.textContent = S._isNew ? "押す" : "直す";
   btn.onclick=async()=>{
     if(!S.name.trim()){ alert("なまえを入れてください。"); return; }
+    // 同じ種類・同じ名前・同じ日付のものが既にあれば、2つ目を作らずにそれを直す
+    if(!S._id){
+      const same=records.find(r=>r.kind===S.kind && r.name===S.name.trim() && (r.date||"")===(S.date||""));
+      if(same){
+        S._id=same._id;
+        if(!S.photos.length) S.photos=photosOf(same).slice();
+      }
+    }
     const rec={
       kind:S.kind, name:S.name.trim(), date:S.date, level:S.level,
       proof:S.proof, lat:S.lat, lng:S.lng, extra:S.extra,

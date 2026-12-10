@@ -2,7 +2,7 @@
   "id": "tabilog-fune",
   "name": "船旅",
   "short_name": "船旅",
-  "description": "降り立った港と航路",
+  "description": "降り立った港と御船印",
   "start_url": "./fune.html",
   "scope": "./",
   "display": "standalone",
