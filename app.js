@@ -562,7 +562,7 @@ const BOOKS = [
   {id:"michi",  title:"ドライブ道中記", kinds:["expressway","michinoeki","sapa"]},
   {id:"fune",   title:"船旅",          kinds:["port","goseninn"]},
   {id:"keiken", title:"経県値",        kinds:["pref","city"]},
-  {id:"yu",     title:"湯の手帳",      kinds:["onsen","yado"]},
+  {id:"yu",     title:"湯めぐり帳",    kinds:["onsen","yado"]},
   {id:"tabi",   title:"旅の手帳",      kinds:["tabi"]}
 ];
 function bookOf(id){ return BOOKS.find(b=>b.id===id); }
