@@ -1673,3 +1673,8 @@ main{padding-top:20px}
 .gos-d{ font-size:11px; color:var(--sumi-3); }
 .gos:focus-visible .gos-img{ outline:2px solid var(--shu); outline-offset:2px; }
 @media (max-width:420px){ .wall{ gap:20px 12px; } }
+
+/* 題の横のトランク（押すと帖だなが開く）── 本人が「このデザインが好き」と出した形 */
+.h1-trunk{display:inline-block;margin-left:10px;vertical-align:middle}
+.h1-trunk svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round;display:block;opacity:.72}
