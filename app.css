@@ -1455,7 +1455,18 @@ body[data-app="tetsu"] .stamps.lines .stamp-svg{aspect-ratio:1}
   background:var(--paper);color:var(--sumi-2);display:flex;align-items:center;justify-content:center}
 .geomap-t{font-size:15px;font-weight:600;letter-spacing:.1em;
   font-family:"Shippori Mincho","Hiragino Mincho ProN",serif}
-.geomap-canvas{flex:1;min-height:0}
+.geomap-canvas{flex:1;min-height:0;position:relative}
+/* まんなかの照準（ここに決める の的） */
+.geomap-aim{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;
+  z-index:500;pointer-events:none;border-radius:99px;border:2px solid var(--shu);
+  box-shadow:0 0 0 2px rgba(255,255,255,.75), 0 2px 8px -3px rgba(0,0,0,.4)}
+.geomap-aim::before,.geomap-aim::after{content:"";position:absolute;background:var(--shu)}
+.geomap-aim::before{left:50%;top:-10px;width:2px;height:12px;margin-left:-1px}
+.geomap-aim::after{top:50%;left:-10px;height:2px;width:12px;margin-top:-1px}
+/* 「ここに決める」 */
+.geomap-go{width:100%;max-width:420px;padding:14px;border:0;border-radius:var(--r);
+  background:var(--shu);color:var(--on-shu);font-size:14px;letter-spacing:.14em;
+  font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;cursor:pointer}
 .geomap-foot{display:flex;flex-direction:column;align-items:center;gap:6px;
   padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));
   border-top:1px solid var(--keisen);background:var(--paper)}

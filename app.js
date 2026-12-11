@@ -1974,11 +1974,13 @@ function openGeoMap(lat,lng){
         '</button>'+
         '<span class="geomap-t"></span>'+
       '</div>'+
-      '<div class="geomap-canvas" id="geomapCanvas"></div>'+
+      '<div class="geomap-canvas" id="geomapCanvas">'+
+        '<i class="geomap-aim" aria-hidden="true"></i>'+
+      '</div>'+
       '<div class="geomap-foot">'+
         '<button class="geomap-find" id="geomapFind">このへんをさがす</button>'+
-        '<button class="geomap-pin" id="geomapPin">名前なしで、いまの場所だけ残す</button>'+
-        '<small>地図＝OpenStreetMap / CARTO</small>'+
+        '<button class="geomap-go" id="geomapGo">ここに決める</button>'+
+        '<small>地図＝OpenStreetMap</small>'+
       '</div>';
     document.body.appendChild(box);
     box.querySelector(".geomap-x").onclick=()=>{ box.hidden=true; };
@@ -1987,16 +1989,13 @@ function openGeoMap(lat,lng){
   box.querySelector(".geomap-t").textContent=kind(cur).label+"をさがす";
   if(!LMAP){
     LMAP=L.map("geomapCanvas",{zoomControl:true,attributionControl:false}).setView([lat,lng],15);
-    L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",{maxZoom:20}).addTo(LMAP);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(LMAP);
     LLAYER=L.layerGroup().addTo(LMAP);
     document.getElementById("geomapFind").onclick=()=>loadGeoMarks();
-    document.getElementById("geomapPin").onclick=async ()=>{
+    document.getElementById("geomapGo").onclick=()=>{
       const c=LMAP.getCenter();
       box.hidden=true;
-      await save({kind:"spot", name:"", date:today(), level:null, proof:"gps",
-                  lat:c.lat, lng:c.lng, extra:{}, photos:[], photoId:null, yukari:null,
-                  _id:null, savedAt:new Date().toISOString()});
-      cur="spot"; render(true); toast(W.pin+"　"+nearestPref(c.lat,c.lng).name);
+      kimeru(c.lat, c.lng);
     };
   }else{
     LMAP.setView([lat,lng],15);
@@ -2008,6 +2007,29 @@ function openGeoMap(lat,lng){
   loadGeoMarks();
   return true;
 }
+// 地図のまんなかで「ここに決める」── 近いものがあれば名前を入れて、記録のシートを開く
+function kimeru(lat,lng){
+  const k=kind(cur);
+  let best=null, bd=1e9;
+  (k.master||[]).forEach(m=>{
+    if(m.lat==null) return;
+    const d=hav(lat,lng,m.lat,m.lng);
+    if(d<bd){ bd=d; best=m; }
+  });
+  GEO_NEAR.forEach(m=>{
+    const d=hav(lat,lng,m.lat,m.lng);
+    if(d<bd){ bd=d; best={name:m.name, lat:m.lat, lng:m.lng, area:m.sub||""}; }
+  });
+  gpsPos={lat,lng};                       // シートの「押した場所」に入る
+  // 分母の緯度経度は小数2桁（±700m ほど）なので、1km までは「それ」と見なす
+  if(best && bd<1.0){
+    openSheet({name:best.name, master:best});
+  }else{
+    openSheet({name:"", master:null});    // 名前はこれから（近いものが並ぶ）
+  }
+}
+let GEO_NEAR=[];   // 地図でさがして出てきたもの（決めるときの当てに使う）
+
 async function loadGeoMarks(){
   if(!LMAP) return;
   const c=LMAP.getCenter();
@@ -2025,6 +2047,7 @@ async function loadGeoMarks(){
     const seen={}; const list=[];
     mine.concat(osm).forEach(x=>{ if(seen[x.name]) return; seen[x.name]=1; list.push(x); });
     list.sort((a,b)=>a.d-b.d);
+    GEO_NEAR=list.slice();
     LLAYER.clearLayers();
     L.circleMarker([c.lat,c.lng],{radius:5,color:"#8a98ab",fillOpacity:.6,weight:1}).addTo(LLAYER);
     list.forEach(m=>{
@@ -2052,7 +2075,7 @@ function miniLeaflet(lat,lng){
       const m=L.map(d,{zoomControl:false,attributionControl:false,
         dragging:false,scrollWheelZoom:false,doubleClickZoom:false,
         touchZoom:false,keyboard:false,tap:false}).setView([lat,lng],16);
-      L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",{maxZoom:20}).addTo(m);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(m);
       L.marker([lat,lng],{icon:L.divIcon({className:"here-pin",html:'<i></i>',iconSize:[1,1]})}).addTo(m);
       setTimeout(()=>m.invalidateSize(),80);
     }catch(e){}
@@ -2776,7 +2799,20 @@ if(_btnSpot) _btnSpot.onclick=function(){
   });
 };
 
-document.getElementById("btnAdd").onclick=()=>{ gpsPos=null; openSheet({name:"", master:null}); };
+document.getElementById("btnAdd").onclick=()=>{
+  gpsPos=null;
+  // 地図から足す。位置が取れなければ、最後に見たあたり → 日本のまんなか
+  const hiraku=(lat,lng)=>{ if(!openGeoMap(lat,lng)) openSheet({name:"", master:null}); };
+  if(navigator.geolocation){
+    setStatus("いまの場所をみています…");
+    getFix(pos=>{ setStatus(""); hiraku(pos.coords.latitude, pos.coords.longitude); },
+           ()=>{ setStatus(""); const c=(LMAP&&LMAP.getCenter())||{lat:35.68,lng:139.77};
+                 hiraku(c.lat, c.lng); });
+  }else{
+    const c=(LMAP&&LMAP.getCenter())||{lat:35.68,lng:139.77};
+    hiraku(c.lat, c.lng);
+  }
+};
 const _btnBook=document.getElementById("btnBook");
 if(_btnBook) _btnBook.onclick=openBookshelf;
 /* ---------- 帳面のしまつ（書き出す・読み込む） ---------- */
