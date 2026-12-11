@@ -856,6 +856,70 @@ function toast(msg, fn, label){
   }, 1900);
 }
 
+/* ---------- GitHub（ヴォルト）へ そのまま流す ----------
+   セーブのボタンは作らない。足した・直した・消した その場で送る。
+   送り先＝非公開のヴォルト（mybrain）の 記録.json。
+   Mac の同期（10分おき）が引いてきて、ノートに直す。
+   鍵（トークン）はこの端末の中だけ。コードには入っていない。
+   ------------------------------------------------------- */
+const GH = {
+  repo: "trunk1234-prog/mybrain",
+  path: "_参照ファイル/アプリ/旅ログ/記録.json",
+  branch: "main",
+  tokenKey: "keikencho.gh.token"
+};
+let ghSha=null, ghTimer=null, ghOkuru=false, ghNokori=false;
+function ghToken(){ try{ return localStorage.getItem(GH.tokenKey)||""; }catch(e){ return ""; } }
+function ghAru(){ return !!ghToken(); }
+function ghShirase(t){ const el=document.getElementById("ghState"); if(el) el.textContent=t; }
+
+async function ghYobu(method, body){
+  const r = await fetch("https://api.github.com/repos/"+GH.repo+"/contents/"+
+                        encodeURI(GH.path)+(method==="GET"? "?ref="+GH.branch : ""), {
+    method,
+    headers: {"Authorization":"Bearer "+ghToken(),
+              "Accept":"application/vnd.github+json",
+              "X-GitHub-Api-Version":"2022-11-28"},
+    body: body? JSON.stringify(body) : undefined
+  });
+  return r;
+}
+function ghB64(obj){
+  const s=JSON.stringify(obj, null, 1);
+  return btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+}
+async function ghOkuruIma(){
+  if(!ghAru()) return;
+  if(ghOkuru){ ghNokori=true; return; }
+  ghOkuru=true;
+  try{
+    if(ghSha===null){
+      const g=await ghYobu("GET");
+      if(g.status===200){ const j=await g.json(); ghSha=j.sha; }
+      else if(g.status===404){ ghSha=""; }
+      else { ghShirase("つながりません（"+g.status+"）"); ghOkuru=false; return; }
+    }
+    const body={ message:"旅ログ "+new Date().toISOString().slice(0,16).replace("T"," "),
+                 content: ghB64({v:1, 書いた:new Date().toISOString(), records}),
+                 branch: GH.branch };
+    if(ghSha) body.sha=ghSha;
+    let r=await ghYobu("PUT", body);
+    if(r.status===409 || r.status===422){      // 先に誰かが書いていた
+      ghSha=null; ghOkuru=false; ghNokori=false; return ghOkuruIma();
+    }
+    if(r.ok){ const j=await r.json(); ghSha=j.content && j.content.sha; ghShirase("オブに入れました"); }
+    else { ghShirase("送れませんでした（"+r.status+"）"); }
+  }catch(e){ ghShirase("圏外です。つながったら送ります"); }
+  ghOkuru=false;
+  if(ghNokori){ ghNokori=false; ghOkuruIma(); }
+}
+function ghNagasu(){                       // 連打をまとめて1回にする
+  if(!ghAru()) return;
+  clearTimeout(ghTimer);
+  ghTimer=setTimeout(ghOkuruIma, 1500);
+}
+window.addEventListener("online", ()=>{ if(ghAru()) ghOkuruIma(); });
+
 async function save(rec){
   const id = rec._id || (rec.kind+"__"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   rec._id=id;
@@ -868,12 +932,14 @@ async function save(rec){
   const i=records.findIndex(r=>r._id===id);
   if(i>=0) records[i]=rec; else records.unshift(rec);
   if(!db) lsWrite(records);
+  ghNagasu();
   render(); return true;
 }
 async function remove(rec){
   if(db){ try{ await db.doc("records/"+rec._id).delete(); }catch(e){} }
   records=records.filter(r=>r._id!==rec._id);
   if(!db) lsWrite(records);
+  ghNagasu();
   render();
 }
 
@@ -2820,6 +2886,37 @@ function openTools(){
   sheetState=null;
   document.getElementById("sheetTitle").textContent="帳面のしまつ";
   const body=document.getElementById("sheetBody"); body.textContent="";
+
+  // オブ（ヴォルト）へ そのまま流す ── セーブのボタンは無い
+  {
+    const f=field("オブに入れる");
+    const st=document.createElement("div"); st.className="gh-state"; st.id="ghState";
+    st.textContent = ghAru() ? "つないであります。足した・直した・消したが、そのまま入ります。"
+                             : "まだつないでいません。下の鍵を1回だけ入れてください。";
+    f.appendChild(st);
+    const i=document.createElement("input");
+    i.type="password"; i.placeholder="GitHub の鍵（github_pat_… ）";
+    i.autocomplete="off"; i.value="";
+    f.appendChild(i);
+    const b1=document.createElement("button"); b1.className="save"; b1.textContent="つなぐ";
+    b1.onclick=async ()=>{
+      const v=i.value.trim(); if(!v) return;
+      try{ localStorage.setItem(GH.tokenKey, v); }catch(e){}
+      i.value=""; ghSha=null; ghShirase("ためしています…");
+      await ghOkuruIma();
+    };
+    f.appendChild(b1);
+    if(ghAru()){
+      const b2=document.createElement("button"); b2.className="del"; b2.textContent="つなぐのをやめる（鍵を消す）";
+      b2.onclick=()=>{ try{ localStorage.removeItem(GH.tokenKey); }catch(e){}
+                       ghShirase("やめました。この端末の中だけに溜まります。"); };
+      f.appendChild(b2);
+    }
+    const h=document.createElement("small"); h.className="hint";
+    h.textContent="鍵はこの端末の中にだけ置きます。送り先は非公開の "+GH.repo+" の "+GH.path+" です。";
+    f.appendChild(h);
+    body.appendChild(f);
+  }
 
   // いま何件あるか
   const f1=field("いま入っているもの");

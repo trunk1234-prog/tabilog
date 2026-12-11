@@ -981,6 +981,7 @@ body[data-app="michi"] .stamps{grid-template-columns:repeat(3,1fr)}
 .h1-chev svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;
   stroke-linecap:round;display:block;opacity:.5}
 h1 button{display:inline-flex;align-items:center}
+.gh-state{font-size:12px;line-height:1.6;color:var(--sumi-2);padding:2px 0 8px}
 .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;padding:4px 0 8px}
 .shelf-b{display:flex;flex-direction:column;align-items:center;gap:8px;
   padding:16px 8px;border:1px solid var(--keisen);background:var(--paper);
