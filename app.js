@@ -412,10 +412,10 @@ const ALL_KINDS = [
  {id:"shrine", label:"神社", unit:"社", master:SHRINES, mineOnly:true,
   fields:[{k:"memo",l:"ひとこと"}]},
 
- {id:"temple", label:"お寺", unit:"寺", master:TEMPLES, mineOnly:true,
+ {id:"temple", label:"寺", unit:"寺", master:TEMPLES, mineOnly:true,
   fields:[{k:"memo",l:"ひとこと"}]},
 
- {id:"castle", label:"お城", unit:"城", master:CASTLES,
+ {id:"castle", label:"城", unit:"城", master:CASTLES,
   note:"分母は国宝の天守5・現存の天守12・名城。御城印をもらっていなくても押せます。",
   fields:[{k:"memo",l:"ひとこと"}]},
 
@@ -633,8 +633,8 @@ dockIcons();
 /* ---------- すり合わせ用。座標を持っている分母を全部つなげたもの ---------- */
 const ALL_PLACES_RAW = [].concat(
   SHRINES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"shrine", kindLabel:"神社"})),
-  TEMPLES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"temple", kindLabel:"お寺"})),
-  CASTLES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"castle", kindLabel:"お城"})),
+  TEMPLES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"temple", kindLabel:"寺"})),
+  CASTLES.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"castle", kindLabel:"城"})),
   AIRPORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"airport", kindLabel:"空港"})),
   PORTS.map(m=>({name:m.name, lat:m.lat, lng:m.lng, kind:"port", kindLabel:"港"}))
 );
