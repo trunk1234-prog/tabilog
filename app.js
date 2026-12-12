@@ -1953,6 +1953,13 @@ function goshuinWall(mine, how, asList, k){
           img.onload=()=>{ if(img.naturalWidth > img.naturalHeight*1.08) img.classList.add("wide"); };
           if(String(ph[0].id).indexOf("local:")===0){ photoURL(ph[0].id).then(u=>{ if(u) img.src=u; }); }
           else img.src=photoSrc(ph[0].id);
+          img.onerror=()=>{                      // 写真が見つからないときは 印にする
+            box.innerHTML = (["shrine","temple","castle"].indexOf(r.kind)>=0)
+              ? madeGoshuinSVG(r)
+              : stampSVG(r.name||"", {shape:(SHAPE[r.kind]||"circle"), done:true,
+                                      bot:(r.date||"").replace(/-/g,".")});
+            box.classList.add("gos-nophoto");
+          };
           box.appendChild(img);
           cell.onclick=()=>openSheet({name:r.name, master:(k&&k.master||[]).find(x=>x.name===r.name),
                                       existing:r, all:mine.filter(x=>x.name===r.name)});
@@ -2947,7 +2954,8 @@ function drawSheet(opt){
   body.appendChild(btn);
 
   if(!S._isNew){
-    const d=document.createElement("button"); d.className="del"; d.textContent="この記録を消す";
+    const d=document.createElement("button"); d.className="del del-icon";
+    d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.4 7V4.8h5.2V7M6.4 7l1 13.2h9.2L17.6 7"/><path d="M10.2 10.6v6.4M13.8 10.6v6.4"/></svg><span>この記録を消す</span>';
     d.onclick=async()=>{ if(confirm("この1件を消します。戻せません。")){ await remove({_id:S._id}); closeSheet(); } };
     body.appendChild(d);
   }

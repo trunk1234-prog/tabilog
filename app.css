@@ -1678,3 +1678,32 @@ main{padding-top:20px}
 .h1-trunk{display:inline-block;margin-left:10px;vertical-align:middle}
 .h1-trunk svg{width:20px;height:20px;fill:none;stroke:currentColor;
   stroke-linecap:round;stroke-linejoin:round;display:block;opacity:.8}
+
+/* ===========================================================
+   長丸のチップ（上のタブ）と 和紙のざらつき
+   本人＝「ボタンの感じ？ながまるのかんじもいい」「下地は和紙のざらっとした感じ」
+   =========================================================== */
+nav{padding:4px var(--gutter) 10px; gap:8px}
+nav button{
+  border:1px solid var(--keisen); border-radius:99px; background:var(--paper);
+  padding:7px 16px; color:var(--sumi-2); font-size:12.5px; letter-spacing:.1em;
+  line-height:1.2;
+}
+nav button[aria-selected="true"]{
+  background:var(--shu); border-color:var(--shu); color:var(--on-shu);
+  font-weight:500; border-bottom:1px solid var(--shu);
+}
+nav button[aria-selected="true"] .n{color:var(--on-shu); opacity:.85}
+.nav-ind{display:none}
+
+/* 地は和紙。細かいざらつきを薄くのせる */
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+}
+.wrap, .dock, header, .sheet-bg, .geomap{position:relative; z-index:1}
+
+/* ゴミ箱は絵で分かるように */
+.del-icon{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.del-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round;display:block}
