@@ -1928,6 +1928,7 @@ function goshuinWall(mine, how, asList, k){
   keys.forEach(key=>{
     const items=rows.filter(r=>keyOf(r)===key);
     const sec=document.createElement("div"); sec.className="group";
+    sec.setAttribute("data-key", key);
     const h=document.createElement("h2");
     h.appendChild(document.createTextNode(byArea? key : key+"年"));
     const gn=document.createElement("span"); gn.className="gn num";
@@ -1984,7 +1985,53 @@ function goshuinWall(mine, how, asList, k){
     }
     wrap.appendChild(sec);
   });
+  const kazu={}; keys.forEach(x=>{ kazu[x]=rows.filter(r=>keyOf(r)===x).length; });
+  wrap.appendChild(toshiObi(keys, byArea, kazu, unit));
   return wrap;
+}
+
+// 右のはしの帯 ── 年（またはエリア）がならび、なぞるとそこへ飛ぶ
+function toshiObi(keys, byArea, kazu, unit){
+  const obi=document.createElement("div"); obi.className="obi";
+  const fuki=document.createElement("span"); fuki.className="obi-fuki mincho"; fuki.hidden=true;
+  obi.appendChild(fuki);
+  keys.forEach(k=>{
+    const b=document.createElement("button"); b.type="button"; b.className="obi-b";
+    b.textContent = byArea ? String(k).slice(0,2)
+                 : (/^\d{4}$/.test(k) ? String(k).slice(2) : "？");   // 2026 → 26
+    b.setAttribute("data-key", k);
+    obi.appendChild(b);
+  });
+  const tobu=(k, ugokasu)=>{
+    const sec=document.querySelector('main .group[data-key="'+CSS.escape(k)+'"]');
+    if(!sec) return;
+    if(ugokasu) sec.scrollIntoView({block:"start", behavior:"auto"});
+    fuki.textContent = (byArea ? k : (/^\d{4}$/.test(k) ? k+"年" : k))
+                     + "　" + (kazu[k]||0) + " " + (unit||"件");
+    fuki.hidden=false;
+    const r=obi.querySelector('.obi-b[data-key="'+CSS.escape(k)+'"]');
+    [...obi.querySelectorAll(".obi-b")].forEach(x=>x.classList.toggle("on", x===r));
+    if(r) fuki.style.top = (r.offsetTop + r.offsetHeight/2) + "px";
+  };
+  const hirou=(y)=>{
+    const el=document.elementFromPoint(obi.getBoundingClientRect().left+10, y);
+    return (el && el.classList && el.classList.contains("obi-b")) ? el.getAttribute("data-key") : null;
+  };
+  let naka=false;
+  const ugoku=(e)=>{
+    if(!naka) return;
+    e.preventDefault();
+    const y=(e.touches? e.touches[0].clientY : e.clientY);
+    const k=hirou(y); if(k) tobu(k, true);
+  };
+  const owari=()=>{ naka=false; setTimeout(()=>{ fuki.hidden=true; }, 700); };
+  obi.addEventListener("pointerdown", e=>{ naka=true; const k=hirou(e.clientY); if(k) tobu(k,true); });
+  obi.addEventListener("pointermove", ugoku);
+  window.addEventListener("pointerup", owari);
+  obi.addEventListener("touchstart", e=>{ naka=true; const k=hirou(e.touches[0].clientY); if(k) tobu(k,true); }, {passive:true});
+  obi.addEventListener("touchmove", ugoku, {passive:false});
+  window.addEventListener("touchend", owari);
+  return obi;
 }
 
 function spotRow(r){

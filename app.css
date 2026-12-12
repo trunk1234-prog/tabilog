@@ -1730,3 +1730,26 @@ body[data-app="sora"] nav button[aria-selected="true"]{
   background:#fff; border-color:#fff; color:var(--shu-ink);
 }
 body[data-app="sora"] nav button[aria-selected="true"] .n{color:var(--shu-ink)}
+
+/* ===========================================================
+   年の帯 ── 右のはしに年がならび、なぞるとその年へ飛ぶ
+   =========================================================== */
+.obi{
+  position:fixed; right:2px; top:120px; bottom:96px; z-index:30;
+  display:flex; flex-direction:column; justify-content:center; gap:1px;
+  padding:6px 3px; touch-action:none; user-select:none;
+}
+.obi-b{
+  border:0; background:none; padding:2px 6px; cursor:pointer;
+  font-family:"Roboto Mono",monospace; font-size:9.5px; line-height:1.25;
+  color:var(--sumi-3); letter-spacing:.02em;
+}
+.obi-b.on{ color:var(--shu); font-weight:500 }
+.obi-fuki{
+  position:absolute; right:34px; transform:translateY(-50%);
+  background:var(--shu); color:var(--on-shu); border-radius:3px;
+  padding:6px 14px; font-size:17px; letter-spacing:.1em; white-space:nowrap;
+  box-shadow:0 6px 18px -10px rgba(27,26,23,.9); pointer-events:none;
+}
+body[data-app="sora"] .obi-b{ color:rgba(255,255,255,.7) }
+body[data-app="sora"] .obi-b.on{ color:#fff }
