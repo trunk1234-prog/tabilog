@@ -1697,12 +1697,12 @@ nav button[aria-selected="true"] .n{color:var(--on-shu); opacity:.85}
 .nav-ind{display:none}
 
 /* 地は和紙。本人が渡した紙の写真に寄せたテクスチャ（washi.jpg・512でつくって256で敷く） */
-body::before{
+/* 和紙は参拝手帳だけ（本人＝空の旅に和紙は合わない） */
+body[data-app="sanpai"]::before{
   content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
   background-image:url("washi.jpg"); background-size:256px 256px; background-repeat:repeat;
   mix-blend-mode:multiply; opacity:.7;
 }
-body[data-app="sora"]::before{ mix-blend-mode:soft-light; opacity:.35 }
 
 .wrap{position:relative; z-index:1}
 
