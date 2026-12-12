@@ -1701,9 +1701,20 @@ body::before{
   content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
 }
-.wrap, .dock, header, .sheet-bg, .geomap{position:relative; z-index:1}
+.wrap{position:relative; z-index:1}
 
 /* ゴミ箱は絵で分かるように */
 .del-icon{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .del-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;
   stroke-linecap:round;stroke-linejoin:round;display:block}
+
+
+/* 画面を切り替えたときの動きはやめる（本人＝斜めになるのは嫌） */
+main.swap,
+body[data-app="sora"] main.swap,
+body[data-app="tetsu"] main.swap,
+body[data-app="fune"] main.swap,
+body[data-app="michi"] main.swap,
+body[data-app="keiken"] main.swap{ animation:none !important; transform:none !important;
+  filter:none !important; opacity:1 !important }
+main.swap li, main.swap .stamp, main.swap .gos{ animation:none !important }
