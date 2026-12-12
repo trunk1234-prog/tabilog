@@ -412,9 +412,9 @@ const ALL_KINDS = [
   note:"分母は名湯21。浸かったら押します。",
   fields:[{k:"yado",l:"泊まった宿"},{k:"memo",l:"ひとこと"}]},
 
- {id:"yado", label:"温泉宿", unit:"宿", master:YADO,
-  note:"分母は「一度は泊まってみたい癒しの温泉宿」ほかの99軒。",
-  fields:[{k:"onsen",l:"温泉地"},{k:"memo",l:"ひとこと"}]},
+ {id:"yado", label:"湯どころ", unit:"湯", master:YADO,
+  note:"宿・野天湯・日帰り・銭湯。分母は「一度は泊まってみたい癒しの温泉宿」ほかの99軒。足りないものは手で足します。",
+  fields:[{k:"onsen",l:"温泉地"},{k:"kind",l:"宿／野天湯／日帰り／銭湯"},{k:"memo",l:"ひとこと"}]},
 
  {id:"tabi", label:"旅", unit:"旅", master:null, mineOnly:true,
   note:"行った旅そのもの。日付と、どこへ行ったかを足していきます。",
@@ -472,7 +472,7 @@ const KIND_WORDS = {
   shrine:     {yet:"まだ参っていない", yes:"参拝ずみ"},
   temple:     {yet:"まだ参っていない", yes:"参拝ずみ"},
   onsen:      {yet:"まだ浸かっていない", yes:"入湯ずみ"},
-  yado:       {yet:"まだ泊まっていない", yes:"泊まった"},
+  yado:       {yet:"まだ浸かっていない", yes:"入湯ずみ"},
   tabi:       {yet:"まだ", yes:"行った旅"},
   castle:     {yet:"まだ登っていない", yes:"登城ずみ",
                gps:"GPSで登城", add:"登城を足す", go:"ここに登る",
