@@ -356,6 +356,36 @@ const YADO = [
  ["湯元長座","岐阜","横綱"]
 ].map(([name,area,ban])=>({name, area, group:area||"そのほか", ban, lat:null, lng:null}));
 
+/* ---------- 日本の世界遺産26（ヴォルトの旅行DBから） ---------- */
+const ISAN = [
+ ["古都京都の文化財","京都","文化遺産"],
+ ["姫路城","兵庫","文化遺産"],
+ ["紀伊山地の霊場と参詣道","和歌山","文化遺産"],
+ ["百舌鳥・古市古墳群","大阪","文化遺産"],
+ ["法隆寺地域の仏教建造物","奈良","文化遺産"],
+ ["古都奈良の文化財","奈良","文化遺産"],
+ ["白川郷・五箇山の合掌造り集落","岐阜","文化遺産"],
+ ["平泉—仏国土（浄土）を表す建築・庭園及び考古学的遺跡群","岩手","文化遺産"],
+ ["石見銀山遺跡とその文化的景観","島根","文化遺産"],
+ ["厳島神社","広島","文化遺産"],
+ ["原爆ドーム","広島","文化遺産"],
+ ["佐渡島の金山","新潟","文化遺産"],
+ ["北海道・北東北の縄文遺跡群","旅/旅先エリアDB/北海道","文化遺産"],
+ ["ル・コルビュジエの建築作品（国立西洋美術館／東京 など、各国連携）","東京","文化遺産"],
+ ["日光の社寺","栃木","文化遺産"],
+ ["琉球王国のグスク及び関連遺産群","沖縄","文化遺産"],
+ ["「神宿る島」宗像・沖ノ島と関連遺産群","福岡","文化遺産"],
+ ["富岡製糸場と絹産業遺産群","群馬","文化遺産"],
+ ["長崎と天草地方の潜伏キリシタン関連遺産","長崎","文化遺産"],
+ ["富士山—信仰の対象と芸術の源泉","静岡","文化遺産"],
+ ["明治日本の産業革命遺産","鹿児島","文化遺産"],
+ ["知床","旅/旅先エリアDB/北海道","自然遺産"],
+ ["小笠原諸島","東京","自然遺産"],
+ ["白神山地","青森","自然遺産"],
+ ["屋久島","鹿児島","自然遺産"],
+ ["奄美大島、徳之島、沖縄島北部及び西表島","鹿児島","自然遺産"]
+].map(([name,area,k])=>({name, area, group:k||"文化遺産", lat:null, lng:null}));
+
 /* ---------- 種類（モード）。データベースは1個、ここは見せ方 ---------- */
 const LEVELS = [
   {v:5,label:"住んだ"},{v:4,label:"泊まった"},{v:3,label:"歩いた"},
@@ -408,6 +438,10 @@ const ALL_KINDS = [
   note:"港の記録アプリは世に無かったので、ここが初めてです。",
   fields:[{k:"route",l:"航路"},{k:"ship",l:"船名"},{k:"memo",l:"ひとこと"}]},
 
+ {id:"isan", label:"世界遺産", unit:"件", master:ISAN,
+  note:"日本の世界遺産26。文化21・自然5。",
+  fields:[{k:"memo",l:"ひとこと"}]},
+
  {id:"onsen", label:"温泉地", unit:"湯", master:ONSEN,
   note:"分母は名湯21。浸かったら押します。",
   fields:[{k:"yado",l:"泊まった宿"},{k:"memo",l:"ひとこと"}]},
@@ -457,6 +491,9 @@ const WORDS = {
  yu:     {gps:"GPSで入湯",       add:"湯を足す",   empty:"まだ、どこにも浸かっていません。",
           done:"浸かりました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここに浸かる",
           yet:"まだ浸かっていない", yes:"入湯ずみ"},
+ isan:   {gps:"GPSでチェックイン", add:"手で足す",   empty:"まだ、ひとつも。",
+          done:"訪れました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"ここを訪れる",
+          yet:"まだ", yes:"訪れた"},
  tabi:   {gps:"GPSで旅を足す",   add:"旅を足す",   empty:"まだ、1つも入っていません。",
           done:"しまいました", hero:"いまいるのは", pin:"いまの場所を控えました", go:"この旅に足す",
           yet:"まだ", yes:"行った旅"},
@@ -474,6 +511,7 @@ const KIND_WORDS = {
   onsen:      {yet:"まだ浸かっていない", yes:"入湯ずみ"},
   yado:       {yet:"まだ浸かっていない", yes:"入湯ずみ"},
   tabi:       {yet:"まだ", yes:"行った旅"},
+  isan:       {yet:"まだ", yes:"訪れた"},
   castle:     {yet:"まだ登っていない", yes:"登城ずみ",
                gps:"GPSで登城", add:"登城を足す", go:"ここに登る",
                done:"登りました", empty:"まだ、どこにも登っていません。"},
@@ -563,7 +601,8 @@ const BOOKS = [
   {id:"fune",   title:"船旅",          kinds:["port","goseninn"]},
   {id:"keiken", title:"経県値",        kinds:["pref","city"]},
   {id:"yu",     title:"湯めぐり帳",    kinds:["onsen","yado"]},
-  {id:"tabi",   title:"旅の手帳",      kinds:["tabi"]}
+  {id:"tabi",   title:"旅の手帳",      kinds:["tabi"]},
+  {id:"isan",   title:"世界遺産",      kinds:["isan"]}
 ];
 function bookOf(id){ return BOOKS.find(b=>b.id===id); }
 // 帖に書いてある順に並べて、ピンはいつも最後
@@ -831,6 +870,7 @@ function viewNow(){ return (view==="map" && cur!=="pref") ? "stamp" : view; }
 let dispOpen=false;   // 表示のメニューが開いているか
 const LS="keikencho.records.v1";
 const YUKARI_ASK={
+  isan:"この世界遺産について、どこにあるか／何が価値とされているか／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
   onsen:"この温泉地について、泉質／由緒と歴史／まわりの見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
   yado:"この温泉宿について、どこにあるか／湯の特徴／名物 を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
   temple:"この寺について、祀られているもの（本尊）／由緒と歴史／見どころ を、それぞれ1行で。全部で4行以内。前置きと結びは書かない。確かでないことは書かない。",
@@ -854,7 +894,7 @@ function lsWrite(rows){ try{ localStorage.setItem(LS,JSON.stringify(rows)); }cat
    まっさらな端末でも御朱印が並ぶように、同梱の goshuin.json を
    いちどだけ流し込む。消したものが返ってこないよう、印を残す。
    ------------------------------------------------------ */
-const SEEDED = "keikencho.seeded.v2";   // 旅の記録を足したので、いちど読み直す
+const SEEDED = "keikencho.seeded.v3";   // 旅の記録を足したので、いちど読み直す
 async function seedGoshuin(now){
   try{
     if(localStorage.getItem(SEEDED)) return now;
@@ -1109,7 +1149,7 @@ const COUNTLESS = {shrine:true, temple:true};
 const SHAPE = {
   shrine:"circle", spot:"circle", port:"circle-dot",
   temple:"circle", castle:"shield", goseninn:"circle-dot",
-  onsen:"circle", yado:"tag", tabi:"ticket",
+  onsen:"circle", yado:"tag", tabi:"ticket", isan:"shield",
   pref:"square", city:"square",
   line:"rail", station:"kippu",
   flight:"boarding", airport:"boarding",
