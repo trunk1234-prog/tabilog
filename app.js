@@ -863,7 +863,7 @@ function openBookshelf(){
   t.textContent="帳面のしまつ（書き出す・読み込む）";
   t.onclick=()=>{ openTools(); };
   body.appendChild(t);
-  document.getElementById("sheetBg").hidden=false;
+  document.getElementById("sheetBg").hidden=false; lockUshiro();
 }
 const VIEW_LABEL={stamp:"スタンプ", list:"一覧", map:"地図"};
 function viewNow(){ return (view==="map" && cur!=="pref") ? "stamp" : view; }
@@ -2301,9 +2301,9 @@ function openGeoMap(lat,lng){
         '<small>地図＝OpenStreetMap</small>'+
       '</div>';
     document.body.appendChild(box);
-    box.querySelector(".geomap-x").onclick=()=>{ box.hidden=true; };
+    box.querySelector(".geomap-x").onclick=()=>{ box.hidden=true; unlockUshiro(); };
   }
-  box.hidden=false;
+  box.hidden=false; lockUshiro();
   box.querySelector(".geomap-t").textContent=kind(cur).label+"をさがす";
   if(!LMAP){
     LMAP=L.map("geomapCanvas",{zoomControl:true,attributionControl:false}).setView([lat,lng],15);
@@ -2312,7 +2312,7 @@ function openGeoMap(lat,lng){
     document.getElementById("geomapFind").onclick=()=>loadGeoMarks();
     document.getElementById("geomapGo").onclick=()=>{
       const c=LMAP.getCenter();
-      box.hidden=true;
+      box.hidden=true; unlockUshiro();
       kimeru(c.lat, c.lng);
     };
   }else{
@@ -2375,7 +2375,7 @@ async function loadGeoMarks(){
           html:'<i></i><b>'+esc(m.name)+'</b>', iconSize:[1,1]})
       }).addTo(LLAYER);
       mk.on("click", ()=>{
-        document.getElementById("geomap").hidden=true;
+        document.getElementById("geomap").hidden=true; unlockUshiro();
         openQuick(document.getElementById("btnGps"), {name:m.name, master:{lat:m.lat,lng:m.lng}, rs:records.filter(x=>x.kind===cur&&x.name===m.name)});
       });
     });
@@ -2642,7 +2642,7 @@ function openSheet(opt){
   };
   document.getElementById("sheetTitle").textContent = opt.name || (opt.existing&&opt.existing.name) || (k.label+"を押す");
   drawSheet(opt);
-  document.getElementById("sheetBg").hidden=false;
+  document.getElementById("sheetBg").hidden=false; lockUshiro();
 }
 function S_yukariNeeded(){
   const S=sheetState;
@@ -2663,7 +2663,25 @@ async function fetchYukari(opt){
     if(sheetState===S){ S._loading=false; drawSheet(opt); }
   }
 }
-function closeSheet(){ document.getElementById("sheetBg").hidden=true; sheetState=null; }
+
+/* ---------- 画面が上に乗ったら、うしろをロックする ----------
+   本人＝「指でなぞると後ろの画面スクロールできるのなおして」「がめんがうえにのったら、ろっく」
+   ------------------------------------------------------- */
+let _lockY=0, _lockN=0;
+function lockUshiro(){
+  if(_lockN++ > 0) return;
+  _lockY = window.scrollY || window.pageYOffset || 0;
+  document.body.style.top = (-_lockY) + "px";
+  document.body.classList.add("locked");
+}
+function unlockUshiro(zenbu){
+  if(zenbu) _lockN=0; else _lockN=Math.max(0,_lockN-1);
+  if(_lockN>0) return;
+  document.body.classList.remove("locked");
+  document.body.style.top = "";
+  window.scrollTo(0, _lockY);
+}
+function closeSheet(){ document.getElementById("sheetBg").hidden=true; sheetState=null; unlockUshiro(true); }
 
 function drawSheet(opt){
   const S=sheetState, k=kind(S.kind), root=document.getElementById("sheetBody");
@@ -3087,7 +3105,7 @@ function showNear(){
   other.textContent="どれでもない。名前を打つ";
   other.onclick=()=>openSheet({name:"", master:null});
   body.appendChild(other);
-  document.getElementById("sheetBg").hidden=false;
+  document.getElementById("sheetBg").hidden=false; lockUshiro();
 }
 
 const _btnSpot=document.getElementById("btnSpot");
@@ -3263,7 +3281,7 @@ function openTools(){
   };
   f4.appendChild(inp); body.appendChild(f4);
 
-  document.getElementById("sheetBg").hidden=false;
+  document.getElementById("sheetBg").hidden=false; lockUshiro();
 };
 
 /* ---------- 写真から読んだものを、まとめて押す ---------- */
@@ -3276,7 +3294,7 @@ function showHarvest(hits, total){
     g.textContent=total+" 枚を見ましたが、場所の入った写真がありませんでした。"+
       "（iPhone の 設定 ＞ プライバシー ＞ 位置情報サービス ＞ カメラ が「オフ」だと入りません）";
     body.appendChild(g);
-    document.getElementById("sheetBg").hidden=false; return;
+    document.getElementById("sheetBg").hidden=false; lockUshiro(); return;
   }
 
   // 同じ行き先は1つにまとめる（いちばん古い日を使う）
@@ -3341,7 +3359,7 @@ function showHarvest(hits, total){
     if(n) celebrate(n+" か所 入れました", "写真から");
   };
   body.appendChild(go);
-  document.getElementById("sheetBg").hidden=false;
+  document.getElementById("sheetBg").hidden=false; lockUshiro();
 }
 
 /* ---------- まわりの場所から選ぶ ---------- */
@@ -3394,7 +3412,7 @@ function showNearby(list, lat, lng){
   };
   body.appendChild(more);
 
-  document.getElementById("sheetBg").hidden=false;
+  document.getElementById("sheetBg").hidden=false; lockUshiro();
 }
 
 /* ---------- 綴じ込みをめくる ---------- */
@@ -3415,14 +3433,14 @@ function openViewer(list, start){
     tr.appendChild(page);
     const d=document.createElement("i"); d.className="vdot"+(i===start?" on":""); dt.appendChild(d);
   });
-  v.hidden=false;
+  v.hidden=false; lockUshiro();
   requestAnimationFrame(()=>{ tr.scrollLeft = tr.clientWidth*(start||0); });
   tr.onscroll=()=>{
     const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
     [...dt.children].forEach((d,k)=>d.classList.toggle("on", k===i));
   };
 }
-function closeViewer(){ const v=document.getElementById("viewer"); if(v) v.hidden=true; }
+function closeViewer(){ const v=document.getElementById("viewer"); if(v && !v.hidden){ v.hidden=true; unlockUshiro(); } }
 
 (function(){ const x=document.getElementById("viewerX"); if(x) x.onclick=closeViewer; })();
 /* さがす ── 打つと絞られる。見つからなければ その名前で足せる */

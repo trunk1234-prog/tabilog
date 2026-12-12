@@ -1753,3 +1753,7 @@ body[data-app="sora"] nav button[aria-selected="true"] .n{color:var(--shu-ink)}
 }
 body[data-app="sora"] .obi-b{ color:rgba(255,255,255,.7) }
 body[data-app="sora"] .obi-b.on{ color:#fff }
+
+/* 画面が上に乗っているあいだは、うしろを動かさない */
+body.locked{ position:fixed; left:0; right:0; width:100%; overflow:hidden }
+.sheet-body, .geomap-canvas, .viewer-track{ overscroll-behavior:contain }
