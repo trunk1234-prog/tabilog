@@ -2681,6 +2681,28 @@ function unlockUshiro(zenbu){
   document.body.style.top = "";
   window.scrollTo(0, _lockY);
 }
+
+/* ---------- iPhone の「戻る」で、いちばん上の画面だけを閉じる ----------
+   アプリらしさ＝戻ったときにアプリごと出ていかない
+   ------------------------------------------------------------- */
+function _ue(){
+  const v=document.getElementById("viewer"), g=document.getElementById("geomap"),
+        q=document.querySelector(".quick"), sb=document.getElementById("sheetBg");
+  if(v && !v.hidden) return ()=>closeViewer();
+  if(g && !g.hidden) return ()=>{ g.hidden=true; unlockUshiro(); };
+  if(q) return ()=>closeQuick();
+  if(sb && !sb.hidden) return ()=>closeSheet();
+  return null;
+}
+try{ history.replaceState({tabilog:1}, ""); history.pushState({tabilog:2}, ""); }catch(e){}
+window.addEventListener("popstate", ()=>{
+  const tojiru=_ue();
+  if(tojiru){ tojiru(); try{ history.pushState({tabilog:2},""); }catch(e){} }
+});
+document.addEventListener("keydown", e=>{
+  if(e.key!=="Escape") return;
+  const tojiru=_ue(); if(tojiru){ e.preventDefault(); tojiru(); }
+});
 function closeSheet(){ document.getElementById("sheetBg").hidden=true; sheetState=null; unlockUshiro(true); }
 
 function drawSheet(opt){
